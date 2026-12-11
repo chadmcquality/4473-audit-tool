@@ -80,6 +80,9 @@ pyinstaller --clean --noconfirm --onefile --windowed ^
   --hidden-import audit_debug_export ^
   --hidden-import license_manager ^
   --hidden-import setup_wizard ^
+  --hidden-import support_ui ^
+  --hidden-import master_folder ^
+  --hidden-import nfa_email ^
   main_app.py
 if errorlevel 1 goto :fail
 

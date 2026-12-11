@@ -72,6 +72,33 @@ def _find_related_skipped_files(txn_number: str, skipped_filenames: list) -> lis
     return [f for f in skipped_filenames if txn_number in f]
 
 
+def _files_for_txn(txn_number: str, path_by_filename: dict) -> list:
+    """All batch files whose filename contains this transaction id."""
+    if not txn_number:
+        return []
+    out = []
+    for name, path in (path_by_filename or {}).items():
+        if name and txn_number in str(name):
+            out.append((name, path or ""))
+    return out
+
+
+def _copy_text_button(text: str, label: str) -> str:
+    """Copy arbitrary text via the same file://-safe clipboard helper."""
+    if not text:
+        return ""
+    safe = html_escape.escape(str(text), quote=True)
+    safe_label = html_escape.escape(label)
+    return (
+        f'<button type="button" class="copy-audit-btn" data-copy="{safe}" '
+        f'onclick="copyAuditSerial(this)" '
+        f'title="Copy to clipboard" '
+        f'style="margin:4px 6px 0 0;padding:4px 10px;cursor:pointer;'
+        f'font-size:12px;border:1px solid #bbb;border-radius:5px;background:#fff8c5;color:#6e4f00;font-weight:600;">'
+        f'{safe_label}</button>'
+    )
+
+
 _ATTACHMENT_PAGE_MARKERS = (
     "CORRECTION AFFIDAVIT",
     "4473 CORRECTION SHEET",
@@ -135,7 +162,8 @@ def attachment_evidence_strict(path):
 
 def generate_report(summary, forms, results, output_path: str, ad_path: str = "",
                     form4_records: list = None, ad_records: list = None,
-                    verification_results: list = None, attachment_reader=None, report_identity=None):
+                    verification_results: list = None, attachment_reader=None, report_identity=None,
+                    store_settings: dict = None, app_version: str = ""):
     """
     summary: BatchSummary from batch_summary.build_batch_summary
     forms: list[Form4473]
@@ -147,7 +175,10 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
     form4_records: optional list[Form4Record] -- ATF Form 4 (NFA transfer)
              attachments provided for this batch, used for the "NFA Items
              Transferred" summary section.
+    store_settings: optional Settings dict (FFL/EIN/store for NFA email + feedback export).
+    app_version: app version string embedded in incorrect-rule export metadata.
     """
+    store_settings = store_settings or {}
     skipped_filenames = [f.source_filename for f in forms if f.skipped_unreadable]
     # Correction/scan sheets classified during bulk eligibility — link by txn.
     skipped_filenames.extend(getattr(summary, "supporting_files", []) or [])
@@ -160,6 +191,10 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
     ):
         if name and path:
             path_by_filename[name] = path
+    for f4 in (form4_records or []):
+        sp = getattr(f4, "source_path", "") or ""
+        if sp:
+            path_by_filename[Path(sp).name] = sp
 
     # ---- NFA items transferred (Box 28 firearms) vs Form 4 attachments ----
     nfa_rows = []
@@ -167,7 +202,7 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
         if not form.box28_nfa_exempt:
             continue
         for fl in form.firearms:
-            has_missing = any(f.code == "nfa_form4_missing" for f in result.findings)
+            has_missing = any(f.code in ("nfa_form4_missing", "nfa_form4_required") for f in result.findings)
             has_mismatch = any(f.code == "nfa_form4_mismatch" for f in result.findings)
             if has_missing:
                 status = "Missing Form 4"
@@ -179,6 +214,8 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
             nfa_rows.append({
                 "txn": result.transaction_number or form.source_filename,
                 "serial": fl.serial_number,
+                "make": getattr(fl, "manufacturer", "") or "",
+                "model": getattr(fl, "model", "") or "",
                 "status": status,
                 "form4_path": f4.source_path if f4 else "",
             })
@@ -843,8 +880,59 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
         buttons += _open_file_button(ad_path, "📘 Open A&D Book", page=ad_page)
         if result.matched_form4:
             buttons += _open_file_button(result.matched_form4.source_path, "🔫 Open NFA Form 4")
+        # View all files / attachments for this transaction (handwritten scans, Form 4, etc.)
+        txn_for_files = result.transaction_number or ""
+        related_all = _files_for_txn(txn_for_files, path_by_filename)
+        if related_all:
+            file_id = "txnfiles-" + re.sub(r"[^A-Za-z0-9._-]+", "-", str(txn_for_files) or form.source_filename)[:60]
+            buttons += (
+                f'<button type="button" onclick="var el=document.getElementById(\'{_esc(file_id)}\');'
+                f'if(el)el.style.display=el.style.display===\'none\'?\'block\':\'none\';" '
+                f'style="margin:4px 6px 0 0;padding:4px 10px;cursor:pointer;font-size:12px;'
+                f'background:#f6f8fa;border:1px solid #d0d7de;border-radius:5px;font-weight:600;">'
+                f'📎 View all files ({len(related_all)})</button>'
+            )
+        # Missing Form 4 → copy placeholder NFA email (exact wording later)
+        missing_nfa = [
+            f for f in result.findings
+            if f.code in ("nfa_form4_missing", "nfa_form4_required")
+        ]
+        if missing_nfa:
+            try:
+                from nfa_email import missing_form4_email_text
+                for fl in form.firearms:
+                    email_body = missing_form4_email_text(
+                        serial=getattr(fl, "serial_number", "") or "",
+                        make=getattr(fl, "manufacturer", "") or "",
+                        model=getattr(fl, "model", "") or "",
+                        ffl_number=store_settings.get("ffl_number", ""),
+                        ein_number=store_settings.get("ein_number", ""),
+                        store_name=store_settings.get("store_name", ""),
+                        txn=result.transaction_number or "",
+                    )
+                    buttons += _copy_text_button(
+                        email_body,
+                        f"✉ Copy NFA email (serial {fl.serial_number or '?'})",
+                    )
+            except Exception:
+                pass
         if buttons:
             out += f'      <div style="margin: 4px 0 10px 0;">{buttons}</div>\n'
+        if related_all:
+            out += (
+                f'      <div id="{_esc(file_id)}" style="display:none;margin:0 0 10px 0;'
+                f'padding:8px 12px;background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;">'
+                f'<div style="font-size:12px;font-weight:600;color:#57606a;margin-bottom:6px;">'
+                f'All files associated with transaction {_esc(txn_for_files)}</div>'
+            )
+            for name, path in related_all:
+                out += (
+                    f'<div style="font-size:12px;margin:3px 0;">'
+                    f'{_esc(name)} '
+                    + (_open_file_button(path, "Open") if path else "")
+                    + '</div>'
+                )
+            out += '</div>\n'
         if result.findings:
             for idx, f in enumerate(result.findings):
                 finding_id = f"{result.transaction_number or form.source_filename}__{idx}__{f.code}"
@@ -1076,11 +1164,43 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
                 req_3310_html += _render_3310_flag(flag)
             req_3310_html += '</div></details>\n'
 
+    # ---- 3310.12 Required section (border states AZ/CA/NM/TX only) ----
+    req_3310_12_html = ""
+    flags_12 = getattr(summary, "forms_requiring_3310_12", []) or []
+    if flags_12:
+        req_3310_12_html = (
+            '  <div class="card" style="border-left:4px solid #9a6700;">'
+            '<h2 style="color:#9a6700;">ATF Form 3310.12 — Multiple Sale of Certain Rifles</h2>'
+            '<p style="font-size:13px;color:#666;margin-top:-6px;">'
+            'Only FFLs in border states <strong>AZ, CA, NM, TX</strong> must file 3310.12 '
+            '(2+ qualifying rifles in 5 business days). Other states: this section is empty.</p>'
+        )
+        for flag in flags_12:
+            txn_parts = []
+            for t in flag.get("transactions") or []:
+                serials = ", ".join(t.get("serials") or []) or "no serial"
+                open_btn = _open_file_button(t.get("source_path", ""), "📄 Open 4473")
+                txn_parts.append(
+                    f'{_esc(t.get("txn", ""))} ({t.get("date").strftime("%m/%d/%Y") if hasattr(t.get("date"), "strftime") else _esc(str(t.get("date", "")))}) '
+                    f'— {_esc(serials)}' + (f' {open_btn}' if open_btn else '')
+                )
+            req_3310_12_html += (
+                f'<div style="background:#fff8c5;border:1px solid #d4a01733;border-radius:6px;'
+                f'padding:10px 14px;margin-bottom:8px;">'
+                f'<strong>{_esc(flag.get("buyer", ""))}</strong> — '
+                f'{flag.get("total_rifles", 0)} rifle(s) &nbsp;|&nbsp; '
+                f'{_esc(flag.get("date_from", ""))} – {_esc(flag.get("date_to", ""))}'
+                f'<div style="font-size:11px;color:#555;margin-top:6px;">'
+                + '<br>'.join(txn_parts) + '</div></div>\n'
+            )
+        req_3310_12_html += '  </div>\n'
+
     html += summary_html
     html += good_attachments_html
     html += detail_html
     html += hw_html
     html += req_3310_html
+    html += req_3310_12_html
     html += nfa_html
     html += mistakes_html
     html += warnings_html
@@ -1264,18 +1384,19 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
     report_id = report_identity or Path(output_path).stem
 
     # Privacy-scrubbed debug export (shareable) — embed + write sidecar file.
+    _app_version = app_version or ""
     try:
         from audit_debug_export import (
             build_audit_debug_export,
             write_audit_debug_export,
         )
-        _app_version = ""
-        try:
-            _app_version = (Path(__file__).resolve().parents[1] / "version.txt").read_text(encoding="utf-8").strip()
-            if _app_version and not str(_app_version).startswith("v"):
-                _app_version = "v" + _app_version
-        except Exception:
-            _app_version = ""
+        if not _app_version:
+            try:
+                _app_version = (Path(__file__).resolve().parents[1] / "version.txt").read_text(encoding="utf-8").strip()
+                if _app_version and not str(_app_version).startswith("v"):
+                    _app_version = "v" + _app_version
+            except Exception:
+                _app_version = ""
         debug_payload = build_audit_debug_export(
             summary, forms, results, ad_records=ad_records,
             version=_app_version,
@@ -1457,6 +1578,10 @@ function collapseAll() {{
 
   const REPORT_ID = {report_id!r};
   const STORAGE_PREFIX = "4473audit::" + REPORT_ID + "::";
+  const APP_VERSION_META = {(app_version or _app_version or "")!r};
+  const STORE_NAME_META = {(store_settings.get("store_name") or "").strip()!r};
+  const FFL_NUMBER_META = {(store_settings.get("ffl_number") or "").strip()!r};
+  const BUSINESS_STATE_META = {(store_settings.get("business_state") or "").strip()!r};
   const SEARCH_INDEX = {search_index_json};
   const AD_INDEX = {ad_index_json};
   const ERROR_TYPES = {error_types_json};
@@ -1725,12 +1850,19 @@ function exportRuleFlags() {{
     }}
   }}
   if (!flags.length) {{ alert('No incorrect-rule flags saved yet.\n\nUse the 🚩 Report Incorrect Rule button next to any finding first.'); return; }}
-  const blob = new Blob([JSON.stringify({{
+  // PII-safe export: rule code, box, txn id, note only — never finding message / buyer / address.
+  const payload = {{
     export_type: 'rule_feedback',
     report_id:   REPORT_ID,
+    app_version: APP_VERSION_META,
+    store_name:  STORE_NAME_META,
+    ffl_number:  FFL_NUMBER_META,
+    business_state: BUSINESS_STATE_META,
     exported_at: new Date().toISOString(),
+    flag_count:  flags.length,
     flags:       flags,
-  }}, null, 2)], {{type: 'application/json'}});
+  }};
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {{type: 'application/json'}});
   const a  = document.createElement('a');
   a.href   = URL.createObjectURL(blob);
   a.download = 'rule_feedback_' + REPORT_ID + '.json';

@@ -424,7 +424,10 @@ def detect_scenario(form) -> str:
 
 
 def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple = None,
-              form4_records: list = None, business_state: str = "AZ") -> AuditResult:
+              form4_records: list = None, business_state: str = "AZ",
+              *,
+              configured_ffl: str = "",
+              require_form4_for_nfa: bool = True) -> AuditResult:
     """
     form: Form4473 instance
     ad_records: list[ADRecord] - the candidate A&D rows for this transaction
@@ -441,6 +444,10 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
                 Box 28 checked (NFA exempt -- background check already done
                 during NFA approval), a matching Form 4 is expected for each
                 NFA firearm on it, matched by serial number.
+    configured_ffl: Settings FFL number — compared to Box 33 when both present.
+    require_form4_for_nfa: Settings toggle. True = Form 4 required for NFA /
+                Box 28 items. False = treat like handgun (21+, same-state,
+                CWP or NICS) and do not raise Form 4 missing findings.
     """
     business_state = (business_state or "AZ").upper()
     rules = rules or load_rules()
@@ -466,6 +473,30 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
 
     scenario = detect_scenario(form)
     result.scenario = scenario
+
+    # ---- Store FFL (Settings) vs Box 33 — owner-requested identity match ----
+    configured_ffl = (configured_ffl or "").strip()
+    form_ffl = (getattr(form, "box33_ffl_number", "") or "").strip()
+    if configured_ffl and form_ffl:
+        try:
+            from nfa_email import ffl_matches
+            ok_ffl = ffl_matches(configured_ffl, form_ffl)
+        except Exception:
+            ok_ffl = configured_ffl.replace("-", "").upper() in form_ffl.replace("-", "").upper()
+        if not ok_ffl:
+            result.findings.append(Finding(
+                "actual_error", "ffl_number_mismatch",
+                f"Settings FFL '{configured_ffl}' does not match Box 33 on this 4473 "
+                f"('{form_ffl}'). Verify the correct store form / Settings FFL number.",
+                "33",
+            ))
+    elif configured_ffl and not form_ffl and scenario != "scenario_denied_or_cancelled":
+        result.findings.append(Finding(
+            "potential_error", "ffl_number_unreadable",
+            f"Settings FFL is set to '{configured_ffl}', but Box 33 could not be read on this form. "
+            f"Verify the FFL number on the original PDF.",
+            "33",
+        ))
 
     # Completed Section E with unreadable Box 23 is treated as extraction failure,
     # not a handwritten blank certification date (Bravo always fills Box 23).
@@ -957,7 +988,7 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
     # firearm on a Box-28 form should have a corresponding ATF Form 4
     # (5320.4, the NFA transfer/registration application) attached,
     # matched by serial number.
-    if form.box28_nfa_exempt and form4_records:
+    if require_form4_for_nfa and form.box28_nfa_exempt and form4_records:
         for fl in form.firearms:
             f4_matches = [f4 for f4 in form4_records if _norm_nospace(f4.serial_number) == _norm_nospace(fl.serial_number)]
             if not f4_matches:
@@ -1010,13 +1041,25 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
                     + "; ".join(mismatched_fields) + ".",
                     "28"
                 ))
-    elif form.box28_nfa_exempt and form4_records is not None and not form4_records:
+    elif require_form4_for_nfa and form.box28_nfa_exempt and form4_records is not None and not form4_records:
         for fl in form.firearms:
             result.findings.append(Finding(
                 "actual_error", "nfa_form4_missing",
                 f"Box 28 (NFA exempt) is checked for serial '{fl.serial_number}', but no ATF Form 4 "
                 f"PDFs were provided for this batch at all.",
                 "28"
+            ))
+    elif (not require_form4_for_nfa) and (form.box28_nfa_exempt or form.category_other):
+        nics_ok = bool(
+            form.box27a_date_transmitted and form.box27b_ntn and
+            (form.box27c_response or "").strip().upper() in ("PROCEED",)
+        ) or form.box29_permit_exempt
+        if not nics_ok:
+            result.findings.append(Finding(
+                "actual_error", "nfa_handgun_like_background_required",
+                "Settings: Form 4 not required for NFA — transfer must still have a completed "
+                "NICS Proceed + NTN or a valid CWP/permit exemption (Box 29), same as a handgun.",
+                "27/29",
             ))
 
     # ---- NFA firearm type rules (Section A firearm type field) ----
@@ -1049,8 +1092,8 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
                     f"Box 28 is not checked on this form.",
                     "28"
                 ))
-            # A Form 4 must be present (only flag if form4_records was provided — None means not checked)
-            if form4_records is not None:
+            # A Form 4 must be present when Settings require it
+            if require_form4_for_nfa and form4_records is not None:
                 has_f4 = any(
                     _norm_nospace(f4.serial_number) == _norm_nospace(fl.serial_number)
                     for f4 in form4_records

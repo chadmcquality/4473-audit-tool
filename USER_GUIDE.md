@@ -1,4 +1,4 @@
-# User Guide — PawnCo 4473 Audit Tool (v1.3.24)
+# User Guide — PawnCo 4473 Audit Tool (v1.3.41)
 
 This guide covers **implemented** features. Items marked **Planned / incomplete** are not finished product features.
 
@@ -11,6 +11,7 @@ From the home screen you can open:
 - Pre-Submit Check
 - Incoming firearm verification (local)
 - Settings (password protected)
+- Support (contact, guides, remote help, revert last EXE, master folder)
 - View past audit reports
 - Check for Updates
 
@@ -71,8 +72,9 @@ Reports from incremental projects are **provisional** until coverage is verified
 
 **Implemented (conservative).**
 
-- ATF Form 4 (5320.4) matched primarily by serial for NFA / Box 28 cases
-- ATF Form 3310.4 / related multiple-handgun reporting helpers
+- ATF Form 4 (5320.4) matched primarily by serial for NFA / Box 28 cases (Settings can turn Form 4 requirement off → handgun-like NICS/CWP rules)
+- ATF Form 3310.4 multiple-handgun reporting (nationwide)
+- ATF Form 3310.12 certain-rifle reporting for border states AZ / CA / NM / TX only
 - “No Errors — Forms With Attachments” section for GOOD forms with detectable correction/supporting pages (may miss scanned/unlabeled attachments)
 
 ## Audit reports
@@ -81,15 +83,25 @@ Reports from incremental projects are **provisional** until coverage is verified
 
 - Summary counts
 - Per-form detail (Actual / Potential / Good / Not Transferred / Handwritten / Outside range)
-- 3310 section when applicable
-- NFA / Form 4 section
+- 3310.4 and 3310.12 sections when applicable
+- NFA / Form 4 section + **Copy NFA email** when Form 4 is missing (placeholder wording until owner finalizes)
+- **View all files** for a transaction (handwritten scans, Form 4, supporting sheets)
 - File manifest (audited / superseded / unrecognized)
 - Serial / transaction / filename search
 - Print Audit Summary & Corrections
-- Report Incorrect Rule export (no PII in the export payload design)
+- Report Incorrect Rule export (rule code / box / txn / note + store metadata; no finding PII)
 - Local review dropdowns and notes (browser-local storage)
 
 Opening original PDFs and linking to A&D pages is supported when paths are valid on that computer.
+
+## Settings highlights (v1.3.41)
+
+- **FFL number** / **EIN** — FFL is matched to Box 33 on every form (mismatch = Actual Error).
+- **Require Form 4 for NFA** — checked = Form 4 required; unchecked = treat like handgun (21+, same-state, CWP or NICS).
+- **PC role** — `daily_use` vs `backup_hub` (label only; does not block features).
+- **Master Audit Folder** — optional local copies of reports, debug JSON, and rule feedback.
+- **Support fields** — contact, guides path, TeamViewer/remote URL.
+- **Password** — change Settings password; set a recovery PIN for Forgot password. Factory default until changed: `ai4473`.
 
 ## Serial number search
 

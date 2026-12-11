@@ -53,6 +53,7 @@ PYTHONPATH=parsers:. python -c "from tests.test_workers_1322 import test_ten_wor
 | `test_box23_id_normalize_1326.py` | Box 23 extraction + ID spacing |
 | `test_report_filters_1327.py` | HTML Find & Filter controls |
 | `test_gunbook_beta_phase1.py` | Beta workspace CRUD + A&D count/hash |
+| `test_support_master_1341.py` | Support/master folder, FFL match, Form4 toggle, 3310.12, password |
 
 ## Synthetic fixtures
 

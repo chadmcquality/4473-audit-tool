@@ -37,7 +37,8 @@ class BatchSummary:
     form4_count: int = 0                   # Form 4 PDFs provided
     unmatched_form4s: list = field(default_factory=list)  # Form 4s with no matching 4473
     form3310_count: int = 0                # ATF Form 3310.4/3310.12 multiple-sale reports
-    forms_requiring_3310: list = field(default_factory=list)  # buyers triggering 3310 requirement
+    forms_requiring_3310: list = field(default_factory=list)  # buyers triggering 3310.4 handgun requirement
+    forms_requiring_3310_12: list = field(default_factory=list)  # border-state 3310.12 certain rifles
     not_transferred_count: int = 0
     outside_ad_range_count: int = 0
 
@@ -208,7 +209,8 @@ def detect_duplicate_ntns(forms: list) -> list:
 def build_batch_summary(ad_records: list, audit_results: list, forms: list,
                         form4_records: list = None,
                         form3310_files: list = None,
-                        form3310_records: list = None) -> BatchSummary:
+                        form3310_records: list = None,
+                        business_state: str = "") -> BatchSummary:
     from ad_book_parser import is_dealer_disposition
     summary = BatchSummary()
     summary.ad_date_range = detect_ad_date_range(ad_records)
@@ -218,6 +220,10 @@ def build_batch_summary(ad_records: list, audit_results: list, forms: list,
     summary.form4_count = len(form4_records) if form4_records else 0
     summary.form3310_count = len(form3310_files) if form3310_files else 0
     summary.forms_requiring_3310 = check_3310_required(forms, audit_results)
+    # Border states (AZ/CA/NM/TX) — ATF Form 3310.12 certain rifles
+    summary.forms_requiring_3310_12 = check_3310_12_required(
+        forms, audit_results, business_state=business_state or ""
+    )
 
     # Match submitted 3310 PDFs to flagged transactions by serial numbers
     if form3310_records and summary.forms_requiring_3310:
@@ -796,4 +802,109 @@ def check_3310_required(forms, results) -> list:
                 })
                 break
 
+    return flags
+
+
+# Southwest border states required to file ATF Form 3310.12 for certain rifles.
+_3310_12_BORDER_STATES = {"AZ", "CA", "NM", "TX", "ARIZONA", "CALIFORNIA", "NEW MEXICO", "TEXAS"}
+
+
+def _is_3310_12_rifle(fl) -> bool:
+    """Semiautomatic rifle > .22 with detachable magazine — conservative type/caliber gate."""
+    ftype = (getattr(fl, "firearm_type", "") or "").upper()
+    cal = (getattr(fl, "caliber", "") or "").upper().replace(" ", "")
+    if "RIFLE" not in ftype and "RIF" != ftype.strip():
+        return False
+    # Exclude rimfire .22 / .22LR when clearly labeled
+    if cal in {".22", "22", "22LR", ".22LR", "22LONGRIFLE", ".22LONGRIFLE"}:
+        return False
+    # Common centerfire markers / larger than .22
+    return True
+
+
+def check_3310_12_required(forms, results, business_state: str = "") -> list:
+    """
+    ATF Form 3310.12 — multiple sale of certain rifles.
+    Only FFLs in AZ, CA, NM, TX must file (border-state demand letter).
+    Triggers when the same buyer receives 2+ qualifying rifles in one
+    transaction or within 5 consecutive business days.
+    """
+    from datetime import datetime
+    from collections import defaultdict
+
+    state = (business_state or "").strip().upper()
+    if state and state not in _3310_12_BORDER_STATES:
+        return []  # not a border state — no 3310.12 obligation for this store
+
+    # If state blank, still compute candidates but mark needs_state_confirm
+    transfers = []
+    for form, result in zip(forms, results):
+        if form.skipped_unreadable:
+            continue
+        if getattr(form, "is_pawn_redemption", False):
+            continue
+        if not form.box36_date_transferred:
+            continue
+        if getattr(form, "nontransfer_watermark", False):
+            continue
+        final_response = (form.box27d_response if form.box27d_used else form.box27c_response or "")
+        if final_response.strip().upper() in ("DENIED", "CANCELLED", "CANCELED"):
+            continue
+        rifles = [fl for fl in form.firearms if _is_3310_12_rifle(fl)]
+        if len(rifles) < 1:
+            continue
+        try:
+            xfer_date = datetime.strptime(form.box36_date_transferred, "%m/%d/%Y").date()
+        except ValueError:
+            continue
+        buyer_key = " ".join(filter(None, [
+            (form.last_name or "").strip().upper(),
+            (form.first_name or "").strip().upper(),
+            (form.middle_name or "").strip().upper(),
+        ]))
+        transfers.append({
+            "buyer_key": buyer_key,
+            "txn": result.transaction_number or form.source_filename,
+            "date": xfer_date,
+            "serials": [fl.serial_number for fl in rifles],
+            "gun_count": len(rifles),
+            "source_path": form.source_path or "",
+            "form": "3310.12",
+        })
+
+    if not transfers:
+        return []
+
+    by_buyer = defaultdict(list)
+    for t in transfers:
+        by_buyer[t["buyer_key"]].append(t)
+
+    flags = []
+    for buyer_key, items in by_buyer.items():
+        items.sort(key=lambda t: t["date"])
+        n = len(items)
+        for i in range(n):
+            window = [items[i]]
+            total = items[i]["gun_count"]
+            for j in range(i + 1, n):
+                bd = _business_days_between(items[i]["date"], items[j]["date"])
+                if bd <= 5:
+                    window.append(items[j])
+                    total += items[j]["gun_count"]
+                else:
+                    break
+            if total >= 2:
+                flags.append({
+                    "buyer": buyer_key,
+                    "transactions": window,
+                    "date_from": window[0]["date"].strftime("%m/%d/%Y"),
+                    "date_to": window[-1]["date"].strftime("%m/%d/%Y"),
+                    "business_days": _business_days_between(window[0]["date"], window[-1]["date"]),
+                    "total_rifles": total,
+                    "form": "3310.12",
+                    "border_state_only": True,
+                    "state_confirmed": bool(state and state in _3310_12_BORDER_STATES),
+                    "has_3310": False,
+                })
+                break
     return flags

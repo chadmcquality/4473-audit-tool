@@ -1,8 +1,8 @@
 # DEVELOPMENT_STATUS.md — Master checklist
 
 **Baseline version:** 1.3.30  
-**Last updated:** 2026-12-10 (America/Phoenix)  
-**Phase:** v1.3.40 eligibility purge report + sales/rollout kit. Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
+**Last updated:** 2026-12-11 (America/Phoenix)  
+**Phase:** v1.3.41 Support / master folder / FFL·EIN / Form4 toggle / 3310.12. Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
 
 Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
 

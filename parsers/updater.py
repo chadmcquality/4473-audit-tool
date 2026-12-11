@@ -101,6 +101,17 @@ def download_and_replace(current_exe: Path, new_version: str,
                 if f.read(2) != b"MZ":
                     raise RuntimeError("Downloaded update is not a valid Windows executable.")
 
+            # Keep one previous EXE for Support → Revert last version.
+            prev_exe = target_exe.with_name("4473_Audit_Tool.prev.exe")
+            prev_ver = target_exe.with_name("previous_version.txt")
+            # Best-effort snapshot before the batch replaces the live EXE.
+            try:
+                import shutil
+                if target_exe.is_file():
+                    shutil.copy2(target_exe, prev_exe)
+            except Exception:
+                pass
+
             bat = Path(tempfile.gettempdir()) / f"4473_update_{os.getpid()}.bat"
             # The helper is outside the install directory and runs after the EXE exits.
             # Windows can retain a file handle briefly after process exit; retry the copy.
@@ -110,11 +121,15 @@ def download_and_replace(current_exe: Path, new_version: str,
                 f'set "PID={os.getpid()}"\n'
                 f'set "SRC={tmp_path}"\n'
                 f'set "DST={target_exe}"\n'
+                f'set "PREV={prev_exe}"\n'
+                f'set "PREVVER={prev_ver}"\n'
+                f'set "NEWVER={new_version}"\n'
                 'set "LOG=%TEMP%\\4473_update_last.log"\n'
                 'echo Updating 4473 Audit Tool > "%LOG%"\n'
                 ':wait\n'
                 'tasklist /fi "PID eq %PID%" /nh 2>nul | findstr /r /c:"[ ]%PID%[ ]" >nul\n'
                 'if not errorlevel 1 (timeout /t 1 /nobreak >nul & goto wait)\n'
+                'if exist "%DST%" copy /b /y "%DST%" "%PREV%" >>"%LOG%" 2>&1\n'
                 'set /a RETRIES=0\n'
                 ':retry\n'
                 'copy /b /y "%SRC%" "%DST%" >>"%LOG%" 2>&1\n'
@@ -125,6 +140,7 @@ def download_and_replace(current_exe: Path, new_version: str,
                 'goto retry\n'
                 ':copied\n'
                 'for %%A in ("%DST%") do if %%~zA LSS 5000000 goto failed\n'
+                'echo %NEWVER%> "%PREVVER%"\n'
                 'echo Replacement complete >>"%LOG%"\n'
                 'start "" /d "%~dp0" "%DST%" >>"%LOG%" 2>&1\n'
                 'if errorlevel 1 echo WARNING: Automatic restart failed; reopen the tool manually. >>"%LOG%"\n'

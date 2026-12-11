@@ -75,10 +75,13 @@ Nontransfer red **INCOMPLETE** watermark (`form.nontransfer_watermark`) influenc
 | `middle_name_single_letter_no_io` | actual | 9 | Single-letter middle name without IO | `audit_engine` |
 | `firearm_count_mismatch` | **potential** (v1.3.25; was actual) | 6 / Sec A | Box 6 spelled count ≠ extracted firearm lines on electronic forms (Bravo auto-fills Box 6; owner-approved demotion) | `audit_engine` |
 | `firearm_count_format_issue` | potential | 6 | Box 6 not a recognized spelled number | `audit_engine` |
-| `nfa_form4_missing` | actual | 28 + Form 4 | Box 28 / NFA path missing matching Form 4 | `audit_engine` |
+| `nfa_form4_missing` | actual | 28 + Form 4 | Box 28 / NFA path missing matching Form 4 (when Settings require Form 4) | `audit_engine` |
 | `nfa_form4_mismatch` | actual | Form 4 | Form 4 fields disagree with 4473 | `audit_engine` |
 | `nfa_box28_required` | actual | Sec A / 28 | NFA type requires Box 28 | `audit_engine` |
-| `nfa_form4_required` | actual | Sec A / Form 4 | NFA type requires Form 4 | `audit_engine` |
+| `nfa_form4_required` | actual | Sec A / Form 4 | NFA type requires Form 4 (when Settings require Form 4) | `audit_engine` |
+| `nfa_handgun_like_background_required` | actual | 27/29 | Settings Form 4 off: NFA/Box 28 still needs NICS Proceed+NTN or CWP | `audit_engine` |
+| `ffl_number_mismatch` | actual | 33 | Settings FFL ≠ Box 33 on form | `audit_engine` |
+| `ffl_number_unreadable` | potential | 33 | Settings FFL set but Box 33 unreadable | `audit_engine` |
 | `silencer_nics_verify` | potential | Sec A | Silencer/suppressor NICS verification reminder | `audit_engine` |
 | `buyer_under_21_handgun` | actual | 15 / Sec A / 24 | Under 21 for handgun/other restricted path | `audit_engine` |
 | `outside_ad_date_range` | potential | dates / A&D | Transaction date outside A&D bounds | `audit_engine` |

@@ -16,6 +16,8 @@ from pathlib import Path
 
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
+from tkinter import simpledialog
+
 
 SCRIPT_DIR = Path(__file__).parent
 sys.path.insert(0, str(SCRIPT_DIR / "parsers"))
@@ -31,7 +33,10 @@ from report_generator import generate_report
 from batch_filter import filter_and_resolve
 
 sys.path.insert(0, str(SCRIPT_DIR / "config"))
-from settings_manager import load_settings, save_settings, check_password
+from settings_manager import (
+    load_settings, save_settings, check_password, check_recovery_pin,
+    set_password, set_recovery_pin, factory_password_hint,
+)
 from audit_log import write_audit_log, check_coverage
 from updater import check_for_update, download_and_replace, launch_updater_and_exit
 
@@ -53,7 +58,7 @@ from license_manager import (
     needs_setup,
 )
 
-VERSION = "v1.3.40"
+VERSION = "v1.3.41"
 US_STATE_CODES = tuple("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split())
 
 # ── colours — dark high-tech theme ──────────────────────────────────────────
@@ -1332,8 +1337,9 @@ class SettingsWindow(tk.Toplevel):
     def __init__(self, parent, app_dir: Path, on_save=None):
         super().__init__(parent)
         self.title("Settings")
-        self.geometry("520x480")
-        self.resizable(False, False)
+        self.geometry("560x720")
+        self.resizable(True, True)
+        self.minsize(520, 480)
         self.configure(bg=C_BG)
         self.app_dir = app_dir
         self.on_save = on_save
@@ -1354,15 +1360,44 @@ class SettingsWindow(tk.Toplevel):
         tk.Button(self, text="Unlock", font=("Segoe UI", 11, "bold"),
                   bg=C_BLUE, fg=C_BG, width=14, cursor="hand2",
                   command=self._login).pack(pady=12)
+        tk.Button(self, text="Forgot password…", font=("Segoe UI", 9),
+                  fg=C_BLUE, bg=C_BG, relief="flat", cursor="hand2",
+                  command=self._forgot_password).pack()
+        tk.Label(self, text=factory_password_hint(), font=("Segoe UI", 8),
+                 bg=C_BG, fg=C_GREY, wraplength=420).pack(pady=(6, 0))
 
     def _login(self):
         pw = self.pw_entry.get().strip()
-        if check_password(pw):
+        self._settings = load_settings(self.app_dir)
+        if check_password(pw, self._settings):
             self._authenticated = True
-            self._settings = load_settings(self.app_dir)
             self._build_settings()
         else:
             self.pw_err.config(text="Incorrect password.")
+
+    def _forgot_password(self):
+        self._settings = load_settings(self.app_dir)
+        if not (self._settings.get("settings_recovery_hash") or "").strip():
+            messagebox.showinfo(
+                "Forgot password",
+                factory_password_hint()
+                + "\n\nNo recovery PIN is set yet. After you unlock Settings, set a recovery PIN.",
+                parent=self,
+            )
+            return
+        pin = simpledialog.askstring("Recovery PIN", "Enter recovery PIN:", show="*", parent=self)
+        if pin is None:
+            return
+        if check_recovery_pin(pin, self._settings):
+            self._authenticated = True
+            self._build_settings()
+            messagebox.showinfo(
+                "Unlocked",
+                "Settings unlocked via recovery PIN. Change your password before leaving Settings.",
+                parent=self,
+            )
+        else:
+            messagebox.showerror("Forgot password", "Recovery PIN did not match.", parent=self)
 
     def _build_settings(self):
         self._clear()
@@ -1379,6 +1414,7 @@ class SettingsWindow(tk.Toplevel):
             ("cwp_check_enabled",        "CWP / Permit verification step (Single Form)"),
             ("serial_verify_enabled",    "Serial number physical verification (Single Form)"),
             ("nics_paste_check_enabled", "NICS paste check (Single Form)"),
+            ("require_form4_for_nfa",    "Require Form 4 for NFA items (unchecked = handgun-like: 21+, same state, CWP or NICS)"),
         ]
         for key, label in toggles:
             var = tk.BooleanVar(value=s.get(key, True))
@@ -1440,6 +1476,64 @@ class SettingsWindow(tk.Toplevel):
         tk.Button(f2, text="Browse", font=("Segoe UI", 9), cursor="hand2",
                   command=self._browse_folder).pack(side="left", padx=6)
 
+        tk.Label(self, text="FFL number (matched to Box 33 on every form)",
+                 font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
+        self._ffl_var = tk.StringVar(value=s.get("ffl_number", ""))
+        tk.Entry(self, textvariable=self._ffl_var, font=("Segoe UI", 10),
+                 width=28).pack(anchor="w", padx=30, pady=2)
+        tk.Label(self, text="EIN number (for NFA email / store identity)",
+                 font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(6, 0))
+        self._ein_var = tk.StringVar(value=s.get("ein_number", ""))
+        tk.Entry(self, textvariable=self._ein_var, font=("Segoe UI", 10),
+                 width=28).pack(anchor="w", padx=30, pady=2)
+
+        tk.Label(self, text="This PC role",
+                 font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
+        tk.Label(
+            self,
+            text="daily_use = counters (Single/Pre-check). backup_hub = the PC with the full daily backup dump.\n"
+                 "Does not block features — only labels + Support guidance.",
+            font=("Segoe UI", 8), bg=C_BG, fg=C_GREY, justify="left",
+        ).pack(anchor="w", padx=30)
+        self._pc_role_var = tk.StringVar(value=s.get("pc_role", "daily_use") or "daily_use")
+        ttk.Combobox(
+            self, textvariable=self._pc_role_var, state="readonly", width=18,
+            values=("daily_use", "backup_hub"),
+        ).pack(anchor="w", padx=30, pady=4)
+
+        tk.Label(self, text="Master Audit Folder (reports / debug / rule feedback copies)",
+                 font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
+        self._master_var = tk.StringVar(value=s.get("master_audit_folder", ""))
+        mrow = tk.Frame(self, bg=C_BG); mrow.pack(fill="x", padx=30, pady=4)
+        tk.Entry(mrow, textvariable=self._master_var, font=("Segoe UI", 9), width=38).pack(side="left")
+        tk.Button(mrow, text="Browse", font=("Segoe UI", 9), cursor="hand2",
+                  command=self._browse_master).pack(side="left", padx=6)
+
+        tk.Label(self, text="Support tab fields",
+                 font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
+        self._support_contact_var = tk.StringVar(value=s.get("support_contact", ""))
+        self._support_guides_var = tk.StringVar(value=s.get("support_guides_path", ""))
+        self._support_remote_var = tk.StringVar(value=s.get("support_remote_url", ""))
+        tk.Entry(self, textvariable=self._support_contact_var, font=("Segoe UI", 9), width=52).pack(anchor="w", padx=30, pady=2)
+        tk.Label(self, text="Contact / phone / email", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
+        grow = tk.Frame(self, bg=C_BG); grow.pack(fill="x", padx=30, pady=2)
+        tk.Entry(grow, textvariable=self._support_guides_var, font=("Segoe UI", 9), width=38).pack(side="left")
+        tk.Button(grow, text="Guides…", font=("Segoe UI", 9), command=self._browse_guides).pack(side="left", padx=6)
+        tk.Entry(self, textvariable=self._support_remote_var, font=("Segoe UI", 9), width=52).pack(anchor="w", padx=30, pady=2)
+        tk.Label(self, text="TeamViewer / remote help URL", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
+
+        tk.Label(self, text="Settings password / recovery PIN",
+                 font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(10, 0))
+        self._new_pw_var = tk.StringVar()
+        self._new_pw2_var = tk.StringVar()
+        self._recovery_var = tk.StringVar()
+        tk.Entry(self, textvariable=self._new_pw_var, show="●", font=("Segoe UI", 10), width=20).pack(anchor="w", padx=30, pady=2)
+        tk.Label(self, text="New password (blank = keep current)", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
+        tk.Entry(self, textvariable=self._new_pw2_var, show="●", font=("Segoe UI", 10), width=20).pack(anchor="w", padx=30, pady=2)
+        tk.Label(self, text="Confirm new password", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
+        tk.Entry(self, textvariable=self._recovery_var, show="●", font=("Segoe UI", 10), width=20).pack(anchor="w", padx=30, pady=2)
+        tk.Label(self, text="Set/replace recovery PIN (for Forgot password)", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
+
         tk.Label(self, text="License key (per-store)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
         self._license_var = tk.StringVar(value=s.get("license_key", ""))
@@ -1467,6 +1561,19 @@ class SettingsWindow(tk.Toplevel):
         if path:
             self._folder_var.set(path)
 
+    def _browse_master(self):
+        path = filedialog.askdirectory(title="Select Master Audit Folder")
+        if path:
+            self._master_var.set(path)
+
+    def _browse_guides(self):
+        path = filedialog.askopenfilename(
+            title="Select guides PDF/folder shortcut",
+            filetypes=[("All files", "*.*"), ("PDF", "*.pdf")],
+        )
+        if path:
+            self._support_guides_var.set(path)
+
     def _probe_workers(self):
         from worker_tuning import probe_bulk_workers, clamp_bulk_workers
         self._workers_hint.config(text="Probing this PC…")
@@ -1489,6 +1596,31 @@ class SettingsWindow(tk.Toplevel):
         s["business_state"] = self._business_state_var.get().strip().upper()
         s["store_name"]          = self._store_var.get().strip()
         s["shared_audit_folder"] = self._folder_var.get().strip()
+        s["ffl_number"] = self._ffl_var.get().strip()
+        s["ein_number"] = self._ein_var.get().strip()
+        s["pc_role"] = self._pc_role_var.get().strip() or "daily_use"
+        s["master_audit_folder"] = self._master_var.get().strip()
+        s["support_contact"] = self._support_contact_var.get().strip()
+        s["support_guides_path"] = self._support_guides_var.get().strip()
+        s["support_remote_url"] = self._support_remote_var.get().strip()
+        new_pw = self._new_pw_var.get().strip()
+        new_pw2 = self._new_pw2_var.get().strip()
+        if new_pw or new_pw2:
+            if new_pw != new_pw2:
+                messagebox.showerror("Password", "New password and confirmation do not match.", parent=self)
+                return
+            try:
+                set_password(s, new_pw)
+            except ValueError as exc:
+                messagebox.showerror("Password", str(exc), parent=self)
+                return
+        recovery = self._recovery_var.get().strip()
+        if recovery:
+            try:
+                set_recovery_pin(s, recovery)
+            except ValueError as exc:
+                messagebox.showerror("Recovery PIN", str(exc), parent=self)
+                return
         s["license_key"] = self._license_var.get().strip()
         s["license_enforced"] = bool(self._enforce_var.get())
         if s["license_key"]:
@@ -2157,6 +2289,10 @@ class AuditApp:
         SettingsWindow(self.root, APP_DIR,
                        on_save=lambda s: setattr(self, "_settings", s))
 
+    def _open_support(self):
+        from support_ui import SupportWindow
+        SupportWindow(self.root, APP_DIR, self._settings, version=VERSION)
+
     def _open_coverage_check(self):
         CoverageCheckWindow(self.root, self._settings)
 
@@ -2237,6 +2373,7 @@ class AuditApp:
             ("Daily / Range Coverage", self._open_activity_coverage),
             ("Audit Coverage Check", self._open_coverage_check),
             ("Past Audit Reports", self._open_reports_folder),
+            ("Support", self._open_support),
             ("Check for Updates", self._check_updates_manually),
             ("Settings", self._open_settings),
             ("About / License", self._show_about),
@@ -2618,8 +2755,9 @@ class AuditApp:
                             "buyer_name":    f"{getattr(form,'last_name','')} {getattr(form,'first_name','')}".strip(),
                         })
 
-                    # Form 4 verification (Box 28 checked — NFA item)
-                    if getattr(form, "box28_nfa_exempt", False):
+                    # Form 4 verification (Box 28 / NFA) — only when Settings require Form 4
+                    if (self._settings.get("require_form4_for_nfa", True)
+                            and getattr(form, "box28_nfa_exempt", False)):
                         for fl in form.firearms:
                             if not fl.serial_number:
                                 continue
@@ -2657,7 +2795,9 @@ class AuditApp:
                     ad_path=self.ad_path,
                     form4_records=form4_records,
                     ad_records=ad_records,
-                    verification_results=self.verification_results
+                    verification_results=self.verification_results,
+                    store_settings=self._settings,
+                    app_version=VERSION,
                 )
 
             self.status_label.config(text=f"Done!  Report: {report_path}", fg=C_DARK)
@@ -2687,6 +2827,17 @@ class AuditApp:
                     forms=forms,
                     allow_form_fallback=not serial_required,
                 )
+            # Optional master audit folder copies (reports + debug)
+            try:
+                from master_folder import copy_report_bundle, write_index_line
+                copied = copy_report_bundle(
+                    self._settings, report_path,
+                    label=f"{self.mode}_{store or 'store'}",
+                )
+                for path in copied:
+                    write_index_line(self._settings, "report", path, note=self.mode or "")
+            except Exception:
+                pass
             webbrowser.open(f"file://{report_path}")
 
         except Exception as e:
@@ -2846,7 +2997,14 @@ class AuditApp:
                 failures.append((path, str(exc)))
                 continue
             progress(f"Checking compliance {i+1:,}/{total_forms:,}: {os.path.basename(path)}", 12 + int(76 * i / max(total_forms, 1)), 100)
-            result = run_audit(form, ad_records, ad_date_bounds=ad_date_bounds, form4_records=form4_records, business_state=self._settings.get("business_state", "AZ"))
+            result = run_audit(
+                form, ad_records,
+                ad_date_bounds=ad_date_bounds,
+                form4_records=form4_records,
+                business_state=self._settings.get("business_state", "AZ"),
+                configured_ffl=self._settings.get("ffl_number", ""),
+                require_form4_for_nfa=bool(self._settings.get("require_form4_for_nfa", True)),
+            )
             forms.append(form)
             results.append(result)
 
@@ -2856,7 +3014,8 @@ class AuditApp:
             ad_records, results, forms,
             form4_records=form4_records,
             form3310_files=filter_result.form3310_files,
-            form3310_records=form3310_records
+            form3310_records=form3310_records,
+            business_state=self._settings.get("business_state", "AZ"),
         )
         summary.non_4473_skipped    = filter_result.non_4473_skipped
         summary.supporting_files = [os.path.basename(p) for p in (filter_result.supporting_paths or [])]
@@ -2917,7 +3076,10 @@ class AuditApp:
             try:
                 generate_report(summary, forms, results, temp_path, ad_path=ad_paths[0],
                                 form4_records=form4_records, ad_records=ad_records,
-                                attachment_reader=lambda path: evidence.get(path, []), report_identity=Path(report_path).stem)
+                                attachment_reader=lambda path: evidence.get(path, []),
+                                report_identity=Path(report_path).stem,
+                                store_settings=self._settings,
+                                app_version=VERSION)
                 checkpoint()
                 os.replace(temp_path, report_path)
             finally:

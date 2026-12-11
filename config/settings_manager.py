@@ -1,15 +1,17 @@
 """
 Settings Manager
 Handles password-protected app configuration stored in settings.json
-next to the exe. Password is stored as a SHA-256 hash.
+next to the exe. Password / recovery PIN stored as SHA-256 hashes.
 """
 
 import json
 import hashlib
+import secrets
 from pathlib import Path
 
-# Password hash for "ai4473"
-_PASSWORD_HASH = hashlib.sha256("ai4473".encode()).hexdigest()
+# Legacy factory default (still accepted until the store sets a custom password).
+_DEFAULT_PASSWORD = "ai4473"
+_PASSWORD_HASH = hashlib.sha256(_DEFAULT_PASSWORD.encode()).hexdigest()
 
 _DEFAULTS = {
     "cwp_check_enabled":        True,
@@ -24,6 +26,23 @@ _DEFAULTS = {
     "terms_accepted":           False,
     # Bulk Standard Audit only — Single Form always uses 1 parser worker.
     "bulk_parser_workers":      10,
+    # Store identity matched against each 4473 Box 33 (and email templates).
+    "ffl_number":               "",
+    "ein_number":               "",
+    # If True: NFA / Box 28 items require a Form 4. If False: treat like handgun
+    # (21+, same-state resident, CWP or NICS) and do not require Form 4 / 3310.4.
+    "require_form4_for_nfa":    True,
+    # daily_use = front-counter PCs; backup_hub = the PC with the full daily backup dump.
+    "pc_role":                  "daily_use",
+    # Master folder for copies of HTML reports, debug JSON, rule feedback, coverage.
+    "master_audit_folder":      "",
+    # Support tab fields (editable in Settings).
+    "support_contact":          "",
+    "support_guides_path":      "",
+    "support_remote_url":       "",  # TeamViewer / Quick Assist / etc.
+    # Password: empty settings_password_hash means factory default ai4473.
+    "settings_password_hash":   "",
+    "settings_recovery_hash":   "",
 }
 
 
@@ -31,8 +50,43 @@ def _settings_path(app_dir: Path) -> Path:
     return app_dir / "settings.json"
 
 
-def check_password(entered: str) -> bool:
-    return hashlib.sha256(entered.strip().encode()).hexdigest() == _PASSWORD_HASH
+def _hash_secret(value: str) -> str:
+    return hashlib.sha256((value or "").strip().encode()).hexdigest()
+
+
+def check_password(entered: str, settings: dict = None) -> bool:
+    """Accept custom settings password, else factory default ai4473."""
+    settings = settings or {}
+    custom = (settings.get("settings_password_hash") or "").strip()
+    digest = _hash_secret(entered)
+    if custom:
+        return digest == custom
+    return digest == _PASSWORD_HASH
+
+
+def check_recovery_pin(entered: str, settings: dict) -> bool:
+    stored = (settings.get("settings_recovery_hash") or "").strip()
+    if not stored or not (entered or "").strip():
+        return False
+    return _hash_secret(entered) == stored
+
+
+def set_password(settings: dict, new_password: str) -> None:
+    pw = (new_password or "").strip()
+    if len(pw) < 4:
+        raise ValueError("Password must be at least 4 characters.")
+    settings["settings_password_hash"] = _hash_secret(pw)
+
+
+def set_recovery_pin(settings: dict, pin: str) -> None:
+    pin = (pin or "").strip()
+    if len(pin) < 4:
+        raise ValueError("Recovery PIN must be at least 4 characters.")
+    settings["settings_recovery_hash"] = _hash_secret(pin)
+
+
+def generate_recovery_pin() -> str:
+    return f"{secrets.randbelow(1000000):06d}"
 
 
 def load_settings(app_dir: Path) -> dict:
@@ -40,7 +94,6 @@ def load_settings(app_dir: Path) -> dict:
     if path.exists():
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-            # Merge with defaults so new keys always exist
             merged = dict(_DEFAULTS)
             merged.update(data)
             return merged
@@ -53,3 +106,7 @@ def save_settings(app_dir: Path, settings: dict) -> None:
     _settings_path(app_dir).write_text(
         json.dumps(settings, indent=2), encoding="utf-8"
     )
+
+
+def factory_password_hint() -> str:
+    return "Factory default password is ai4473 until you change it in Settings."

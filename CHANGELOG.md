@@ -2,6 +2,16 @@
 
 Consolidated from archived per-release notes in `docs/history/`. Missing history was not invented.
 
+## 1.3.41 — Support tab, master folder, FFL/EIN, Form 4 toggle, 3310.12
+
+- **Support** landing button: contact, guides path, TeamViewer/remote URL, open Master Audit Folder, revert previous EXE (`4473_Audit_Tool.prev.exe` kept on update).
+- **Settings:** FFL + EIN; require Form 4 for NFA (off = handgun-like NICS/CWP); PC role `daily_use` / `backup_hub` (advisory); Master Audit Folder; support fields; password change + recovery PIN / Forgot password (factory default remains `ai4473` until changed).
+- Box 33 FFL matched to Settings FFL → Actual Error on mismatch; Potential if unreadable.
+- Missing Form 4: copy placeholder NFA email text (exact owner wording later).
+- Report: View all files for a transaction; Incorrect Rule export includes app/store/FFL/state metadata (still no finding PII); optional master-folder copies of HTML + debug JSON + rule feedback.
+- ATF **3310.12** certain-rifle multiple-sale check for border states AZ/CA/NM/TX only (3310.4 handguns remain nationwide).
+- Tests: `tests/test_support_master_1341.py`. Applies to Single Form and Bulk.
+
 ## 1.3.40 — Eligibility purge report + sales rollout kit
 
 - Beefed-up backup eligibility: shared `eligibility.py` tokens/reasons; expanded junk/supporting patterns.

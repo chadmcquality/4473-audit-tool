@@ -97,6 +97,8 @@ class Form4473:
     box31_recertification_date: str = ""
 
     # Section E
+    box32_transferor_name: str = ""
+    box33_ffl_number: str = ""
     box34_seller_name: str = ""
     box36_date_transferred: str = ""
 
@@ -986,12 +988,34 @@ def _parse_page3(page, text: str, form: Form4473):
         m, d, y = recert_match.group(1), recert_match.group(2), recert_match.group(3)
         form.box31_recertification_date = f"{m}/{d}/{y}"
 
+    # Box 32 / 33 — transferor name + FFL number (matched to Settings).
+    box33_match = re.search(
+        r"33\.\s*Federal Firearms License Number[^\n]*\n([^\n]+)",
+        text, re.IGNORECASE,
+    )
+    if not box33_match:
+        box33_match = re.search(
+            r"33\.\s*N[uú]mero de licencia federal[^\n]*\n([^\n]+)",
+            text, re.IGNORECASE,
+        )
+    if box33_match:
+        form.box33_ffl_number = _clean(box33_match.group(1))
+        form.box33_ffl_number = re.split(
+            r"\s{2,}|\b34\.", form.box33_ffl_number
+        )[0].strip()
+
+    box32_match = re.search(
+        r"32\.\s*Transferor.?s?.?/Seller.?s? Name[^\n]*\n([^\n]+)",
+        text, re.IGNORECASE,
+    )
+    if box32_match:
+        form.box32_transferor_name = _clean(box32_match.group(1))
+
     # Box 34 seller name + Box 36 date transferred:
     # "34. Transferor's/Seller's Name (please print) 35. ... 36. Date Transferred
     #  Month Day Year
     #  CODY SMITH
     #  6 23 2026"
-    # Box 34 seller name + Box 36 date transferred
     seller_name_match = re.search(
         r"34\. Transferor.s/Seller.s Name \(please print\).*?\n"
         r"Month\s+Day\s+Year\s*\n"
