@@ -423,6 +423,7 @@
       "transaction_pending_incomplete",
       "handwritten_or_unreadable",
       "firearm_field_extraction_incomplete",
+      "firearm_type_blank",
       "ocr_used_lower_confidence",
       "transaction_denied_or_cancelled"
     ]
