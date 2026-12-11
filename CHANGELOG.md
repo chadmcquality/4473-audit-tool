@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.3.37
+
+- **HMAC licenses:** `license_manager.py` issues / parses / evaluates `4473L1.…` keys; `license.policy.json` controls enforce + required setup fields; `needs_setup` / startup gates.
+- **Issuer CLI:** `tools/issue_license.py`.
+- **First-run setup wizard:** store, business state, Shared Audit Folder (Google Drive / network), license key, Terms acceptance (`setup_wizard.py`).
+- Settings fields: `license_key`, `license_enforced` (plus setup/terms flags).
+- **Daily / Range Coverage → Export Report HTML** (PII-free).
+- Docs: `TERMS_OF_USE.md`, `COMMERCIAL_PROTECTION.md`, `license.policy.json.example`.
+- Stronger **Gun Book Audit — BETA** labeling (landing text + confirm dialog). Does **not** weaken compliance rules.
+- Tests: `tests/test_license_setup_1337.py`.
+
 ## v1.3.36
 
 - **Shared activity ledger:** PII-free JSON events (`parsers/activity_ledger.py`) for incoming checks, single-form outgoing verification, bulk audits, and FFL verification, written to the Shared Audit Folder.

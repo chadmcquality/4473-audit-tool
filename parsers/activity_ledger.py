@@ -14,6 +14,7 @@ the shared folder is unset).
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -588,3 +589,93 @@ def build_range_coverage(
         "missing_serials": [r["serial"] for r in missing_in]
         + [r["serial"] for r in missing_out],
     }
+
+
+def _html_esc(value: Any) -> str:
+    return html.escape(str(value or ""), quote=True)
+
+
+def build_coverage_report_html(
+    result: dict,
+    *,
+    store_name: str = "",
+    start_text: str = "",
+    end_text: str = "",
+    ad_filename: str = "",
+) -> str:
+    """Build a PII-free HTML coverage report from build_range_coverage output."""
+    missing_in = result.get("missing_in") or []
+    missing_out = result.get("missing_out") or []
+    covered_in = result.get("covered_in") or []
+    covered_out = result.get("covered_out") or []
+    generated = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    def _rows(items, date_key: str) -> str:
+        if not items:
+            return "<tr><td colspan='4'><em>None</em></td></tr>"
+        parts = []
+        for row in items:
+            parts.append(
+                "<tr>"
+                f"<td>{_html_esc(row.get('serial'))}</td>"
+                f"<td>{_html_esc(row.get(date_key))}</td>"
+                f"<td>{_html_esc(row.get('make'))}</td>"
+                f"<td>{_html_esc(row.get('model'))}</td>"
+                "</tr>"
+            )
+        return "".join(parts)
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Daily / Range Coverage Report</title>
+<style>
+  body {{ font-family: Segoe UI, Arial, sans-serif; background:#0d1117; color:#e8eaf0;
+         margin:24px; }}
+  h1 {{ color:#4fa3e3; }}
+  h2 {{ margin-top:28px; color:#e8eaf0; }}
+  .meta {{ color:#7f8c9a; margin-bottom:18px; }}
+  table {{ border-collapse:collapse; width:100%; margin-top:8px; }}
+  th, td {{ border:1px solid #30363d; padding:6px 8px; text-align:left; }}
+  th {{ background:#161b22; }}
+  .note {{ color:#7f8c9a; font-size:12px; margin-top:24px; }}
+</style>
+</head>
+<body>
+<h1>Daily / Range Coverage Report</h1>
+<div class="meta">
+  <div>Store: {_html_esc(store_name) or "(not set)"}</div>
+  <div>Range: {_html_esc(start_text)} → {_html_esc(end_text)}</div>
+  <div>Normalized: {_html_esc(result.get("start"))} → {_html_esc(result.get("end"))}</div>
+  <div>A&amp;D PDF: {_html_esc(ad_filename) or "(none)"}</div>
+  <div>Events in range: {_html_esc(result.get("events_in_range", 0))}</div>
+  <div>Generated: {_html_esc(generated)}</div>
+</div>
+<h2>Missing IN (receipt) — {len(missing_in)}</h2>
+<table>
+  <tr><th>Serial</th><th>Receipt date</th><th>Make</th><th>Model</th></tr>
+  {_rows(missing_in, "receipt_date")}
+</table>
+<h2>Missing OUT (buyer disposition) — {len(missing_out)}</h2>
+<table>
+  <tr><th>Serial</th><th>Disposition date</th><th>Make</th><th>Model</th></tr>
+  {_rows(missing_out, "disposition_date")}
+</table>
+<h2>Covered IN — {len(covered_in)}</h2>
+<table>
+  <tr><th>Serial</th><th>Receipt date</th><th>Make</th><th>Model</th></tr>
+  {_rows(covered_in, "receipt_date")}
+</table>
+<h2>Covered OUT — {len(covered_out)}</h2>
+<table>
+  <tr><th>Serial</th><th>Disposition date</th><th>Make</th><th>Model</th></tr>
+  {_rows(covered_out, "disposition_date")}
+</table>
+<p class="note">
+  PII-free report: serials / make / model / dates / store only.
+  Buyer name, address, DOB, SSN, UPIN, and ID numbers are not included.
+</p>
+</body>
+</html>
+"""

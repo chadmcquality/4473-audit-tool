@@ -1,8 +1,9 @@
 """
-Daily / Range Coverage window (v1.3.36).
+Daily / Range Coverage window (v1.3.36+).
 
 Compares PII-free activity ledger events in the Shared Audit Folder against an
 optional A&D book PDF for a start/end date range, listing missing in/out serials.
+v1.3.37 adds Export Report HTML (PII-free).
 """
 
 from __future__ import annotations
@@ -13,9 +14,24 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 try:
-    from activity_ledger import build_range_coverage, load_activity_events
+    from activity_ledger import (
+        build_coverage_report_html,
+        build_range_coverage,
+        load_activity_events,
+    )
 except ImportError:
-    from parsers.activity_ledger import build_range_coverage, load_activity_events
+    from parsers.activity_ledger import (
+        build_coverage_report_html,
+        build_range_coverage,
+        load_activity_events,
+    )
+
+# Re-export for callers/tests that imported from this module historically.
+__all__ = [
+    "ActivityCoverageWindow",
+    "build_coverage_report_html",
+    "open_activity_coverage",
+]
 
 # Same palette as main_app (avoid importing main_app — circular).
 C_BG = "#0d1117"
@@ -49,8 +65,11 @@ class ActivityCoverageWindow(tk.Toplevel):
         super().__init__(parent)
         self.settings = settings or {}
         self._ad_path = ""
+        self._last_result = None
+        self._last_start_text = ""
+        self._last_end_text = ""
         self.title("Daily / Range Coverage")
-        self.geometry("680x560")
+        self.geometry("680x600")
         self.resizable(True, True)
         self.configure(bg=C_BG)
         self._build_ui()
@@ -116,8 +135,10 @@ class ActivityCoverageWindow(tk.Toplevel):
         )
         self._ad_label.pack(side="left", padx=12)
 
+        btn_row = tk.Frame(self, bg=C_BG)
+        btn_row.pack(anchor="w", padx=20, pady=12)
         tk.Button(
-            self,
+            btn_row,
             text="▶  Check Coverage",
             command=self._check,
             cursor="hand2",
@@ -128,7 +149,20 @@ class ActivityCoverageWindow(tk.Toplevel):
             font=("Segoe UI", 11, "bold"),
             padx=14,
             pady=6,
-        ).pack(anchor="w", padx=20, pady=12)
+        ).pack(side="left")
+        tk.Button(
+            btn_row,
+            text="Export Report HTML",
+            command=self._export_html,
+            cursor="hand2",
+            bg=C_CARD,
+            fg=C_DARK,
+            activebackground=C_BORDER,
+            relief="flat",
+            font=("Segoe UI", 10),
+            padx=12,
+            pady=6,
+        ).pack(side="left", padx=(10, 0))
 
         self._summary = tk.Label(
             self, text="", bg=C_BG, fg=C_DARK, font=("Segoe UI", 10), justify="left"
@@ -200,6 +234,9 @@ class ActivityCoverageWindow(tk.Toplevel):
             return
 
         result = build_range_coverage(events, start, end, ad_records=ad_records or None)
+        self._last_result = result
+        self._last_start_text = self._start_var.get().strip()
+        self._last_end_text = self._end_var.get().strip()
         missing_in = result.get("missing_in") or []
         missing_out = result.get("missing_out") or []
 
@@ -243,6 +280,46 @@ class ActivityCoverageWindow(tk.Toplevel):
                 f"MISSING OUT  {row.get('serial')}  disposed {row.get('disposition_date')}  "
                 f"{row.get('make')} {row.get('model')}".strip(),
             )
+
+    def _export_html(self):
+        if not self._last_result:
+            messagebox.showinfo(
+                "Export Report HTML",
+                "Run Check Coverage first, then export the report.",
+                parent=self,
+            )
+            return
+        default_name = (
+            f"coverage_report_{date.today().isoformat()}.html"
+        )
+        path = filedialog.asksaveasfilename(
+            parent=self,
+            title="Export Coverage Report HTML",
+            defaultextension=".html",
+            initialfile=default_name,
+            filetypes=[("HTML files", "*.html"), ("All files", "*.*")],
+        )
+        if not path:
+            return
+        store = (self.settings.get("store_name") or "").strip()
+        ad_name = Path(self._ad_path).name if self._ad_path else ""
+        html_text = build_coverage_report_html(
+            self._last_result,
+            store_name=store,
+            start_text=self._last_start_text,
+            end_text=self._last_end_text,
+            ad_filename=ad_name,
+        )
+        try:
+            Path(path).write_text(html_text, encoding="utf-8")
+        except Exception as exc:
+            messagebox.showerror(
+                "Export failed", f"Could not write HTML report:\n{exc}", parent=self
+            )
+            return
+        messagebox.showinfo(
+            "Report saved", f"Coverage report saved:\n{path}", parent=self
+        )
 
 
 def open_activity_coverage(parent, settings: dict | None = None):

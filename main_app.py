@@ -9,7 +9,7 @@ exec(_CODE, globals())
 
 
 # --- v1.3.35 patches ---------------------------------------------------------
-VERSION = "v1.3.36"
+VERSION = "v1.3.37"
 
 from ad_book_parser import dedupe_ad_records as _dedupe_ad_records
 
@@ -143,10 +143,13 @@ FflTransferWindow._run_verify = _ffl_run_verify_capture
 
 
 _orig_build_settings = SettingsWindow._build_settings
+_orig_settings_save = SettingsWindow._save
 
 
-def _build_settings_with_privacy_label(self):
+def _build_settings_with_license_and_privacy(self):
+    """v1.3.36 privacy label + v1.3.37 license_key / license_enforced fields."""
     _orig_build_settings(self)
+    s = getattr(self, "_settings", {}) or {}
 
     def _walk(widget):
         try:
@@ -163,7 +166,6 @@ def _build_settings_with_privacy_label(self):
                     child.configure(text="Shared Audit Folder (Google Drive / network)")
                 except Exception:
                     pass
-                # Privacy note directly under the label
                 try:
                     note = tk.Label(
                         child.master,
@@ -178,9 +180,7 @@ def _build_settings_with_privacy_label(self):
                         wraplength=440,
                         justify="left",
                     )
-                    # Pack after the title label
                     note.pack(anchor="w", padx=30, pady=(0, 4))
-                    # Move note to just after this label in pack order
                     try:
                         note.pack_configure(after=child)
                     except Exception:
@@ -194,8 +194,83 @@ def _build_settings_with_privacy_label(self):
     except Exception:
         pass
 
+    # License fields — insert above the Save/Cancel button row when found.
+    try:
+        btn_row = None
 
-SettingsWindow._build_settings = _build_settings_with_privacy_label
+        def _find_save_row(widget):
+            nonlocal btn_row
+            try:
+                kids = widget.winfo_children()
+            except Exception:
+                return
+            for child in kids:
+                try:
+                    txt = child.cget("text")
+                except Exception:
+                    txt = None
+                if txt == "Save":
+                    btn_row = child.master
+                    return
+                _find_save_row(child)
+
+        _find_save_row(self)
+        parent = btn_row.master if btn_row is not None else self
+        lic_frame = tk.Frame(parent, bg=C_BG)
+        if btn_row is not None:
+            lic_frame.pack(fill="x", padx=20, pady=(8, 4), before=btn_row)
+        else:
+            lic_frame.pack(fill="x", padx=20, pady=(8, 4))
+        tk.Label(
+            lic_frame,
+            text="License Key",
+            bg=C_BG,
+            fg=C_GREY,
+            font=("Segoe UI", 9),
+        ).pack(anchor="w")
+        self._license_key_var = tk.StringVar(value=s.get("license_key") or "")
+        tk.Entry(
+            lic_frame,
+            textvariable=self._license_key_var,
+            font=("Consolas", 10),
+        ).pack(fill="x", pady=(2, 4))
+        self._license_enforced_var = tk.BooleanVar(
+            value=bool(s.get("license_enforced"))
+        )
+        tk.Checkbutton(
+            lic_frame,
+            text="Enforce license at startup (license_enforced)",
+            variable=self._license_enforced_var,
+            bg=C_BG,
+            fg=C_DARK,
+            activebackground=C_BG,
+            selectcolor=C_CARD,
+            font=("Segoe UI", 9),
+        ).pack(anchor="w")
+        try:
+            self.geometry("520x560")
+        except Exception:
+            pass
+    except Exception:
+        pass
+
+
+def _settings_save_with_license(self):
+    """Persist license fields then call original save for toggles/store/folder."""
+    try:
+        if not hasattr(self, "_settings") or self._settings is None:
+            self._settings = {}
+        if hasattr(self, "_license_key_var"):
+            self._settings["license_key"] = (self._license_key_var.get() or "").strip()
+        if hasattr(self, "_license_enforced_var"):
+            self._settings["license_enforced"] = bool(self._license_enforced_var.get())
+    except Exception:
+        pass
+    return _orig_settings_save(self)
+
+
+SettingsWindow._build_settings = _build_settings_with_license_and_privacy
+SettingsWindow._save = _settings_save_with_license
 
 
 def _open_activity_coverage_from_app(self):
@@ -205,9 +280,10 @@ def _open_activity_coverage_from_app(self):
 AuditApp._open_activity_coverage = _open_activity_coverage_from_app
 
 _orig_show_landing = AuditApp._show_landing
+_orig_open_gunbook_beta = AuditApp._open_gunbook_beta
 
 
-def _show_landing_with_coverage_button(self):
+def _show_landing_with_coverage_and_beta_labels(self):
     _orig_show_landing(self)
 
     def _retarget(widget):
@@ -228,6 +304,14 @@ def _show_landing_with_coverage_button(self):
                     )
                 except Exception:
                     pass
+            elif txt == "Gun Book Audit — Beta":
+                try:
+                    child.configure(
+                        text="Gun Book Audit — BETA (not Standard Bulk)",
+                        command=self._open_gunbook_beta,
+                    )
+                except Exception:
+                    pass
             _retarget(child)
 
     try:
@@ -236,4 +320,124 @@ def _show_landing_with_coverage_button(self):
         pass
 
 
-AuditApp._show_landing = _show_landing_with_coverage_button
+def _open_gunbook_beta_with_warning(self):
+    """Stronger Beta labeling — does not alter compliance rules."""
+    try:
+        proceed = messagebox.askokcancel(
+            "Gun Book Audit — BETA",
+            "Gun Book Audit is BETA workspace tooling.\n\n"
+            "It is NOT Standard Bulk Form Check and is not a finished full "
+            "compliance audit workflow.\n\n"
+            "Use Standard Bulk Form Check for full 4473 / A&D compliance audits.\n\n"
+            "Continue to Beta workspace?",
+            parent=getattr(self, "root", None),
+        )
+    except Exception:
+        proceed = True
+    if not proceed:
+        return
+    return _orig_open_gunbook_beta(self)
+
+
+AuditApp._open_gunbook_beta = _open_gunbook_beta_with_warning
+AuditApp._show_landing = _show_landing_with_coverage_and_beta_labels
+
+
+# --- v1.3.37 patches: license + first-run setup gates -----------------------
+try:
+    from license_manager import needs_setup as _needs_setup
+    from license_manager import startup_gate as _startup_gate
+    from license_manager import load_policy as _load_license_policy
+except ImportError:
+    def _needs_setup(app_dir, settings=None, policy=None):
+        return False
+
+    def _startup_gate(app_dir, settings=None, policy=None, today=None):
+        class _S:
+            ok = True
+            allowed = True
+            message = ""
+            reason = ""
+        return _S()
+
+    def _load_license_policy(app_dir):
+        return {}
+
+try:
+    from setup_wizard import run_setup_wizard as _run_setup_wizard
+except ImportError:
+    def _run_setup_wizard(parent, app_dir, settings=None):
+        return True
+
+
+_landing_after_gates = AuditApp._show_landing
+
+
+def _show_landing_with_setup_license_gates(self):
+    """Block landing until first-run setup / enforced license are satisfied."""
+    if getattr(self, "_license_setup_gate_done", False):
+        return _landing_after_gates(self)
+    self._license_setup_gate_done = True
+
+    app_dir = APP_DIR
+    try:
+        settings = load_settings(app_dir)
+    except Exception:
+        settings = getattr(self, "_settings", {}) or {}
+    self._settings = settings
+
+    try:
+        policy = _load_license_policy(app_dir)
+    except Exception:
+        policy = {}
+
+    try:
+        if _needs_setup(app_dir, settings, policy=policy):
+            ok = _run_setup_wizard(self.root, app_dir, settings=settings)
+            try:
+                settings = load_settings(app_dir)
+            except Exception:
+                settings = settings
+            self._settings = settings
+            if not ok or _needs_setup(app_dir, settings, policy=policy):
+                try:
+                    messagebox.showerror(
+                        "Setup required",
+                        "First-run setup must be completed before using the audit tool.",
+                        parent=self.root,
+                    )
+                except Exception:
+                    pass
+                try:
+                    self.root.destroy()
+                except Exception:
+                    pass
+                return
+    except Exception:
+        # Setup UI failures must not silently disable compliance — continue to gate.
+        pass
+
+    try:
+        status = _startup_gate(app_dir, settings, policy=policy)
+        if not getattr(status, "allowed", True):
+            try:
+                messagebox.showerror(
+                    "License / Setup",
+                    getattr(status, "message", None)
+                    or "Startup blocked by license policy.",
+                    parent=self.root,
+                )
+            except Exception:
+                pass
+            try:
+                self.root.destroy()
+            except Exception:
+                pass
+            return
+    except Exception:
+        pass
+
+    return _landing_after_gates(self)
+
+
+AuditApp._show_landing = _show_landing_with_setup_license_gates
