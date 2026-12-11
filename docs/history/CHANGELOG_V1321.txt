@@ -1,0 +1,1 @@
+v1.3.21: three reusable workers for bulk duplicate candidates, main parsing and attachment scans. Centralized cache writes; existing duplicate and audit rules retained. Older candidates still fully parsed to preserve conflict checks. Windows production validation pending.

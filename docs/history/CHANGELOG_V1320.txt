@@ -1,0 +1,1 @@
+Reuse a single isolated PDF worker per audit, recycle after 50 calls, terminate and replace on timeout/error/cancellation. Existing parser, duplicate selection, compliance engine, report and cache schema unchanged. Windows executable and production batch not tested.

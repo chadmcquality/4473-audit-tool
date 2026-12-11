@@ -1,0 +1,1 @@
+Ten bulk workers; 20-file prefetch batches; save/pause and partial report controls; unsupported extensions skipped. Partial report requests take effect after initial classification/A&D and at main or attachment loop boundaries. Existing audit rules unchanged. Windows EXE validation pending.

@@ -1,0 +1,9 @@
+Version 1.3.11 — Bravo filename version grouping
+- Parse transaction, YYYYMMDD, HHMM in both concatenated and underscore-delimited E4473 filenames.
+- Validate calendar date/time; reject unknown filename layouts rather than guessing.
+- Check printed PDF transaction number against filename when readable; conflicts remain separately audited and are flagged.
+- Prefer completed Box 36 versions over incomplete later exports; use filename export time only as secondary order.
+- Display warnings for multiple completed versions or all-incomplete groups in audit report.
+- Earlier versions remain listed in the file manifest, not silently erased.
+- Filename timestamp is export time, not transfer date.
+- Full Windows EXE and 2,000-form regression run remain untested.

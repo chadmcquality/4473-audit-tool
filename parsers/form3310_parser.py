@@ -1,4 +1,191 @@
-# Auto-recovered from v1.3.34 bytecode (Python 3.13). Functional module loader.
-import marshal, sys, types
-_CODE = marshal.loads(__import__('base64').b64decode('4wAAAAAAAAAAAAAAAAcAAAAAAAAA8zgBAACVAFMAcgBTAVMCSwFyAVMBUwJLAnICUwFTA0sDSgRyBEoFcgUgAFMBUwRLBkoHcgcgAFwEGAAiAFMFGgBTBjUCAAAAAAAANQAAAAAAAAByCFMHXAlTCFwJNARTCRoAagRyClMKXAlTCFwINARTCxoAagRyC1wMUww6WAAAYVsAAFMBUwJLDXINUwFTAksOcg5TAVMNSwNKD3IPIABcECIAXA1SIgAAAAAAAAAAAAAAAAAAAAAAADUBAAAAAAAAUw46lAAAYQ8AAFwNUiIAAAAAAAAAAAAAAAAAAAAAAABTDgUAAABPAVMPchJcCyIAXBI1AQAAAAAAAHITXBQiAFwOUioAAAAAAAAAAAAAAAAAAAAAAAAiAFwPIgBcEzUBAAAAAAAAUxBTETkCNQEAAAAAAAAgAGcCZwIpEmH5AQAACkFURiBGb3JtIDMzMTAuNCBQYXJzZXIKUGFyc2VzICJSZXBvcnQgb2YgTXVsdGlwbGUgU2FsZSBvciBPdGhlciBEaXNwb3NpdGlvbiBvZiBQaXN0b2xzIGFuZCBSZXZvbHZlcnMiIFBERnMuCgpVc2VkIHRvIHZlcmlmeSB0aGF0IGEgc3VibWl0dGVkIDMzMTAuNCBhY3R1YWxseSBjb3ZlcnMgdGhlIHRyYW5zYWN0aW9ucyBmbGFnZ2VkCmJ5IHRoZSAzMzEwIHJlcXVpcmVtZW50IGNoZWNrIGluIGJhdGNoX3N1bW1hcnkucHkuCgpLZXkgZmllbGRzIGV4dHJhY3RlZDoKICAtIHJlcG9ydF9kYXRlCiAgLSBmZmxfbnVtYmVyCiAgLSBkZWFsZXJfbmFtZSAvIGRlYWxlcl9hZGRyZXNzCiAgLSB0cmFuc2ZlcmVlX25hbWUKICAtIGZpcmVhcm1zOiBsaXN0IG9mIHttYW51ZmFjdHVyZXIsIGltcG9ydGVyLCBtb2RlbCwgc2VyaWFsLCB0eXBlLCBjYWxpYmVyLCBkYXRlX3RyYW5zZmVycmVkfQogIC0gdHJhbnNmZXJlZV9hZGRyZXNzCiAgLSBpZF90eXBlIC8gaWRfc3RhdGUgLyBkYXRlX29mX2JpcnRoCukAAAAATikC2glkYXRhY2xhc3PaBWZpZWxkKQHaBFBhdGhjAAAAAAAAAAAAAAAABAAAAAAAAADz8gAAAJUAXAByAVMAcgJTAXIDJQBTAnIEXAVcBlMDJwAAAFMCcgdcBVwGUwQnAAAAUwJyCFwFXAZTBScAAABTAnIJXAVcBlMGJwAAAFMCcgpcBVwGUwcnAAAAUwJyC1wFXAZTCCcAAABTAnIMXAVcBlMJJwAAAFMCcg1cBVwGUwonAAAAXA4iAFwPUws5AXIQXA9cBlMMJwAAAFwOIgBcD1MLOQFyEVwPXAZTDScAAABTAnISXAVcBlMOJwAAAFMCchNcBVwGUw8nAAAAUwJyFFwFXAZTECcAAABcDiIAXA9TCzkBchVcD1wGUxEnAAAAUxJyFmcTKRTaDkZvcm0zMzEwUmVjb3Jk6RgAAADaANoLc291cmNlX3BhdGjaD3NvdXJjZV9maWxlbmFtZdoLcmVwb3J0X2RhdGXaCmZmbF9udW1iZXLaC2RlYWxlcl9uYW1l2g90cmFuc2ZlcmVlX25hbWXaD3RyYW5zZmVyZWVfbGFzdNoQdHJhbnNmZXJlZV9maXJzdCkB2g9kZWZhdWx0X2ZhY3RvcnnaCGZpcmVhcm1z2gdzZXJpYWxz2gdpZF90eXBl2ghpZF9zdGF0ZdoNZGF0ZV9vZl9iaXJ0aNoOcGFyc2Vfd2FybmluZ3OpAE4pF9oIX19uYW1lX1/aCl9fbW9kdWxlX1/aDF9fcXVhbG5hbWVfX9oPX19maXJzdGxpbmVub19fcgoAAADaA3N0ctoPX19hbm5vdGF0aW9uc19fcgsAAAByDAAAAHINAAAAcg4AAAByDwAAAHIQAAAAchEAAAByBAAAANoEbGlzdHITAAAAchQAAAByFQAAAHIWAAAAchcAAAByGAAAANoVX19zdGF0aWNfYXR0cmlidXRlc19fchkAAADzAAAAANoSZm9ybTMzMTBfcGFyc2VyLnB5cgcAAAByBwAAABgAAABzngAAAIcA4BcZgEuQE9MEGdgbHYBPkFPTBB3gFxmAS5AT0wQZ2BYYgEqQA9MEGNgXGYBLkBPTBBngGx2AT5BT0wQd2BsdgE+QU9MEHdgcHtAEFJBj0wQe4RUaqDTRFTCASIhk0wQw2RUaqDTRFTCAR4hU0wQw4BMVgEeIU9MEFdgUFoBIiGPTBBbYGRuATZAz0wQb4RsgsBTRGzaATpBE1gQ2ciIAAAByBwAAANoBc9oGcmV0dXJuYwEAAAAAAAAAAAAAAAYAAAADAAAA82AAAACVAFsAAAAAAAAAAABSAgAAAAAAAAAAAAAAAAAAAAAAACIAUwFTAlUAPQEoAAAAAAAAAGQCAAAgAFMDNQMAAAAAAABSBQAAAAAAAAAAAAAAAAAAAAAAADUAAAAAAAAAJAApBE56A1xzK9oBIHIJAAAAKQPaAnJl2gNzdWLaBXN0cmlwKQFyJAAAAHMBAAAAIHIjAAAA2gZfY2xlYW5yKwAAAC8AAABzIgAAAIAA3AsNjzaKNpAmmCOgAacHoFLTCynXCy/RCy/TCzHQBDFyIgAAANoIcGRmX3BhdGhjAQAAAAAAAAAAAAAADQAAAAMAAADzEA4AAJUAWwEAAAAAAAAAADUAAAAAAAAAbgFYAWwBAAAAAAAAAABbBQAAAAAAAAAAVQA1AQAAAAAAAFIGAAAAAAAAAAAAAAAAAAAAAAAAVQFsBAAAAAAAAAAAHgBbCgAAAAAAAAAAUgwAAAAAAAAAAAAAAAAAAAAAAAAiAFUANQEAAAAAAAACAG4CVQJSDgAAAAAAAAAAAAAAAAAAAAAAACgAAAAAAAAAZCYAAFUBUhAAAAAAAAAAAAAAAAAAAAAAAABSEwAAAAAAAAAAAAAAAAAAAAAAAFMBNQEAAAAAAAAgAFUBcwJTAFMAUwA1AgAAAAAAACAAJABVAlIOAAAAAAAAAAAAAAAAAAAAAAAAUwIFAAAAbgNVA1IVAAAAAAAAAAAAAAAAAAAAAAAANQAAAAAAAAA9ASgAAAAAAAAAZAIAACAAUwNuBFsWAAAAAAAAAABSGAAAAAAAAAAAAAAAAAAAAAAAACIAUwRVBDUCAAAAAAAAbgVVBSgAAAAAAAAAYRYAAFUFUhsAAAAAAAAAAAAAAAAAAAAAAABTBTUBAAAAAAAAVQFsDgAAAAAAAAAAWxYAAAAAAAAAAFIYAAAAAAAAAAAAAAAAAAAAAAAAIgBTBlUENQIAAAAAAABuBlUGKAAAAAAAAABhJAAAVQZSGwAAAAAAAAAAAAAAAAAAAAAAAFMFNQEAAAAAAABSHwAAAAAAAAAAAAAAAAAAAAAAADUAAAAAAAAAVQFsEAAAAAAAAAAAWxYAAAAAAAAAAFIYAAAAAAAAAAAAAAAAAAAAAAAAIgBTB1UEWxYAAAAAAAAAAFIiAAAAAAAAAAAAAAAAAAAAAAAAWxYAAAAAAAAAAFIkAAAAAAAAAAAAAAAAAAAAAAAALQcAADUDAAAAAAAAbgdVBygAAAAAAAAAYR8AAFsnAAAAAAAAAABVB1IbAAAAAAAAAAAAAAAAAAAAAAAAUwU1AQAAAAAAADUBAAAAAAAAVQFsFAAAAAAAAAAALwBuCC8AbglVA1IrAAAAAAAAAAAAAAAAAAAAAAAANQAAAAAAAABuClUKEwBHAUhLAABuC1ULUi0AAAAAAAAAAAAAAAAAAAAAAAA1AAAAAAAAAG4MVQwoAAAAAAAAAGQCAABNHQAAUwhSLwAAAAAAAAAAAAAAAAAAAAAAAFMJGgBVDFMCBQAAABMANQAAAAAAAAA1AQAAAAAAAFIxAAAAAAAAAAAAAAAAAAAAAAAANQAAAAAAAABuDVMKVQ07AQAAYQgAAFMLVQ07AQAAYQIAAE1UAABVDFMFUwAEABMASO4AAG4OVQ4TAFYPcwIvAHMCEwBIDgAAbg9bJwAAAAAAAAAAVQ81AQAAAAAAAFACTRAAAAsAIABuEG4PWzMAAAAAAAAAAFUQNQEAAAAAAABTDDoSAABhAgAATS8AAFszAAAAAAAAAABVEDUBAAAAAAAAUwI6lAAAYQUAAFUQUwIFAAAATwFTA24RWzMAAAAAAAAAAFUQNQEAAAAAAABTBTqUAABhBQAAVRBTBQUAAABPAVMDbhJbMwAAAAAAAAAAVRA1AQAAAAAAAFMNOpQAAGEFAABVEFMNBQAAAE8BUwNuE1szAAAAAAAAAABVEDUBAAAAAAAAUw46lAAAYQUAAFUQUw4FAAAATwFTA24UWzMAAAAAAAAAAFUQNQEAAAAAAABTDDqUAABhBQAAVRBTDAUAAABPAVMDbhVVEygAAAAAAAAAZAIAAE2mAABVCFITAAAAAAAAAAAAAAAAAAAAAAAAUwNVEVUSVRNVFFUVUwNTDy4HNQEAAAAAAAAgAFUJUhMAAAAAAAAAAAAAAAAAAAAAAABVE1IxAAAAAAAAAAAAAAAAAAAAAAAANQAAAAAAAABSNQAAAAAAAAAAAAAAAAAAAAAAAFMIUwM1AgAAAAAAADUBAAAAAAAAIABN8AAACwAgAEcBTU4AAAsAIABbFgAAAAAAAAAAUhgAAAAAAAAAAAAAAAAAAAAAAAAiAFMQVQRbFgAAAAAAAAAAUiIAAAAAAAAAAAAAAAAAAAAAAAA1AwAAAAAAAG4WVRYoAAAAAAAAAEcBYWkAAFUWUhsAAAAAAAAAAAAAAAAAAAAAAABTBTUBAAAAAAAAbhdVF1IfAAAAAAAAAAAAAAAAAAAAAAAANQAAAAAAAABSNwAAAAAAAAAAAAAAAAAAAAAAAFMRNQEAAAAAAAATAEcBSDQAAG4YVRhSHwAAAAAAAAAAAAAAAAAAAAAAADUAAAAAAAAAbhhVGCgAAAAAAAAAZAIAAE0dAABbFgAAAAAAAAAAUhgAAAAAAAAAAAAAAAAAAAAAAAAiAFMSVRg1AgAAAAAAAG4ZVRkoAAAAAAAAAGQCAABNPQAAVRlSGwAAAAAAAAAAAAAAAAAAAAAAAFMFNQEAAAAAAABuGlUIEwBI4AAAbhtVG1MTBQAAACgAAAAAAAAAZAIAAE0PAABVG1MTBQAAAFIxAAAAAAAAAAAAAAAAAAAAAAAANQAAAAAAAABVGFIxAAAAAAAAAAAAAAAAAAAAAAAANQAAAAAAAAA7AAAAZAIAAE02AABVGlUbUxQnAAAAVRtTFQUAAAAoAAAAAAAAAGFIAABVGFIxAAAAAAAAAAAAAAAAAAAAAAAANQAAAAAAAABSOQAAAAAAAAAAAAAAAAAAAAAAAFUbUxUFAAAAUjEAAAAAAAAAAAAAAAAAAAAAAAA1AAAAAAAAADUBAAAAAAAAbhxVHFMCOpQAAGERAABbJwAAAAAAAAAAVRhTAFUcBAA1AQAAAAAAAFUbUxYnAAAAT1FVG1MXBQAAACgAAAAAAAAAYUcAAFUYUjEAAAAAAAAAAAAAAAAAAAAAAAA1AAAAAAAAAFI5AAAAAAAAAAAAAAAAAAAAAAAAVRtTFwUAAABSMQAAAAAAAAAAAAAAAAAAAAAAADUAAAAAAAAANQEAAAAAAABuHVUdUwI6lAAAYREAAFsnAAAAAAAAAABVGFMAVR0EADUBAAAAAAAAVRtTFicAAAAgAEcBTTIAAAsAIABHAU03AAALACAAWIFsHQAAAAAAAAAAWJFsHgAAAAAAAAAAWxYAAAAAAAAAAFIYAAAAAAAAAAAAAAAAAAAAAAAAIgBTGFUEWxYAAAAAAAAAAFIiAAAAAAAAAAAAAAAAAAAAAAAANQMAAAAAAABuHlUeKAAAAAAAAABhjwAAWycAAAAAAAAAAFUeUhsAAAAAAAAAAAAAAAAAAAAAAABTBTUBAAAAAAAANQEAAAAAAABuH1UfVQFsHwAAAAAAAAAAVR9SNwAAAAAAAAAAAAAAAAAAAAAAAFMZNQEAAAAAAAATAFYgcwIvAHMCEwBIEwAAbiBVIFIfAAAAAAAAAAAAAAAAAAAAAAAANQAAAAAAAABQAk0VAAALACAAbiFuIFszAAAAAAAAAABVITUBAAAAAAAAUw06vAAAYTAAAFUhUwIFAAAAUjEAAAAAAAAAAAAAAAAAAAAAAAA1AAAAAAAAAFUBbCAAAAAAAAAAAFUhUwUFAAAAUjEAAAAAAAAAAAAAAAAAAAAAAAA1AAAAAAAAAFUBbCEAAAAAAAAAAFUKEwBWC3MCLwBzAhMASC8AAG4LW0UAAAAAAAAAAFMaGgBVC1ItAAAAAAAAAAAAAAAAAAAAAAAANQAAAAAAAABTAFMOBAATADUAAAAAAAAANQEAAAAAAAAoAAAAAAAAAGQCAABNLQAAVQtQAk0xAAALACAAbiJuC1UiEwBHAUglAABuC1ULUi0AAAAAAAAAAAAAAAAAAAAAAAA1AAAAAAAAABMARwFIDAAAbg5VDj0BKAAAAAAAAABkAgAAIAAvABMAVg9zAi8AcwITAEgWAABv/ygAAAAAAAAAZAIAAE0LAABbJwAAAAAAAAAAVQ81AQAAAAAAAFACTRgAAAsAIABuEG4PUwhSLwAAAAAAAAAAAAAAAAAAAAAAAFUQNQEAAAAAAABuI1sWAAAAAAAAAABSGAAAAAAAAAAAAAAAAAAAAAAAACIAUxtVI1sWAAAAAAAAAABSJAAAAAAAAAAAAAAAAAAAAAAAADUDAAAAAAAAbiRbFgAAAAAAAAAAUhgAAAAAAAAAAAAAAAAAAAAAAAAiAFMcVSNbFgAAAAAAAAAAUiQAAAAAAAAAAAAAAAAAAAAAAAA1AwAAAAAAAG4lWxYAAAAAAAAAAFIYAAAAAAAAAAAAAAAAAAAAAAAAIgBTHVUjWxYAAAAAAAAAAFIkAAAAAAAAAAAAAAAAAAAAAAAANQMAAAAAAABuJlUkKAAAAAAAAABhFgAAVSRSGwAAAAAAAAAAAAAAAAAAAAAAAFMFNQEAAAAAAABVAWwjAAAAAAAAAABVJSgAAAAAAAAAYRYAAFUlUhsAAAAAAAAAAAAAAAAAAAAAAABTBTUBAAAAAAAAVQFsJAAAAAAAAAAAVSYoAAAAAAAAAGQCAABN9gAAVSZSGwAAAAAAAAAAAAAAAAAAAAAAAFMFNQEAAAAAAABVAWwlAAAAAAAAAABHAU0PAAALACAARwFNKAAACwAgAFMAUwBTADUCAAAAAAAAIABVASQAcwIgAHMCbg9mAHMCIABzAm4gZgBzAiAAcwJuC2YAcwIgAHMCbg9mACEALAAoAAAAAAAAAGQBAABmAiAAHwAgACAAVQEkAD0DHwBmASEAW0wAAAAAAAAAAAcAYSkAAG4nVQFSEAAAAAAAAAAAAAAAAAAAAAAAAFITAAAAAAAAAAAAAAAAAAAAAAAAUx5VJw4AMwI1AQAAAAAAACAAHwBTAG4nQSdVASQAUwBuJ0EnZgFmAD0DHwBmASkfTnoRUERGIGhhcyBubyBwYWdlcy5yAgAAAHIJAAAAejAxXC5ccypEYXRlIG9mIFJlcG9ydFxzKlxuKFxkezEsMn0vXGR7MSwyfS9cZHs0fSnpAQAAAHo9MmFcLlxzKkZlZGVyYWwgRmlyZWFybXMgTGljZW5zZWUuKj9OdW1iZXJccypcbihbXGRcLUEtWmEtel0rKXofMmJcLi4qP2FkZHJlc3MuKj9cKVxuKFteXG5dKylcbnInAAAAYwEAAAAAAAAAAAAAAAQAAAAzAAAA80gAAAAjACAAlQBVABMASBgAAG8RKAAAAAAAAABkAgAATQsAAFsBAAAAAAAAAABVATUBAAAAAAAAdgCVBSAATRoAAAsAIABnADcDZgEpAU6pAXIeAAAAKQLaAi4w2gFjcwIAAAAgIHIjAAAA2gk8Z2VuZXhwcj7aHXBhcnNlXzMzMTAuPGxvY2Fscz4uPGdlbmV4cHI+WQAAAHMaAAAA6QCAANAmRLJ3sCHDIaN2pHOoMad2oHayd/nzCAAAAIIKIgGQEiIB2gZTRVJJQUzaBU1PREVM6QQAAADpAgAAAOkDAAAAKQfaDG1hbnVmYWN0dXJlctoIaW1wb3J0ZXLaBW1vZGVs2gZzZXJpYWzaBHR5cGXaB2NhbGliZXLaEGRhdGVfdHJhbnNmZXJyZWR6PTNcLlxzKkFueSBjb21iaW5hdGlvbi4qP1RyYW5zZmVycmVkXHMqXG4oLio/KTRcLlxzKlRyYW5zZmVyZWXaAQp6GyhcZHsxLDJ9L1xkezEsMn0vXGR7NH0pXHMqJHI+AAAAckEAAAByPAAAAHI7AAAAcj0AAAB6JjRcLlxzKlRyYW5zZmVyZWUuKj9OYW1lLio/XG4oW15cbl0rKVxu2gEsYwEAAAAAAAAAAAAAAAcAAAAzAAAA84YAAAAjACAAlQBVABMASDcAAG4BUwBTAVIBAAAAAAAAAAAAAAAAAAAAAAAAUwIaAFUBPQEoAAAAAAAAAGQCAAAgAC8AEwA1AAAAAAAAADUBAAAAAAAAUgMAAAAAAAAAAAAAAAAAAAAAAAA1AAAAAAAAADsAAAB2AJUFIABNOQAACwAgAGcDNwNmASkE2gJJRHInAAAAYwEAAAAAAAAAAAAAAAQAAAAzAAAA80gAAAAjACAAlQBVABMASBgAAG8RKAAAAAAAAABkAgAATQsAAFsBAAAAAAAAAABVATUBAAAAAAAAdgCVBSAATRoAAAsAIABnADcDZgEpAU5yMAAAACkCcjEAAAByMgAAAHMCAAAAICByIwAAAHIzAAAA2idwYXJzZV8zMzEwLjxsb2NhbHM+LjxnZW5leHByPi48Z2VuZXhwcj6mAAAAcxoAAADpAIAA0CBAsieoQbthoxakE6BRpxagFrIn+XI1AAAATikC2gRqb2lu2gV1cHBlcikCcjEAAADaAXJzAgAAACAgciMAAAByMwAAAHI0AAAApQAAAHM6AAAA6QCAAPAAAzIO4hkokEHwAwARFZgDnwiZCNEgQLAhtyewcrAn0yBA0xhA1xhG0RhG0xhI1hBI2hko+XMFAAAAgj9BAQF6EVR5cGUuKj9JRFxzKihcdyspehJJRCBTdGF0ZVxzKihcd3syfSl6OURhdGUgb2YgQmlydGhccyooXGR7NH0tXGR7Mn0tXGR7Mn18XGR7MSwyfS9cZHsxLDJ9L1xkezR9KXoNUGFyc2UgZXJyb3I6ICkncgcAAAByCgAAAHIFAAAA2gRuYW1lcgsAAADaCnBkZnBsdW1iZXLaBG9wZW7aBXBhZ2VzchgAAADaBmFwcGVuZNoMZXh0cmFjdF90ZXh0cigAAADaBnNlYXJjaNoFZ3JvdXByDAAAAHIqAAAAcg0AAADaBkRPVEFMTNoKSUdOT1JFQ0FTRXIrAAAAcg4AAADaC2ZpbmRfdGFibGVz2gdleHRyYWN0ckgAAABySQAAANoDbGVu2gdyZXBsYWNl2gVzcGxpdNoEZmluZHITAAAAchQAAAByDwAAAHIQAAAAchEAAADaA2FueXIVAAAAchYAAAByFwAAANoJRXhjZXB0aW9uKShyLAAAANoGcmVjb3Jk2gNwZGbaBHBhZ2XaBHRleHTaBmRhdGVfbdoFZmZsX23aBm5hbWVfbXITAAAAchQAAADaBnRhYmxlc9oBdNoEcm93c9oLaGVhZGVyX3RleHTaA3Jvd3IyAAAA2gVjZWxsc3I8AAAAcj0AAAByPgAAANoFZnR5cGVyQAAAANoRZmlyZWFybV9zZWN0aW9uX23aB2Z3X3RleHTaBGxpbmXaC2RhdGVfYXRfZW5k2ghyb3dfZGF0ZdoCZnfaB2ltcF9wb3PaB21vZF9wb3PaBXRlZV9t2ghyYXdfbmFtZdoBcNoFcGFydHPaCWlkX3RhYmxlc9oGam9pbmVk2gRpZF9t2gRzdF9t2gVkb2JfbdoBZXMoAAAAICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHIjAAAA2gpwYXJzZV8zMzEwcn0AAAAzAAAAc8EFAACAANwNG9MNHYBG2Bwk1AQW3B0hoCibXtcdMNEdMIBG1AQa8AR9AQU63A0Xj1+KX5hY1A0mqCPYExaXOZc52BAW1xAl0RAl1xAs0RAs0C1A1BBB2Bcd9wcADifRDSbwCgAUF5c5kTmYUZE8iETYExfXEyTREyTTEybXEyyoIohE9AYAFhiXWZJZ0B9S0FRY0xVZiEbeDxXYJSunXKFcsCGjX5AG1BAi9AYAFReXSZJJ0B5e0GBk0xRliEXeDxTYJCmnS6FLsAGjTtckONEkONMkOpAG1BAh9AYAFhiXWZJZ0B9BwDTMEs8ZyRnUVVfXVWLRVWLRSWLTFWOIRt4PFdwlK6hGr0ypTLgRq0/TJTyQBtQQIvAGABgaiEjYFxmIR9gVGdcVJdEVJdMVJ4hG3BUbkAHYFxiXeZF5k3uQBN4XG9kUHOAeIZ9omWjRJkSwdLhBsnfTJkTTHkTXHkrRHkrTHkyQC9gTG6A70xMusDfAK9MzTdkUHNgbH6ABoAKbOJBD2TAz0xw0sgOoMZxWoEGeWbEDkEXQHDTcFxqYNZN6oEGTftkYIPQIACwvqHWrOrgBqz6YdaBRmni4cpBI3CsuqHWrOrgBqz6YdaBRmni4cpBF3CsuqHWrOrgBqz6YdaBRmni4cpBG3CsuqHWrOrgBqz6YdaBRmni4cpBF3CsuqHWrOrgBqz6YdaBRmni4cpBH3hsh2Rgg2BQcl0+RT9goKtgoMNgoLdgoLtgoLdgoL9gsLvEPCCUW9AAIFRfwEgAVHJdOkU6gNqc8oTyjPtcjOdEjObgjuHLTI0LWFEP0LwAcJPERABYc9EgBACEjpwmiCdgQUNgQFJRil2mRafMFAyEO0Awd9wgAECHYGivXGjHRGjGwIdMaNJAH4Bwjn02ZTZtP1xwx0RwxsCTXHDeQRNgbH586mTqbPJBE3hsf2Rgg3CIkpymiKdAsSshE0yJRkEveGybZGCDYHyrXHzDRHzCwEdMfM5BI4x4mmALYGx2YaJ88mTyoQqh4qUzXLD7RLD7TLEDARMdKwUrDTNUsUNg1PZhC0B8x0Rwy8AYAICKgKp9+2CouryqpKqss1yo70So7uEK4erlO1zxQ0TxQ0zxS0ypToAfYIyqoUaM73Dk/wATAWMBnwA7TOU+gQqB+0SQ2+NghI6BHpxvYKi6vKqkqqyzXKjvRKju4Qrh3uUvXPE3RPE3TPE/TKlCgB9gjKqhRozvcOT/ABMBYwGfADtM5T6BCoH7RJDbbHCH0GwAfJ/ETAB048DAAHyeMT9geJYxO9AYAFReXSZJJ0B5HyBTMcs95yXnTFFmIRd4PFNwbIaAlpyuhK6hhoy7TGzGQCNgpMZAG1BAm2Cw0r06pTrgz1Cw/0xhA0iw/oHGYEZ8XmReeGdEsP5AF0BhA3BMWkHWTOqARkz/YLjOwQalor26pbtMuPpBG1BQq2C4zsEGpaK9uqW7TLj6QRtQUK/EGACUr8wADGQ+iRphxrGPxAAMyDuAZGp8ZmRmbG6BSoGGZH/MFAzIO9wADLw6fEaFGiEnwAAMZD/QIABYfkAHYGxyfOZk5nzuQQ9gxNLcZuAKwGdMcQbIZqDG7cZtZnFagQZ5ZsRmQRdAcQdgdIJ9YmVigZZtfkEbcHB6fSZpJ0CY6uEbEQsdNwU3THFKQRNwcHp9JmknQJju4VsRSx13BXdMcU5BE3Bwen0maSdAmYtBkatRsbtdsedFsedMcepBF3hcbsDS3OrE6uGGzPZhmnG7eFxuwRLdKsUq4cbNNmGacb98XHJB1sFW3W7FbwBGzXphm1x4y9BEAHCfxAwAWH/dhAwAOJ/B8AwAMEoBN+fJ1AgAdNfnyRAIAGUEB+fIMAxkP+fIMAB1CAfdlAwAOJ9QNJvB8AwAMEoBN+/QHAAwV8wABBTrYCA7XCB3RCB3XCCTRCCSgfbBRsEPQJTjXCDnQCDngCxGATfvwBwEFOvpzmgAAAKwWWxIAwQIuWwADwTAJWxIAwTpFMVsAA8crFVosCsgARhRbAAPOGCNbAAPOP0QgWwAD0x8aWjEG0zlBBVsAA9Q+LFo2BtUuBlo2BtU0KVsAA9YdClo7CtYrD1o7CtY6QwRbAAPaAiBbAAPaIghbEgDaLBRbAAPbAApbDwfbCgNbEgDbDwNbEgDbEgpcBQPbHB5cAAPcAAVcBQPaCF9fbWFpbl9fKQHaBmFzZGljdHIuAAAAeiIvbW50L3VzZXItZGF0YS91cGxvYWRzL0UzMzEwXzQuUERGcjkAAAApAdoGaW5kZW50KRbaB19fZG9jX19yKAAAAHJMAAAA2gtkYXRhY2xhc3Nlc3IDAAAAcgQAAADaB3BhdGhsaWJyBQAAAHIHAAAAch4AAAByKwAAAHJ9AAAAchoAAADaA3N5c9oEanNvbnJ/AAAAclcAAADaBGFyZ3baBHBhdGhySgAAANoFcHJpbnTaBWR1bXBzchkAAAByIgAAAHIjAAAA2gg8bW9kdWxlPnKKAAAAAQAAAHOwAAAA8AMBAQHxAg8BBPMiAAEK2wAR3wAo3QAY8AYAAgv3AhMBN/AAEwE38wMAAgvwAhMBN/AsAQEyiGPwAAEBMpBj9AABATLwCEQCARKYE/AARAIBEqAe9ABEAgES8E4EAAQMiHrTAxnfBBTdBCLZGh2YY59omWibLagh0xoriDOPOIk4kEGKO9AxVYBE2QgSkDTTCBiAQdkECYgkjyqKKpFWmEGTWaBx0Qop1QQq8AsABBpyIgAAAA=='))
-exec(_CODE, globals())
+"""
+ATF Form 3310.4 Parser
+Parses "Report of Multiple Sale or Other Disposition of Pistols and Revolvers" PDFs.
+
+Used to verify that a submitted 3310.4 actually covers the transactions flagged
+by the 3310 requirement check in batch_summary.py.
+
+Key fields extracted:
+  - report_date
+  - ffl_number
+  - dealer_name / dealer_address
+  - transferee_name
+  - firearms: list of {manufacturer, importer, model, serial, type, caliber, date_transferred}
+  - transferee_address
+  - id_type / id_state / date_of_birth
+"""
+
+import re
+import pdfplumber
+from dataclasses import dataclass, field
+from pathlib import Path
+
+
+@dataclass
+class Form3310Record:
+    source_path: str = ""
+    source_filename: str = ""
+
+    report_date: str = ""
+    ffl_number: str = ""
+    dealer_name: str = ""
+
+    transferee_name: str = ""
+    transferee_last: str = ""
+    transferee_first: str = ""
+
+    firearms: list = field(default_factory=list)  # list of dicts
+    serials: list  = field(default_factory=list)   # serial numbers for quick matching
+
+    id_type: str = ""
+    id_state: str = ""
+    date_of_birth: str = ""
+
+    parse_warnings: list = field(default_factory=list)
+
+
+def _clean(s: str) -> str:
+    return re.sub(r"\s+", " ", (s or "")).strip()
+
+
+def parse_3310(pdf_path: str) -> Form3310Record:
+    record = Form3310Record()
+    record.source_path    = pdf_path
+    record.source_filename = Path(pdf_path).name
+
+    try:
+        with pdfplumber.open(pdf_path) as pdf:
+            if not pdf.pages:
+                record.parse_warnings.append("PDF has no pages.")
+                return record
+
+            page = pdf.pages[0]
+            text = page.extract_text() or ""
+
+            # 1. Report date
+            date_m = re.search(r"1\.\s*Date of Report\s*\n(\d{1,2}/\d{1,2}/\d{4})", text)
+            if date_m:
+                record.report_date = date_m.group(1)
+
+            # 2a. FFL number
+            ffl_m = re.search(r"2a\.\s*Federal Firearms Licensee.*?Number\s*\n([\d\-A-Za-z]+)", text)
+            if ffl_m:
+                record.ffl_number = ffl_m.group(1).strip()
+
+            # 2b. Dealer name (first line after the address header)
+            name_m = re.search(r"2b\..*?address.*?\)\n([^\n]+)\n", text, re.DOTALL | re.IGNORECASE)
+            if name_m:
+                record.dealer_name = _clean(name_m.group(1))
+
+            # 3. Firearm table — use pdfplumber table extraction
+            firearms = []
+            serials  = []
+            tables = page.find_tables()
+            for t in tables:
+                rows = t.extract()
+                if not rows:
+                    continue
+                # Identify the firearm table by header content
+                header_text = " ".join(str(c) for c in rows[0] if c).upper()
+                if "SERIAL" not in header_text and "MODEL" not in header_text:
+                    continue
+                for row in rows[1:]:
+                    cells = [_clean(c) for c in row]
+                    if len(cells) < 4:
+                        continue
+                    # Table columns: Importer(if any) | Model | Serial | Type | Caliber
+                    # Manufacturer is NOT in the table cells — it's in the text to the left
+                    # We'll use the raw text extraction below for manufacturer
+                    importer = cells[0] if len(cells) > 0 else ""
+                    model    = cells[1] if len(cells) > 1 else ""
+                    serial   = cells[2] if len(cells) > 2 else ""
+                    ftype    = cells[3] if len(cells) > 3 else ""
+                    caliber  = cells[4] if len(cells) > 4 else ""
+                    if not serial:
+                        continue
+                    firearms.append({
+                        "manufacturer": "",   # filled below from text
+                        "importer":     importer,
+                        "model":        model,
+                        "serial":       serial,
+                        "type":         ftype,
+                        "caliber":      caliber,
+                        "date_transferred": "",
+                    })
+                    serials.append(serial.upper().replace(" ", ""))
+
+            # Extract manufacturer + date_transferred from the text since they
+            # sit outside the detectable table columns in this form's layout.
+            # Pattern: "MANUFACTURER [IMPORTER] MODEL SERIAL Type CALIBER DATE"
+            firearm_section_m = re.search(
+                r"3\.\s*Any combination.*?Transferred\s*\n(.*?)4\.\s*Transferee",
+                text, re.DOTALL
+            )
+            if firearm_section_m:
+                fw_text = firearm_section_m.group(1)
+                # Each row: manufacturer line has the date at the end
+                for line in fw_text.strip().split("\n"):
+                    line = line.strip()
+                    if not line:
+                        continue
+                    date_at_end = re.search(r"(\d{1,2}/\d{1,2}/\d{4})\s*$", line)
+                    if not date_at_end:
+                        continue
+                    row_date = date_at_end.group(1)
+                    # Try to match this line's serial to a firearm we already found
+                    for fw in firearms:
+                        if fw["serial"] and fw["serial"].upper() in line.upper():
+                            fw["date_transferred"] = row_date
+                            # Manufacturer is everything before the importer/model
+                            # Best effort: first word(s) before the importer text
+                            if fw["importer"]:
+                                imp_pos = line.upper().find(fw["importer"].upper())
+                                if imp_pos > 0:
+                                    fw["manufacturer"] = _clean(line[:imp_pos])
+                            elif fw["model"]:
+                                mod_pos = line.upper().find(fw["model"].upper())
+                                if mod_pos > 0:
+                                    fw["manufacturer"] = _clean(line[:mod_pos])
+                            break
+
+            record.firearms = firearms
+            record.serials  = serials
+
+            # 4. Transferee name: "Last, First, Middle"
+            tee_m = re.search(r"4\.\s*Transferee.*?Name.*?\n([^\n]+)\n", text, re.DOTALL)
+            if tee_m:
+                raw_name = _clean(tee_m.group(1))
+                record.transferee_name = raw_name
+                parts = [p.strip() for p in raw_name.split(",")]
+                if len(parts) >= 2:
+                    record.transferee_last  = parts[0].upper()
+                    record.transferee_first = parts[1].upper()
+
+            # 9/10/11: ID type, state, DOB
+            id_tables = [t for t in tables if any(
+                "ID" in " ".join(str(c) for c in (r or []) if c).upper()
+                for r in t.extract()[:3]
+            )]
+            for t in id_tables:
+                for row in t.extract():
+                    cells = [_clean(c) for c in (row or []) if c]
+                    joined = " ".join(cells)
+                    id_m  = re.search(r"Type.*?ID\s*(\w+)", joined, re.IGNORECASE)
+                    st_m  = re.search(r"ID State\s*(\w{2})", joined, re.IGNORECASE)
+                    dob_m = re.search(r"Date of Birth\s*(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4})", joined, re.IGNORECASE)
+                    if id_m:  record.id_type     = id_m.group(1)
+                    if st_m:  record.id_state     = st_m.group(1)
+                    if dob_m: record.date_of_birth = dob_m.group(1)
+
+    except Exception as e:
+        record.parse_warnings.append(f"Parse error: {e}")
+
+    return record
+
+
+if __name__ == "__main__":
+    import sys, json
+    from dataclasses import asdict
+    path = sys.argv[1] if len(sys.argv) > 1 else "/mnt/user-data/uploads/E3310_4.PDF"
+    r = parse_3310(path)
+    print(json.dumps(asdict(r), indent=2))

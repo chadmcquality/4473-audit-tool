@@ -1,0 +1,1 @@
+v1.3.5: Prominent update dialog with Update Now / Remind Me Later. Update helper retries locked EXE replacement and records local diagnostic log at %TEMP%\4473_update_last.log. No audit data is sent online. Windows EXE requires Windows build/test.

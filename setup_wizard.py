@@ -1,317 +1,147 @@
-"""
-First-run setup wizard (v1.3.37).
-
-Collects store name, business state, Shared Audit Folder (Google Drive /
-network), license key, and Terms of Use acceptance. Persists into settings.json
-via settings_manager — does not alter compliance audit rules.
-"""
+"""First-run setup wizard: Terms accept + store + shared folder."""
 
 from __future__ import annotations
 
-from datetime import datetime
-from pathlib import Path
-from tkinter import filedialog, messagebox
 import tkinter as tk
-from tkinter import ttk
+from tkinter import filedialog, messagebox
+from pathlib import Path
 
-try:
-    from settings_manager import load_settings, save_settings
-except ImportError:
-    from config.settings_manager import load_settings, save_settings
-
-try:
-    from license_manager import evaluate_license, load_policy, needs_setup
-except ImportError:
-    from license_manager import evaluate_license, load_policy, needs_setup  # type: ignore
-
-C_BG = "#0d1117"
+C_GREEN = "#00d4aa"
+C_BLUE = "#4fa3e3"
+C_RED = "#ff4757"
 C_DARK = "#e8eaf0"
 C_GREY = "#7f8c9a"
-C_BLUE = "#4fa3e3"
+C_BG = "#0d1117"
 C_CARD = "#161b22"
 C_BORDER = "#30363d"
-C_GREEN = "#3fb950"
-C_RED = "#f85149"
 
-US_STATE_CODES = [
-    "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL",
-    "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT",
-    "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI",
-    "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "DC",
-]
-
-
-def _terms_excerpt(app_dir: Path) -> str:
-    path = Path(app_dir) / "TERMS_OF_USE.md"
-    if path.exists():
-        try:
-            text = path.read_text(encoding="utf-8")
-            # Keep the wizard readable
-            return text.strip()[:6000]
-        except Exception:
-            pass
-    return (
-        "4473 / A&D Audit Tool is a local compliance aid only. It does not approve "
-        "transfers, replace NICS, or provide legal advice. Gun Book Audit — Beta is "
-        "not Standard Bulk Form Check. See TERMS_OF_USE.md shipped with this build."
-    )
+TERMS_SHORT = (
+    "This software is licensed for authorized use only. You may not copy, resell, "
+    "reverse engineer, decompile, or feed the application source/binary/rules into "
+    "an AI system to recreate a competing product. Customer 4473/A&D data stays on "
+    "your computers unless you choose a shared coverage folder (PII-free events only). "
+    "Full terms: TERMS_OF_USE.md next to the app/source."
+)
 
 
 class SetupWizard(tk.Toplevel):
-    """Modal first-run wizard."""
+    """Modal first-run / incomplete-setup wizard."""
 
-    def __init__(self, parent, app_dir, settings: dict | None = None):
+    def __init__(self, parent, app_dir: Path, settings: dict, us_states: tuple):
         super().__init__(parent)
-        self.app_dir = Path(app_dir)
-        self.settings = dict(settings or load_settings(self.app_dir))
-        self.policy = load_policy(self.app_dir)
-        self.completed = False
-
-        self.title("First-Run Setup — 4473 Audit Tool")
-        self.geometry("640x620")
-        self.resizable(True, True)
+        self.title("4473 Audit Tool — First-Run Setup")
+        self.geometry("560x520")
+        self.resizable(False, False)
         self.configure(bg=C_BG)
-        try:
-            self.transient(parent)
-        except Exception:
-            pass
-        try:
-            self.grab_set()
-        except Exception:
-            pass
+        self.transient(parent)
+        self.grab_set()
+        self.app_dir = Path(app_dir)
+        self.settings = dict(settings)
+        self.us_states = us_states
+        self.result = None
 
-        self._store_var = tk.StringVar(value=self.settings.get("store_name") or "")
-        self._state_var = tk.StringVar(
-            value=(self.settings.get("business_state") or "AZ").upper()
-        )
-        self._folder_var = tk.StringVar(
-            value=self.settings.get("shared_audit_folder") or ""
-        )
-        self._license_var = tk.StringVar(value=self.settings.get("license_key") or "")
-        self._enforce_var = tk.BooleanVar(
-            value=bool(self.settings.get("license_enforced"))
-            or bool(self.policy.get("enforce"))
-        )
-        self._terms_var = tk.BooleanVar(value=bool(self.settings.get("terms_accepted")))
-
-        self._build()
-
-    def _build(self):
+        tk.Label(
+            self, text="FIRST-RUN SETUP", font=("Segoe UI", 16, "bold"),
+            bg=C_BG, fg=C_DARK,
+        ).pack(pady=(16, 4))
         tk.Label(
             self,
-            text="First-Run Setup",
-            font=("Segoe UI", 16, "bold"),
-            bg=C_BG,
-            fg=C_DARK,
-        ).pack(anchor="w", padx=20, pady=(16, 4))
+            text="Do this once on each computer. Same shared folder on every PC.",
+            bg=C_BG, fg=C_GREY, font=("Segoe UI", 9),
+        ).pack()
+
+        body = tk.Frame(self, bg=C_BG)
+        body.pack(fill="both", expand=True, padx=22, pady=10)
+
+        tk.Label(body, text="1. Store name (PF1 / PF2 / PF3…)", bg=C_BG, fg=C_GREY,
+                 font=("Segoe UI", 10, "bold")).pack(anchor="w")
+        self.store_var = tk.StringVar(value=self.settings.get("store_name", ""))
+        tk.Entry(body, textvariable=self.store_var, font=("Segoe UI", 12), width=18).pack(anchor="w", pady=4)
+
+        tk.Label(body, text="2. State of business (FFL location)", bg=C_BG, fg=C_GREY,
+                 font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(10, 0))
+        self.state_var = tk.StringVar(value=self.settings.get("business_state", "AZ") or "AZ")
+        tk.OptionMenu(body, self.state_var, *self.us_states).pack(anchor="w", pady=4)
+
+        tk.Label(body, text="3. Shared coverage folder (Google Drive sync path)", bg=C_BG, fg=C_GREY,
+                 font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(10, 0))
         tk.Label(
-            self,
-            text=(
-                "Configure store identity, the Shared Audit Folder (Google Drive / "
-                "network), license, and accept the Terms before auditing."
-            ),
-            font=("Segoe UI", 9),
-            bg=C_BG,
-            fg=C_GREY,
-            wraplength=580,
-            justify="left",
-        ).pack(anchor="w", padx=20, pady=(0, 12))
-
-        form = tk.Frame(self, bg=C_BG)
-        form.pack(fill="x", padx=20)
-
-        def _label(text):
-            tk.Label(
-                form, text=text, bg=C_BG, fg=C_GREY, font=("Segoe UI", 9)
-            ).pack(anchor="w", pady=(8, 2))
-
-        _label("Store Name (PF1 / PF2 / PF3)")
-        tk.Entry(form, textvariable=self._store_var, font=("Segoe UI", 11)).pack(
-            fill="x"
-        )
-
-        _label("State of Business (FFL location)")
-        ttk.Combobox(
-            form,
-            textvariable=self._state_var,
-            values=US_STATE_CODES,
-            state="readonly",
-            width=8,
+            body,
+            text="Example: C:\\Users\\You\\Google Drive\\4473 Audit Logs\\PF3\n"
+                 "Every store PC must use this same folder. No customer names are written there.",
+            bg=C_BG, fg=C_GREY, font=("Segoe UI", 8), justify="left",
         ).pack(anchor="w")
+        row = tk.Frame(body, bg=C_BG)
+        row.pack(fill="x", pady=4)
+        self.folder_var = tk.StringVar(value=self.settings.get("shared_audit_folder", ""))
+        tk.Entry(row, textvariable=self.folder_var, font=("Segoe UI", 9), width=42).pack(side="left")
+        tk.Button(row, text="Browse", command=self._browse, font=("Segoe UI", 9)).pack(side="left", padx=6)
 
-        _label("Shared Audit Folder (Google Drive / network)")
-        folder_row = tk.Frame(form, bg=C_BG)
-        folder_row.pack(fill="x")
-        tk.Entry(folder_row, textvariable=self._folder_var, font=("Segoe UI", 10)).pack(
-            side="left", fill="x", expand=True
-        )
-        tk.Button(
-            folder_row,
-            text="Browse",
-            command=self._browse,
-            cursor="hand2",
-            bg=C_CARD,
-            fg=C_DARK,
-            relief="flat",
-            padx=10,
-        ).pack(side="left", padx=(8, 0))
+        tk.Label(body, text="4. License key (optional unless you received one)", bg=C_BG, fg=C_GREY,
+                 font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(10, 0))
+        self.license_var = tk.StringVar(value=self.settings.get("license_key", ""))
+        tk.Entry(body, textvariable=self.license_var, font=("Segoe UI", 9), width=52).pack(anchor="w", pady=4)
 
-        _label("License Key")
-        tk.Entry(form, textvariable=self._license_var, font=("Consolas", 10)).pack(
-            fill="x"
-        )
+        self.accept_var = tk.BooleanVar(value=bool(self.settings.get("terms_accepted")))
         tk.Checkbutton(
-            form,
-            text="Enforce license at startup",
-            variable=self._enforce_var,
-            bg=C_BG,
-            fg=C_DARK,
-            activebackground=C_BG,
-            selectcolor=C_CARD,
-            font=("Segoe UI", 9),
-        ).pack(anchor="w", pady=(6, 0))
+            body,
+            text="I agree to the Terms of Use (no copying / no AI recreation)",
+            variable=self.accept_var, bg=C_BG, fg=C_DARK, selectcolor=C_CARD,
+            activebackground=C_BG, activeforeground=C_DARK, wraplength=480, justify="left",
+        ).pack(anchor="w", pady=(12, 4))
+        tk.Label(body, text=TERMS_SHORT, bg=C_BG, fg=C_GREY, font=("Segoe UI", 8),
+                 wraplength=500, justify="left").pack(anchor="w")
 
-        _label("Terms of Use")
-        terms_frame = tk.Frame(form, bg=C_BORDER)
-        terms_frame.pack(fill="both", expand=True, pady=(0, 4))
-        terms = tk.Text(
-            terms_frame,
-            height=10,
-            wrap="word",
-            bg=C_CARD,
-            fg=C_DARK,
-            relief="flat",
-            font=("Segoe UI", 8),
-        )
-        terms.pack(fill="both", expand=True, padx=1, pady=1)
-        terms.insert("1.0", _terms_excerpt(self.app_dir))
-        terms.configure(state="disabled")
-
-        tk.Checkbutton(
-            form,
-            text="I accept the Terms of Use",
-            variable=self._terms_var,
-            bg=C_BG,
-            fg=C_DARK,
-            activebackground=C_BG,
-            selectcolor=C_CARD,
-            font=("Segoe UI", 10),
-        ).pack(anchor="w", pady=(8, 4))
-
-        btn_row = tk.Frame(self, bg=C_BG)
-        btn_row.pack(fill="x", padx=20, pady=16)
+        btns = tk.Frame(self, bg=C_BG)
+        btns.pack(pady=12)
         tk.Button(
-            btn_row,
-            text="Save & Continue",
-            command=self._save,
-            cursor="hand2",
-            bg=C_GREEN,
-            fg="white",
-            relief="flat",
-            font=("Segoe UI", 11, "bold"),
-            padx=14,
-            pady=6,
-        ).pack(side="left")
+            btns, text="Save & Continue", font=("Segoe UI", 11, "bold"),
+            bg=C_GREEN, fg=C_BG, width=16, command=self._save,
+        ).pack(side="left", padx=8)
         tk.Button(
-            btn_row,
-            text="Quit",
-            command=self._quit,
-            cursor="hand2",
-            bg=C_CARD,
-            fg=C_DARK,
-            relief="flat",
-            padx=12,
-            pady=6,
+            btns, text="Quit", font=("Segoe UI", 10), width=10, command=self._quit,
         ).pack(side="left", padx=8)
 
+        self.protocol("WM_DELETE_WINDOW", self._quit)
+        self.wait_visibility()
+        self.focus_force()
+
     def _browse(self):
-        path = filedialog.askdirectory(
-            parent=self, title="Select Shared Audit Folder (Google Drive / network)"
-        )
+        path = filedialog.askdirectory(title="Select shared Google Drive / network folder")
         if path:
-            self._folder_var.set(path)
+            self.folder_var.set(path)
 
     def _quit(self):
-        self.completed = False
+        self.result = None
         self.destroy()
 
     def _save(self):
-        store = (self._store_var.get() or "").strip()
-        state = (self._state_var.get() or "").strip().upper()
-        folder = (self._folder_var.get() or "").strip()
-        license_key = (self._license_var.get() or "").strip()
-        enforce = bool(self._enforce_var.get())
-        terms = bool(self._terms_var.get())
-
-        if self.policy.get("require_store_name", True) and not store:
-            messagebox.showerror("Setup", "Store name is required.", parent=self)
+        store = self.store_var.get().strip()
+        if not store:
+            messagebox.showerror("Store name", "Enter a store name (e.g. PF3).", parent=self)
             return
-        if self.policy.get("require_business_state", True) and not state:
-            messagebox.showerror("Setup", "Business state is required.", parent=self)
+        if not self.accept_var.get():
+            messagebox.showerror("Terms", "Accept the Terms of Use to continue.", parent=self)
             return
-        if self.policy.get("require_shared_folder", True) and not folder:
-            messagebox.showerror(
-                "Setup",
-                "Shared Audit Folder (Google Drive / network) is required.",
+        folder = self.folder_var.get().strip()
+        if not folder:
+            if not messagebox.askyesno(
+                "Shared folder",
+                "No shared folder set.\n\n"
+                "Multi-PC daily coverage will not sync until you set one.\n"
+                "Continue anyway?",
                 parent=self,
-            )
-            return
-        if self.policy.get("require_terms", True) and not terms:
-            messagebox.showerror(
-                "Setup", "You must accept the Terms of Use to continue.", parent=self
-            )
-            return
-
-        updated = dict(self.settings)
-        updated["store_name"] = store
-        updated["business_state"] = state
-        updated["shared_audit_folder"] = folder
-        updated["license_key"] = license_key
-        updated["license_enforced"] = enforce
-        updated["terms_accepted"] = terms
-        if terms:
-            updated["terms_accepted_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        updated["setup_complete"] = True
-
-        if enforce or self.policy.get("enforce"):
-            status = evaluate_license(
-                license_key,
-                app_dir=self.app_dir,
-                settings=updated,
-                policy=self.policy,
-            )
-            if not status.ok:
-                messagebox.showerror(
-                    "License",
-                    status.message or "License is required while enforcement is on.",
-                    parent=self,
-                )
+            ):
                 return
-
-        try:
-            save_settings(self.app_dir, updated)
-        except Exception as exc:
-            messagebox.showerror("Setup", f"Could not save settings:\n{exc}", parent=self)
-            return
-
-        self.settings = updated
-        if needs_setup(self.app_dir, updated, policy=self.policy):
-            messagebox.showerror(
-                "Setup",
-                "Setup is still incomplete. Check required fields and license.",
-                parent=self,
-            )
-            return
-
-        self.completed = True
+        self.result = {
+            "store_name": store,
+            "business_state": self.state_var.get().strip().upper() or "AZ",
+            "shared_audit_folder": folder,
+            "license_key": self.license_var.get().strip(),
+            "terms_accepted": True,
+            "setup_completed": True,
+        }
         self.destroy()
 
 
-def run_setup_wizard(parent, app_dir, settings: dict | None = None) -> bool:
-    """Open the wizard modally. Returns True when setup completed successfully."""
-    wizard = SetupWizard(parent, app_dir, settings=settings)
-    try:
-        parent.wait_window(wizard)
-    except Exception:
-        wizard.wait_window()
-    return bool(getattr(wizard, "completed", False))
+# needs_setup lives in license_manager (no tkinter) for headless tests.

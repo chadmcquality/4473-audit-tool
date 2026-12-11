@@ -1,0 +1,1 @@
+v1.2.8: Hardened bounded 27.a extraction for Bravo e4473 PDFs where 27.b NTN appears between date heading and date, or date numbers wrap onto separate lines. Strict calendar validation and bounded section retained. Regression test included for supplied PDF and blank 27.a. All processing stays local; updater unchanged.

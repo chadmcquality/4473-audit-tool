@@ -1,0 +1,9 @@
+v1.3.14 - filename-first duplicate selection
+- Classify and group Bravo filenames without opening every 4473 PDF.
+- For duplicate transaction groups only, cross-check printed transaction IDs.
+- Sort versions by embedded export timestamp (newest first).
+- Prefer newest version with a readable Box 36; retain other versions as superseded.
+- Warn on multiple completed versions, no completed version, or transaction conflicts.
+- Show filename grouping progress and support cancellation during that pass.
+- Full A&D audit still applies to the selected form; filename time is not transfer time.
+- Does not certify that a Box 36 date is genuine or that the A&D disposition matches.

@@ -1,0 +1,1 @@
+v1.2.9: Fix Box 10 address parser for Bravo checkbox placement (X Unknown) and strengthen state/ZIP extraction. Regression-tested against both supplied 4473 PDFs. No audit rule changes. Build with build_exe.bat on Windows.

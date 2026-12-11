@@ -1,0 +1,14 @@
+---
+description: Locked compliance rules — never change audit findings without explicit owner approval
+alwaysApply: true
+---
+
+# Compliance-rule lock
+
+Never change existing compliance rules, error flags, severities, exceptions, required fields, pass/fail conditions, or compliance interpretations without the owner's specific written approval.
+
+If a rule appears wrong or produces false positives, stop and present: existing rule, existing behavior, source location, rationale, proposed behavior, and example impact on audit results. Wait for explicit approval.
+
+Parsing improvements are allowed. If a parsing change would alter which findings fire, document that and ask when uncertain.
+
+Locked: any populated Box 17 (UPIN/AMD ID) is an Actual Error; blank Box 17 passes. Do not modify this rule.

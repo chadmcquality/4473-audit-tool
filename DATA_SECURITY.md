@@ -1,28 +1,42 @@
-# Data Security
+# DATA_SECURITY.md
 
-4473 Audit Tool is designed to keep firearm-transfer paperwork on the local
-machine. Network use is limited to optional version checks and whatever path
-you configure as the Shared Audit Folder (Google Drive / network share).
+## Principle
 
-## Shared activity ledger (v1.3.36)
+Actual compliance records (4473s, A&D books, Form 4/3310 PDFs, audit HTML with customer data, SQLite project caches containing parsed forms, incoming-check databases, diagnostic logs that embed filenames/paths to real records) **must remain local**.
 
-When a Shared Audit Folder is set, completed incoming checks, outgoing
-verifications, bulk audits, and FFL verifications may write small JSON
-activity events into that folder for daily / range coverage.
+## Sensitive locations (typical Windows)
 
-Those events are **PII-free**. They may include:
+| Location | Contents |
+| --- | --- |
+| Next to EXE: `4473 Audit Tool Results\` | HTML audit reports |
+| `%LOCALAPPDATA%\PawnCo\Audit Diagnostics\` | Stage logs |
+| `%LOCALAPPDATA%\PawnCo\Incoming Firearm Checks\` | Incoming check SQLite |
+| Bulk project `.sqlite3` / project DB paths | Parsed form cache (pickled objects) |
+| `settings.json` next to EXE | Store name, shared folder path, toggles |
+| Shared Google Drive / network audit folder | PII-free activity events + legacy coverage JSON (serials/txn/store/PC; no customer PII) |
+| `%TEMP%\4473_update_last.log` | Updater diagnostics (should not contain form field data) |
 
-- store name / computer name / employee initials
-- firearm serials, make, model
-- transaction numbers
-- pass / fail (match) flags and timestamps
+## Allowed network use
 
-They must **not** include buyer name, address, date of birth, SSN, UPIN, or
-government ID numbers. Write failures are ignored so a missing or offline
-shared folder never blocks the operator workflow.
+- GitHub raw fetch of public `version.txt` and application EXE only
+- No upload of audit/customer/firearm data
 
-## Local data
+## Forbidden
 
-Full 4473 / A&D parse results, audit reports, and incoming-check SQLite logs
-remain local under the app / `%LOCALAPPDATA%\PawnCo` paths used by the
-desktop build.
+- Cloud PDF parsing / external OCR
+- Committing real PDFs, audit result exports, or databases to GitHub
+- Pasting real form field contents into AI chats
+- Including real records in source ZIPs shared for development
+
+## Development controls
+
+- `.gitignore` excludes PDFs, EXE, sqlite, audit result folders, zips
+- `.cursorignore` excludes the same class of files from AI context where supported
+- Synthetic fixtures only under `fixtures/synthetic/`
+- Real-document verification scripts should emit sanitized aggregates (counts by rule id/scenario)
+
+Ignore files are helpers, not a security boundary. Agents and humans must still refuse to dump sensitive document text into chat or commits.
+
+## This handoff session
+
+Real attachments provided for triage were moved to an agent-local sensitive folder outside the project commit set and were **not** read into AI context as PDF page text. Sanitized aggregate statistics only were used from the full-year results export.

@@ -1,0 +1,14 @@
+# Never feed real compliance records into AI context
+**/*.pdf
+**/audit_results*.txt
+**/4473 Audit Tool Results/**
+**/Audit Diagnostics/**
+**/*.sqlite3
+**/*.db
+**/settings.json
+**/sensitive/**
+**/real-docs/**
+**/uploads/**
+**/*.exe
+**/*.zip
+docs/history/**/*.pdf

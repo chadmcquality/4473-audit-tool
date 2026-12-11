@@ -1,4 +1,95 @@
-# Auto-recovered from v1.3.34 bytecode (Python 3.13). Functional module loader.
-import marshal, sys, types
-_CODE = marshal.loads(__import__('base64').b64decode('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'))
-exec(_CODE, globals())
+"""
+Offline spell-check helper.
+Uses pyspellchecker (local dictionary, no network calls) with a whitelist
+of real place names (AZ cities/counties) so legitimate words aren't flagged.
+For place-of-birth and city checks, a US cities dataset (18,720 entries)
+is used so real city names anywhere in the US are recognized, eliminating
+the vast majority of false positives.
+"""
+
+import re
+import json
+from pathlib import Path
+from spellchecker import SpellChecker
+
+_spell = SpellChecker()
+
+# Load the US cities dataset bundled with the app.
+_US_CITIES: set = set()
+_cities_path = Path(__file__).parent.parent / "config" / "us_cities.json"
+if not _cities_path.exists():
+    # PyInstaller frozen path
+    import sys
+    _cities_path = Path(getattr(sys, "_MEIPASS", "")) / "config" / "us_cities.json"
+try:
+    with open(_cities_path) as _f:
+        _US_CITIES = {c.upper() for c in json.load(_f)}
+    # Also add each individual word from multi-word city names so that
+    # "LAS VEGAS" being in the set also protects "LAS" and "VEGAS" from
+    # being flagged when they appear as part of a city name in a text field.
+    # Without this, re.findall splits "LAS VEGAS, NV" into ["LAS","VEGAS","NV"]
+    # and "LAS" alone fails the English dictionary check.
+    _CITY_WORDS: set = set()
+    for _c in _US_CITIES:
+        if " " in _c:
+            for _w in _c.split():
+                _CITY_WORDS.add(_w)
+    _US_CITIES |= _CITY_WORDS
+except Exception:
+    _US_CITIES = set()
+
+# Load US counties (3,000+ entries) for county field spell checking.
+_US_COUNTIES: set = set()
+_counties_path = Path(__file__).parent.parent / "config" / "us_counties.json"
+if not _counties_path.exists():
+    import sys as _sys2
+    _counties_path = Path(getattr(_sys2, "_MEIPASS", "")) / "config" / "us_counties.json"
+try:
+    with open(_counties_path) as _f2:
+        _US_COUNTIES = {c.upper() for c in json.load(_f2)}
+    _COUNTY_WORDS: set = set()
+    for _c in _US_COUNTIES:
+        if " " in _c:
+            for _w in _c.split():
+                _COUNTY_WORDS.add(_w)
+    _US_COUNTIES |= _COUNTY_WORDS
+except Exception:
+    _US_COUNTIES = set()
+
+# Every valid USPS state code -- never a misspelling.
+_US_STATE_CODES = {
+    "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID",
+    "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS",
+    "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK",
+    "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV",
+    "WI", "WY", "DC",
+}
+
+
+def find_misspellings(text: str, whitelist: list[str]) -> list[str]:
+    """
+    Return a list of words in `text` that appear misspelled.
+    Excludes: whitelist words, valid USPS state codes, US city names,
+    and pure non-alphabetic tokens.
+    """
+    if not text:
+        return []
+
+    whitelist_set = {w.upper() for w in whitelist}
+    for w in whitelist:
+        for part in w.upper().split():
+            whitelist_set.add(part)
+    whitelist_set |= _US_STATE_CODES
+    whitelist_set |= _US_CITIES
+    whitelist_set |= _US_COUNTIES
+
+    words = re.findall(r"[A-Za-z]+", text)
+    candidates = [
+        w for w in words
+        if len(w) > 1 and w.upper() not in whitelist_set
+    ]
+    if not candidates:
+        return []
+
+    unknown = _spell.unknown([w.lower() for w in candidates])
+    return [w for w in candidates if w.lower() in unknown]

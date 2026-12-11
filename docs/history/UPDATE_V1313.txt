@@ -1,0 +1,1 @@
+v1.3.13: Added Check for Updates button to home-screen footer. Manual checks show up-to-date, newer-version prompt, or actionable network error. Update check remains asynchronous and only contacts public GitHub version.txt; no audit/customer data sent. Automatic startup check remains enabled. No audit parsing changes.

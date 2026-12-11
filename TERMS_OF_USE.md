@@ -1,68 +1,31 @@
-# Terms of Use — 4473 / A&D Audit Tool
+# Terms of Use — 4473 / A&D Compliance Audit Tool
 
-**Version:** 1.3.37  
-**Last updated:** 2026-03-11
+Last updated: 2026-12-11
 
-These Terms of Use (“Terms”) govern your use of the 4473 / A&D Audit Tool
-(“Software”) provided for local desktop use by licensed firearms dealers and
-their authorized staff.
+## 1. License grant
+The copyright holder grants you a limited, non-exclusive, non-transferable license to use this software for your authorized FFL / business operations, subject to these terms and any separate purchase agreement or store license key.
 
-By completing first-run setup, checking **I accept the Terms of Use**, or
-continuing to use the Software, you agree to these Terms.
-
-## 1. Local compliance aid only
-
-The Software is a **local compliance aid**. It helps operators compare ATF
-Form 4473 packets to A&D book exports and related checks. It does **not**:
-
-- Approve or deny a firearm transfer
-- Replace NICS / state POC background checks
-- Replace identity inspection or in-person judgment
-- Provide legal advice
-- Guarantee ATF, state, or local compliance
-
-You remain solely responsible for all regulated decisions and recordkeeping.
-
-## 2. License and commercial use
-
-Use of the Software requires a valid license when license enforcement is
-enabled by your organization or by `license.policy.json`. Licenses are
-non-transferable except as expressly permitted in writing by the licensor.
-You may not reverse engineer, bypass, or disable license or setup controls
-except to the extent such restriction is prohibited by law.
-
-See `COMMERCIAL_PROTECTION.md` for commercial-use and redistribution limits.
+## 2. What you may not do
+You may not:
+- Copy, sell, sublicense, rent, or redistribute the software except as expressly allowed in writing
+- Reverse engineer, decompile, disassemble, or otherwise attempt to derive source code from the EXE (except to the limited extent such restriction is prohibited by law)
+- Remove proprietary notices, license checks, or branding
+- Use the software, its screens, reports, rule text, workflows, or binaries as input to an AI / LLM system for the purpose of recreating, cloning, or training a competing product
+- Publish the source tree, license issuer, or signing secrets
 
 ## 3. Data and privacy
+- 4473s, A&D books, and full HTML audit reports with customer information are intended to remain on your local computers
+- If you configure a shared coverage folder (e.g. Google Drive), the app may write **PII-free** operational events (store, computer, initials, firearm serial/make/model, transaction numbers, pass/fail)
+- You are responsible for access control on those folders and for your own compliance with ATF / privacy obligations
 
-Customer / buyer personally identifiable information from Forms 4473 must stay
-on the local machine unless you intentionally configure a Shared Audit Folder.
-The optional activity ledger writes **PII-free** operational events only
-(store, computer, initials, serials, make/model, txn, pass/fail, timestamps).
-See `DATA_SECURITY.md`.
+## 4. No legal advice
+This tool assists with document consistency checks. It does not replace ATF guidance, legal counsel, or your SOPs. Findings are aids, not a guarantee of compliance.
 
-## 4. Shared Audit Folder
+## 5. Updates and licenses
+Paid deployments may require a valid store license key and may require a minimum app version. Using an outdated build after a required update may be blocked.
 
-If you configure a Google Drive or network Shared Audit Folder, you are
-responsible for access control on that folder. Do not place full 4473 PDFs or
-buyer PII into the shared activity ledger path.
+## 6. Disclaimer
+THE SOFTWARE IS PROVIDED “AS IS” WITHOUT WARRANTY OF ANY KIND. TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE AUTHORS ARE NOT LIABLE FOR INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, OR FOR REGULATORY PENALTIES ARISING FROM YOUR USE OR MISUSE OF THE SOFTWARE.
 
-## 5. Gun Book Audit — Beta
-
-**Gun Book Audit — Beta** is a separate, incomplete workspace feature. It is
-**not** Standard Bulk Form Check and must not be treated as a finished full
-compliance audit workflow. Prefer Standard Bulk Form Check for full audits
-until Beta phases are complete.
-
-## 6. No warranty
-
-THE SOFTWARE IS PROVIDED “AS IS” WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND
-NON-INFRINGEMENT. The authors are not liable for missed findings, false
-matches, data loss, regulatory penalties, or transfer decisions made with or
-without the Software.
-
-## 7. Acceptance records
-
-First-run setup stores `terms_accepted` and a timestamp in local settings so
-your organization can confirm operators acknowledged these Terms.
+## 7. Acceptance
+Using the software after the first-run setup (or continuing past the Terms checkbox) constitutes acceptance of these terms.

@@ -1,0 +1,1 @@
+v1.3.16: compact home screen; local incoming verification. Records: %LOCALAPPDATA%\PawnCo\Incoming Firearm Checks\checks.sqlite3. Case-insensitive comparison preserves punctuation. Completed submissions saved; unfinished sessions not saved. Windows EXE not tested.

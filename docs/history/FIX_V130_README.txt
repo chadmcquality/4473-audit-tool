@@ -1,0 +1,1 @@
+v1.3.0: Adds separate Pre-Submit Check for unfinished 4473 buyer/ID fields, without A&D or NICS; adds password-protected business-state selector (defaults AZ) and state-aware restricted firearm residency checks. AZ-specific permit list not applied outside AZ. Pre-submit is preliminary only; original PDF and full audit required. Existing bulk reconciliation unchanged.

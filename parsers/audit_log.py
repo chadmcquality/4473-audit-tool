@@ -1,4 +1,113 @@
-# Auto-recovered from v1.3.34 bytecode (Python 3.13). Functional module loader.
-import marshal, sys, types
-_CODE = marshal.loads(__import__('base64').b64decode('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'))
-exec(_CODE, globals())
+"""
+Audit Log — Shared Drive Coverage Tracking
+
+Every completed bulk audit writes a small JSON log entry to the configured
+shared folder. The coverage checker reads those logs and determines whether
+a given A&D date range has been audited.
+
+Log filename format:  audit_YYYYMMDD_HHMMSS_<store>.json
+"""
+
+import json
+import re
+from datetime import datetime, date
+from pathlib import Path
+
+
+def _parse_date(s: str):
+    """Parse MM/DD/YYYY or YYYY-MM-DD, return date or None."""
+    for fmt in ("%m/%d/%Y", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(s.strip(), fmt).date()
+        except (ValueError, AttributeError):
+            pass
+    return None
+
+
+def write_audit_log(shared_folder: str, store_name: str, summary,
+                    operator: str = "") -> bool:
+    """
+    Write a completion record to the shared folder after a bulk audit.
+    Returns True on success, False on failure (folder missing, no permission, etc.)
+    """
+    if not shared_folder:
+        return False
+    try:
+        folder = Path(shared_folder)
+        folder.mkdir(parents=True, exist_ok=True)
+        ts = datetime.now()
+        record = {
+            "store":             store_name or "Unknown",
+            "completed":         ts.strftime("%Y-%m-%d %H:%M:%S"),
+            "operator":          operator,
+            "ad_date_range":     getattr(summary, "ad_date_range", ""),
+            "forms_processed":   getattr(summary, "total_4473_processed", 0),
+            "good_count":        getattr(summary, "good_count", 0),
+            "error_count":       getattr(summary, "actual_error_count", 0),
+            "potential_count":   getattr(summary, "potential_error_count", 0),
+            "missing_ad":        getattr(summary, "ad_no_matching_4473", 0),
+        }
+        fname = f"audit_{ts.strftime('%Y%m%d_%H%M%S')}_{(store_name or 'store').replace(' ','_')}.json"
+        (folder / fname).write_text(json.dumps(record, indent=2), encoding="utf-8")
+        return True
+    except Exception:
+        return False
+
+
+def check_coverage(shared_folder: str, ad_range_str: str) -> dict:
+    """
+    Check whether the shared folder contains a completed audit that covers
+    the given A&D date range.
+
+    ad_range_str: "MM/DD/YYYY - MM/DD/YYYY"  (from detect_ad_date_range)
+
+    Returns a dict:
+      {
+        "covered":   bool,
+        "logs":      [matching log records],
+        "all_logs":  [all log records in folder],
+        "error":     str or None,
+      }
+    """
+    if not shared_folder:
+        return {"covered": False, "logs": [], "all_logs": [],
+                "error": "No shared folder configured. Set it in Settings."}
+
+    folder = Path(shared_folder)
+    if not folder.exists():
+        return {"covered": False, "logs": [], "all_logs": [],
+                "error": f"Shared folder not found: {shared_folder}"}
+
+    # Parse the target range from the A&D export
+    parts = [p.strip() for p in ad_range_str.split("-", 1)] if "-" in ad_range_str else []
+    target_start = _parse_date(parts[0]) if len(parts) >= 1 else None
+    target_end   = _parse_date(parts[1]) if len(parts) >= 2 else None
+
+    all_logs = []
+    matching = []
+
+    for f in sorted(folder.glob("audit_*.json")):
+        try:
+            record = json.loads(f.read_text(encoding="utf-8"))
+            all_logs.append(record)
+
+            # Check if this log's date range overlaps/covers the target
+            if target_start and target_end:
+                log_range = record.get("ad_date_range", "")
+                log_parts = [p.strip() for p in log_range.split("-", 1)] if "-" in log_range else []
+                log_start = _parse_date(log_parts[0]) if len(log_parts) >= 1 else None
+                log_end   = _parse_date(log_parts[1]) if len(log_parts) >= 2 else None
+
+                if log_start and log_end:
+                    # Audit covers the target if its range fully contains the target range
+                    if log_start <= target_start and log_end >= target_end:
+                        matching.append(record)
+        except Exception:
+            continue
+
+    return {
+        "covered":  bool(matching),
+        "logs":     matching,
+        "all_logs": all_logs,
+        "error":    None,
+    }

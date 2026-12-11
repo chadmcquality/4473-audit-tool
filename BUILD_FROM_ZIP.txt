@@ -1,22 +1,42 @@
-4473 Audit Tool — build notes (v1.3.36)
-=======================================
+4473 Audit Tool — v1.3.38 Windows build from this ZIP
+====================================================
 
-1. Unzip the source tree so main_app.py, parsers/, activity_coverage_ui.py, and config/ sit together.
-2. Use Python 3.13 on Windows with:
-     pip install pdfplumber pyspellchecker pillow
-3. Smoke-run:
-     python main_app.py
-4. Optional PyInstaller one-file GUI build (example):
-     pyinstaller --noconfirm --windowed --name 4473_Audit_Tool ^
-       --add-data "config;config" main_app.py
-5. After packaging, set version.txt to the same tag as VERSION in main_app.py
-   (currently v1.3.36) before publishing the EXE.
+What this ZIP is
+----------------
+Clean SOURCE for building on your Windows PC.
+It does NOT include a prebuilt EXE (must be built on Windows Python 3.13 x64).
 
-Shared Audit Folder / privacy:
-  See DATA_SECURITY.md — activity ledger events must stay PII-free.
+Your steps (exactly)
+--------------------
+1. Extract this ZIP anywhere on the build PC.
+2. Double-click / run:  build_exe.bat
+   - Requires Python 3.13 64-bit installed on THIS build PC only.
+   - Store computers do NOT need Python.
+3. When it says SUCCESS, open the new folder:  dist\
+4. Copy:  dist\4473_Audit_Tool.exe
+5. Put that EXE into your GitHub distribution / update folder
+   together with version.txt from this ZIP (contents must be: 1.3.38).
+6. Smoke-test the EXE on the build PC BEFORE pushing:
+   - open a sample 4473 + A&D PDF
+   - try NICS paste if you use it
+7. Only then commit/push EXE + version.txt so store updaters pick it up.
 
-Regression checks before shipping:
-  python -m pytest tests/test_activity_ledger_1336.py ^
-    tests/test_ad_ghost_dedupe_1335.py ^
-    tests/test_ad_4473_match_alignment_1333.py ^
-    tests/test_audit_debug_export.py -q
+Do NOT
+------
+- Do not push customer PDFs, audit reports, or SQLite DBs.
+- Do not bump version.txt on GitHub main without the matching EXE.
+- Do not build with Python 3.14 — use 3.13 x64 only.
+
+Included in this release (parser/app)
+-------------------------------------
+- Multi-gun / Box 6 + continuation sheets (v1.3.25)
+- Blank Box 36 / watermark => cancelled / NOT TRANSFERRED
+- Long-name A&D matching fix
+- Box 23 date extraction hardened + parse-failure potential if 34/36 filled
+- Box 26.a ID spacing normalize (e.g. AZ D N L -> AZ DL)
+- Box 29 CWP wording still Actual Error when state-only
+- HTML report Find & Filter: status, error type, keyword (upin/address/name…), sort
+- Gun Book Audit — Beta Phase 1–2: saved workspaces + A&D import (Add Documents Phase 3+)
+- Spanish e4473 Section B / Armas cortas / Aprobada NICS parsing
+- Address CIR/CR aliases; Form 4 soft-match; watermark blank-36 routing
+- Box 17 UPIN Actual Error unchanged (locked)

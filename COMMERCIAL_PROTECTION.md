@@ -1,47 +1,41 @@
-# Commercial Protection — 4473 / A&D Audit Tool
+# Commercial protection notes (owner)
 
-**Version:** 1.3.37
+Honest limits: **nothing fully stops** a determined person with your EXE or source from copying ideas into an AI chat. You raise the cost and create legal + practical friction.
 
-This document describes commercial-use expectations for the 4473 / A&D Audit
-Tool. It complements `TERMS_OF_USE.md` and does **not** change ATF / state
-compliance rules enforced by the auditor.
+## Do this for paying customers
+1. **Ship EXE only** (+ `version.txt` + `license.key` + optional `license.policy.json`). Do **not** give customers the source ZIP.
+2. **Per-store license keys** via `tools/issue_license.py` (keep that script private).
+3. Paid folder includes `license.policy.json`:
+   ```json
+   {"enforce": true}
+   ```
+4. First-run requires **Terms of Use** acceptance (no cloning / no AI recreation clause).
+5. Optional: set `min_version` on licenses when you need stores on a patched build.
 
-## Authorized use
+## Technical controls (help, not magic)
+| Control | Effect |
+|---|---|
+| PyInstaller EXE only | Most users never see Python source |
+| License HMAC keys | Stops casual sharing of one key across unrelated stores if store-bound |
+| `license.policy.json` enforce | Hard-blocks unlicensed paid builds |
+| Obfuscation (Nuitka/PyArmor) later | Raises reverse-engineering cost; still bypassable |
+| Don’t publish rule docs / issuer secret | Limits “paste into ChatGPT” completeness |
 
-- Licensed use is limited to the store / seats described in the license key
-  claims when enforcement is enabled.
-- Operators may run local audits, incoming checks, coverage reports, and other
-  features included in their license.
-- HMAC license keys (`4473L1.…`) are issued with `tools/issue_license.py` using
-  a signing secret that must not be published.
+## Legal controls (important)
+- Terms of Use + purchase agreement forbidding reverse engineering and AI cloning
+- Copyright notices in the app and reports
+- Register/consult counsel for your state if you sell widely
 
-## Prohibited without written permission
+## What does *not* work well
+- Hoping “local app” alone prevents copying
+- Extremely aggressive DRM that locks out honest FFLs offline
+- Shipping source “for convenience” to every buyer
 
-- Redistributing the executable, source tree, or license issuer to third
-  parties as a competing product
-- Sharing production signing secrets or generating keys for unauthorized stores
-- Removing, bypassing, or patching out setup / license gates while representing
-  the build as an official licensed copy
-- Stripping copyright, Terms, or commercial-protection notices
-- Hosting the tool as a multi-tenant SaaS that processes customer 4473 data
-  without a separate written agreement
-
-## Enforcement controls (v1.3.37)
-
-| Control | Purpose |
-| --- | --- |
-| `license_manager.py` | Issue / parse / evaluate HMAC licenses; `needs_setup` |
-| `license.policy.json` | Site policy: enforce, required setup fields, grace days |
-| `setup_wizard.py` | First-run store, state, shared folder, license, Terms |
-| Settings `license_key` / `license_enforced` | Operator-visible license controls |
-| AuditApp startup gates | Block landing when setup/license fails under policy |
-
-Copy `license.policy.json.example` to `license.policy.json` next to the app.
-Keep `enforce` false for soft rollout; set true (or Settings → license
-enforced) when keys are required.
-
-## Compliance rules are not weakened
-
-Commercial packaging, licensing, and Beta labeling must never relax Form 4473 /
-A&D matching, NICS, identity, or other compliance checks. License failures may
-block **access** to the tool; they must not silently skip audit findings.
+## Recommended sales package
+```
+4473_Audit_Tool.exe
+version.txt
+license.key          (per store)
+license.policy.json  ({"enforce": true})
+TERMS_OF_USE.md
+```

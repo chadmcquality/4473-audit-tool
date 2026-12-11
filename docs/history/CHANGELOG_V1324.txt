@@ -1,0 +1,7 @@
+1.3.24 — name comparison and reconciliation diagnostics
+- Compare cyclic name order and split/hyphenated names without sorting letters or accepting full-name/initial substitutions.
+- Require same transfer/disposition date for automatic summary matching; mismatched dates remain unresolved for review.
+- Exclude entries with no disposition date from disposition summary.
+- Add unmatched reasons and distinct review IDs for repeated serials. Existing unmatched review IDs change.
+- Invalidate old parser cache. Retain 1.3.23 parser corrections.
+- Seven isolated name cases passed; source compiled. Full pipeline unavailable without pyspellchecker; Windows and full-year run not verified. Version selection and attachment improvements remain pending.

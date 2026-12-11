@@ -1,0 +1,7 @@
+1.3.23 — parser correction build (partial scope)
+- Physical continuation table row extraction, all appended pages.
+- Legacy red INCOMPLETE watermark detection and filtering; nontransfer scenario when Box 36 blank.
+- A&D physical row void detection and source identity; identical PDF content imported once in bulk, old parse cache invalidated.
+- Address abbreviation and unit marker normalization.
+Verified with supplied local PDFs: 30 firearm rows, six reported fields corrected; canceled form one row and correct certification date; A&D 1982 rows, 43 classified voided, sample repeated serial has one void and one active row.
+Remaining: full-year reconciliation, overlapping nonidentical A&D exports, version selection against A&D, attachment classification, detailed unmatched reasons, name normalization, Windows build and full test suite. No source PDFs included. Do not treat partial reports as final.

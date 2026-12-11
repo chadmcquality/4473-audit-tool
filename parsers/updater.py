@@ -1,4 +1,161 @@
-# Auto-recovered from v1.3.34 bytecode (Python 3.13). Functional module loader.
-import marshal, sys, types
-_CODE = marshal.loads(__import__('base64').b64decode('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'))
-exec(_CODE, globals())
+"""
+Auto-updater for the 4473 Audit Tool.
+
+All audit/customer/firearm data remains local. This module only checks the
+public GitHub version file and downloads a replacement application EXE.
+"""
+
+import threading
+import urllib.request
+import urllib.parse
+import os
+import sys
+import subprocess
+import tempfile
+from pathlib import Path
+
+GITHUB_USER = "chadmcquality"
+GITHUB_REPO = "4473-audit-tool"
+VERSION_URL = f"https://raw.githubusercontent.com/{GITHUB_USER}/{GITHUB_REPO}/main/version.txt"
+EXE_URL = f"https://raw.githubusercontent.com/{GITHUB_USER}/{GITHUB_REPO}/main/4473_Audit_Tool.exe"
+TIMEOUT = 8
+MIN_EXE_BYTES = 5_000_000
+
+
+def _parse_version(v: str) -> tuple:
+    try:
+        return tuple(int(x) for x in v.strip().lstrip("v").split("."))
+    except Exception:
+        return (0, 0, 0)
+
+
+def _request(url: str):
+    return urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "4473-audit-tool-updater",
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
+        },
+    )
+
+
+def check_for_update(current_version: str, on_update_available,
+                     on_up_to_date=None, on_error=None):
+    """Check public GitHub version.txt asynchronously; never send audit data."""
+    def _check():
+        try:
+            url = VERSION_URL + "?current=" + urllib.parse.quote(current_version)
+            with urllib.request.urlopen(_request(url), timeout=TIMEOUT) as resp:
+                latest = resp.read().decode().strip()
+            if not latest or _parse_version(latest) == (0, 0, 0):
+                raise ValueError("GitHub returned an invalid version number")
+            if _parse_version(latest) > _parse_version(current_version):
+                on_update_available(latest)
+            elif on_up_to_date:
+                on_up_to_date(latest)
+        except Exception as exc:
+            if on_error:
+                on_error(str(exc))
+
+    threading.Thread(target=_check, daemon=True).start()
+
+
+def download_and_replace(current_exe: Path, new_version: str,
+                         on_progress=None, on_done=None, on_error=None):
+    """Download a fresh EXE, validate it, then stage an atomic-ish replacement."""
+    # Resolve on the calling thread so the worker never shadows the argument.
+    target_exe = Path(current_exe).resolve()
+
+    def _download():
+        tmp_path = None
+        try:
+            if on_progress:
+                on_progress("Downloading update…")
+
+            # IMPORTANT: version-specific query prevents GitHub/raw/CDN caching from
+            # returning the previous executable after version.txt has already changed.
+            url = EXE_URL + "?release=" + urllib.parse.quote(new_version)
+            req = _request(url)
+
+            tmp_fd, tmp_path = tempfile.mkstemp(suffix=".exe", prefix="4473_update_")
+            os.close(tmp_fd)
+
+            with urllib.request.urlopen(req, timeout=180) as resp:
+                total = int(resp.headers.get("Content-Length", 0))
+                downloaded = 0
+                with open(tmp_path, "wb") as f:
+                    while True:
+                        chunk = resp.read(65536)
+                        if not chunk:
+                            break
+                        f.write(chunk)
+                        downloaded += len(chunk)
+                        if on_progress and total:
+                            on_progress(f"Downloading… {int(downloaded / total * 100)}%")
+
+            size = os.path.getsize(tmp_path)
+            if size < MIN_EXE_BYTES:
+                raise RuntimeError(f"Downloaded update is unexpectedly small ({size:,} bytes).")
+            with open(tmp_path, "rb") as f:
+                if f.read(2) != b"MZ":
+                    raise RuntimeError("Downloaded update is not a valid Windows executable.")
+
+            bat = Path(tempfile.gettempdir()) / f"4473_update_{os.getpid()}.bat"
+            # The helper is outside the install directory and runs after the EXE exits.
+            # Windows can retain a file handle briefly after process exit; retry the copy.
+            bat.write_text(
+                '@echo off\n'
+                'setlocal EnableExtensions DisableDelayedExpansion\n'
+                f'set "PID={os.getpid()}"\n'
+                f'set "SRC={tmp_path}"\n'
+                f'set "DST={target_exe}"\n'
+                'set "LOG=%TEMP%\\4473_update_last.log"\n'
+                'echo Updating 4473 Audit Tool > "%LOG%"\n'
+                ':wait\n'
+                'tasklist /fi "PID eq %PID%" /nh 2>nul | findstr /r /c:"[ ]%PID%[ ]" >nul\n'
+                'if not errorlevel 1 (timeout /t 1 /nobreak >nul & goto wait)\n'
+                'set /a RETRIES=0\n'
+                ':retry\n'
+                'copy /b /y "%SRC%" "%DST%" >>"%LOG%" 2>&1\n'
+                'if not errorlevel 1 goto copied\n'
+                'set /a RETRIES+=1\n'
+                'if %RETRIES% GEQ 15 goto failed\n'
+                'timeout /t 2 /nobreak >nul\n'
+                'goto retry\n'
+                ':copied\n'
+                'for %%A in ("%DST%") do if %%~zA LSS 5000000 goto failed\n'
+                'echo Replacement complete >>"%LOG%"\n'
+                'start "" /d "%~dp0" "%DST%" >>"%LOG%" 2>&1\n'
+                'if errorlevel 1 echo WARNING: Automatic restart failed; reopen the tool manually. >>"%LOG%"\n'
+                'del /q "%SRC%" >nul 2>&1\n'
+                'del /q "%~f0" >nul 2>&1\n'
+                'exit /b 0\n'
+                ':failed\n'
+                'echo ERROR: Could not replace executable; check permissions or antivirus. >>"%LOG%"\n'
+                'del /q "%SRC%" >nul 2>&1\n'
+                'del /q "%~f0" >nul 2>&1\n'
+                'exit /b 1\n',
+                encoding="ascii",
+            )
+
+            if on_done:
+                on_done(str(bat))
+        except Exception as e:
+            if tmp_path:
+                try:
+                    os.remove(tmp_path)
+                except OSError:
+                    pass
+            if on_error:
+                on_error(str(e))
+
+    threading.Thread(target=_download, daemon=True).start()
+
+
+def launch_updater_and_exit(bat_path: str):
+    subprocess.Popen(
+        ["cmd.exe", "/c", bat_path],
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    os._exit(0)

@@ -1,97 +1,50 @@
 #!/usr/bin/env python3
-"""
-Issue HMAC license keys for 4473 Audit Tool (v1.3.37).
+"""Issue a per-store license key for 4473 Audit Tool commercial builds.
 
-Examples:
-  python tools/issue_license.py --store PF1 --customer "Demo FFL" --expires 2027-12-31
-  AUDIT_TOOL_LICENSE_SECRET=... python tools/issue_license.py --store PF2 --days 365
+Usage:
+  python tools/issue_license.py --store PF3
+  python tools/issue_license.py --store PF3 --expires 2027-12-31 --min-version 1.3.37
+  python tools/issue_license.py --store PF3 --out /path/to/license.key
 
-The signing secret comes from --secret, AUDIT_TOOL_LICENSE_SECRET, or
-license.policy.json signing_secret (issuer machines only).
+Keep this script private. Customers receive only the resulting key / license.key file.
 """
 
 from __future__ import annotations
 
 import argparse
 import sys
-from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT))
 
-from license_manager import (  # noqa: E402
-    evaluate_license,
-    get_signing_secret,
-    issue_license,
-    load_policy,
-    parse_license,
-)
+from license_manager import issue_license, parse_license, license_status  # noqa: E402
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Issue a 4473 Audit Tool license key")
-    parser.add_argument("--store", default="", help="Store code (PF1 / PF2 / PF3)")
-    parser.add_argument("--customer", default="", help="Customer / FFL display name")
-    parser.add_argument("--issued", default="", help="Issued date YYYY-MM-DD (default today)")
-    parser.add_argument("--expires", default="", help="Expiry date YYYY-MM-DD (optional)")
-    parser.add_argument("--days", type=int, default=0, help="Expire N days from today")
-    parser.add_argument("--seats", type=int, default=1, help="Seat count")
-    parser.add_argument(
-        "--features",
-        default="audit,coverage",
-        help="Comma-separated feature flags",
-    )
-    parser.add_argument("--secret", default="", help="HMAC signing secret override")
-    parser.add_argument(
-        "--app-dir",
-        default=str(ROOT),
-        help="Directory containing license.policy.json (default: repo root)",
-    )
-    parser.add_argument(
-        "--verify",
-        action="store_true",
-        help="Print parse/evaluate details after issuing",
-    )
-    args = parser.parse_args(argv)
+def main():
+    p = argparse.ArgumentParser(description="Issue 4473 Audit Tool store license keys")
+    p.add_argument("--store", required=True, help="Store id/name bound to this key (e.g. PF3)")
+    p.add_argument("--expires", default="", help="YYYY-MM-DD or blank for no expiry")
+    p.add_argument("--min-version", default="", help="Minimum app version required")
+    p.add_argument("--note", default="", help="Optional note stored in payload")
+    p.add_argument("--out", default="", help="Optional path to write license.key")
+    args = p.parse_args()
 
-    policy = load_policy(args.app_dir)
-    secret = get_signing_secret(policy, secret=args.secret)
-
-    expires = args.expires.strip()
-    if not expires and args.days > 0:
-        expires = (date.today() + timedelta(days=args.days)).isoformat()
-
-    features = [f.strip() for f in (args.features or "").split(",") if f.strip()]
     key = issue_license(
-        secret=secret,
-        policy=policy,
-        store=args.store,
-        customer=args.customer,
-        issued=args.issued or None,
-        expires=expires or None,
-        seats=args.seats,
-        features=features,
+        args.store,
+        expires=args.expires,
+        min_version=args.min_version,
+        note=args.note,
     )
+    payload = parse_license(key)
+    status = license_status(payload, app_version=args.min_version or "9.9.9", store_name=args.store)
     print(key)
-
-    if args.verify:
-        claims = parse_license(key) or {}
-        status = evaluate_license(
-            key,
-            app_dir=args.app_dir,
-            settings={"store_name": args.store, "license_enforced": True},
-            policy=policy,
-            secret=secret,
-        )
-        print("---")
-        print("claims:", claims)
-        print("ok:", status.ok, "allowed:", status.allowed, "reason:", status.reason)
-        print("message:", status.message)
-
-    return 0
+    print(f"# store={payload.get('store')} expires={payload.get('expires') or 'never'} "
+          f"min_version={payload.get('min_version') or '-'} ok={status['ok']}", file=sys.stderr)
+    if args.out:
+        Path(args.out).write_text(key + "\n", encoding="utf-8")
+        print(f"# wrote {args.out}", file=sys.stderr)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

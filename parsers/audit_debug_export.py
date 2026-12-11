@@ -1,4 +1,336 @@
-# Auto-recovered from v1.3.34 bytecode (Python 3.13). Functional module loader.
-import marshal, sys, types
-_CODE = marshal.loads(__import__('base64').b64decode('4wAAAAAAAAAAAAAAAAUAAAAAAAAB8wQBAACVAFMAcgBTAVMCSwFKAnICIABTAVMDSwNKA3IDSgRyBCAAUwFTBEsFSgZyBiAAUwFTBUsHcgdTAVMFSwhyCFMBUwZLCUoKcgpKC3ILSgxyDCAAUwdyDVMIcg5TFVMJGgBqBHIPUxZTChoAagRyEFMXUwsaAGoEchFTGFMMGgBqBHISUxlTDRoAagRyE1MaUw4aAGoEchRTG1MPGgBqBHIVHgBTHFMQUxBTEFMRLgMeAB4AHgAeAB4AHgAeAB4AHgAeAB4AHgAeAFMdUxIaAGoEagJqAXIWUx5TExoAagRyFx4AUxweAB4AHgAeAB4AHgAeAB4AHgBTH1MUGgBqBGoBchhnBSkgev0KUHJpdmFjeS1zY3J1YmJlZCBhdWRpdCBkZWJ1ZyBleHBvcnQuCgpQcm9kdWNlcyBhIEpTT04gcGF5bG9hZCB5b3UgY2FuIHNhdmUgYW5kIHNoYXJlIGZvciBtaXNtYXRjaCBkZWJ1Z2dpbmcuCkluY2x1ZGVzIGZpcmVhcm0gLyB0cmFuc2FjdGlvbiAvIGZpbmRpbmcgc3RydWN0dXJlLiBFeGNsdWRlcyBjdXN0b21lciBQSUkKKG5hbWVzLCBhZGRyZXNzZXMsIERPQiwgU1NOLCBVUElOLCBJRCBudW1iZXJzLCBhbGllbiBudW1iZXJzLCBldGMuKS4K6QAAAAApAdoLYW5ub3RhdGlvbnMpAtoIZGF0ZXRpbWXaCHRpbWV6b25lKQHaBFBhdGhOKQPaA0FuedoISXRlcmFibGXaCE9wdGlvbmFsKRHaCWxhc3RfbmFtZdoKZmlyc3RfbmFtZdoLbWlkZGxlX25hbWXaFWFkZHJlc3NfbnVtYmVyX3N0cmVldNoEY2l0edoFc3RhdGXaCHppcF9jb2Rl2gZjb3VudHnaGXBsYWNlX29mX2JpcnRoX2NpdHlfc3RhdGXaHnBsYWNlX29mX2JpcnRoX2ZvcmVpZ25fY291bnRyedoKYmlydGhfZGF0ZdoDc3Nu2gR1cGlu2gxhbGllbl9udW1iZXLaEGJveDI2YV9pZF9udW1iZXLaE2JveDI2Yl9zdXBwbGVtZW50YWzaGWNpdGl6ZW5zaGlwX290aGVyX2NvdW50cnl6CltSRURBQ1RFRF1jAQAAAAAAAAAAAAAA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YWRfcmFuZ2VG2hJza2lwcGVkX3VucmVhZGFibGXaEXVucmVhZGFibGVfcmVhc29u2hhib3gyM19jZXJ0aWZpY2F0aW9uX2RhdGXaFmJveDM2X2RhdGVfdHJhbnNmZXJyZWTaF2JveDI3YV9kYXRlX3RyYW5zbWl0dGVk2gpib3gyN2JfbnRu2g9ib3gyN2NfcmVzcG9uc2XaC2JveDI3ZF91c2Vk2g9ib3gyN2RfcmVzcG9uc2XaFGJveDI3ZF9yZXNwb25zZV9kYXRl2hBjYXRlZ29yeV9oYW5kZ3Vu2hFjYXRlZ29yeV9sb25nX2d1btoOY2F0ZWdvcnlfb3RoZXLaEGJveDI4X25mYV9leGVtcHTaE2JveDI5X3Blcm1pdF9leGVtcHTaDmJveDI2YV9pZF90eXBl2hRib3gyNmFfaWRfZXhwaXJhdGlvbtoVbm9udHJhbnNmZXJfd2F0ZXJtYXJr2hJpc19wYXduX3JlZGVtcHRpb27aGWlzX3ByaXZhdGVfcGFydHlfdHJhbnNmZXLaDnRvdGFsX2ZpcmVhcm1z2ghmaXJlYXJtc9oPbWF0Y2hlZF9hZF9wYWdl2g9tYXRjaGVkX2FkX2tleXPaEWhhc19tYXRjaGVkX2Zvcm002g1tYXRjaGVkX2Zvcm002hJhY3R1YWxfZXJyb3JfY291bnRjAQAAAAAAAAAAAAAABAAAADMAAAHzUgAAACMAIACVAFUAEwBIHQAAbxFSAQAAAAAAAAAAAAAAAAAAAAAAAFMANQEAAAAAAABTATpYAABkAgAATRkAAFMCdgCVBSAATR8AAAsAIABnAzcDZgEpBHJdAAAA2gxhY3R1YWxfZXJyb3JyHgAAAE5yaAAAACkC2gIuMNoBZnMCAAAAICByJgAAANoJPGdlbmV4cHI+2itidWlsZF9hdWRpdF9kZWJ1Z19leHBvcnQuPGxvY2Fscz4uPGdlbmV4cHI+tAAAAHMjAAAA6QCAAPAAAiYO2hsjkGGndaF1qFrTJzi4TtEnSpcBkQGaOPnzCAAAAIIYJwGeCScB2hVwb3RlbnRpYWxfZXJyb3JfY291bnRjAQAAAAAAAAAAAAAABAAAADMAAAHzUgAAACMAIACVAFUAEwBIHQAAbxFSAQAAAAAAAAAAAAAAAAAAAAAAAFMANQEAAAAAAABTATpYAABkAgAATRkAAFMCdgCVBSAATR8AAAsAIABnAzcDZgEpBHJdAAAA2g9wb3RlbnRpYWxfZXJyb3JyHgAAAE5yaAAAACkCcpMAAABylAAAAHMCAAAAICByJgAAAHKVAAAAcpYAAAC3AAAAcyQAAADpAIAA8AACKQ7aGyOQYad1oXWoWtMnONA8TdEnTZcBkQGaOPlylwAAAHJVAAAAclYAAAByVwAAAHJYAAAAclkAAADaDHJlY2VpcHRfZGF0ZXJlAAAAcmYAAAByZwAAANoGdm9pZGVkcjMAAAByNAAAAHI1AAAAKQ5yVQAAAHJWAAAAclcAAAByWAAAAHJZAAAAcpsAAAByZQAAAHJmAAAAcmcAAABynAAAAHJvAAAA2hRoYXNfZGlzcG9zaXRpb25fbmFtZdoXaGFzX2Rpc3Bvc2l0aW9uX2FkZHJlc3PaEmhhc19yZWNlaXB0X3NvdXJjZdoTbWlzc2luZ180NDczX2RldGFpbHJkAAAA2gR0eXBl2gZyZWFzb251AwAAAOKAlHoDIHwgegYgfCBTTiB6CCB8fCBBY3EgegkgfHwgRGlzcCB6CiB8fCBBJkQgcC7aAT96BSByb3cgKQtyZAAAAHJVAAAAclYAAAByWQAAAHKhAAAAcpsAAAByZQAAAHJmAAAAcmcAAAByogAAANoRZnVsbF9saW5lX2ZpcmVhcm3aDWFkX2RhdGVfcmFuZ2XaDnRvdGFsX2FkX2xpbmVz2hRhZF9maXJlYXJtc19kaXNwb3NlZNoUYWRfZGlzcG9zZWRfdmlhXzQ0NzPaFWFkX2Rpc3Bvc2VkX3RvX2RlYWxlctoTYWRfbm9fbWF0Y2hpbmdfNDQ3M9oZdG90YWxfNDQ3M19maWxlc19wcm92aWRlZNoUdG90YWxfNDQ3M19wcm9jZXNzZWTaGXRvdGFsX2hhbmR3cml0dGVuX3NraXBwZWTaCmdvb2RfY291bnTaGGZvcm1zX3dpdGhfYWN0dWFsX2Vycm9yc9obZm9ybXNfd2l0aF9wb3RlbnRpYWxfZXJyb3Jz2hVub3RfdHJhbnNmZXJyZWRfY291bnTaFm91dHNpZGVfYWRfcmFuZ2VfY291bnTaD25mYV9mb3Jtc19jb3VudNoLZm9ybTRfY291bnTaDmZvcm0zMzEwX2NvdW502hZleHRyYV80NDczX25vX2FkX21hdGNo2hRkdXBsaWNhdGVfYWRfZW50cmllc9oVZHVwbGljYXRlX250bl9udW1iZXJz2gtmYWlsZWRfcGRmcykC2gRmaWxlcqIAAAApBtocZXh0cmFfNDQ3M19ub19hZF9tYXRjaF9jb3VudHK2AAAA2hhkdXBsaWNhdGVfYWRfZW50cnlfY291bnRytwAAAHK4AAAAcrkAAADaFGF1ZGl0X2RlYnVnX3NjcnViYmVkVCkLegpidXllciBuYW1leg1idXllciBhZGRyZXNzehVjaXR5L3N0YXRlL3ppcC9jb3VudHnaA0RPQtoDU1NO2gRVUElOeglJRCBudW1iZXJ6DGFsaWVuIG51bWJlcnocQSZEIGRpc3Bvc2l0aW9uIG5hbWUvYWRkcmVzc3oXQSZEIHJlY2VpcHQgc291cmNlIHRleHR6FWZ1bGwgbG9jYWwgZmlsZSBwYXRocykJehN0cmFuc2FjdGlvbiBudW1iZXJz2gNOVE56JmZpcmVhcm0gbWFrZS9tb2RlbC9zZXJpYWwvdHlwZS9jYWxpYmVyehp0cmFuc2Zlci9kaXNwb3NpdGlvbiBkYXRlc3oMQSZEIHBhZ2Uvcm932ghzdGF0dXNlc3ovZmluZGluZyBjb2Rlcy9zZXZlcml0aWVzIHdpdGggc2NydWJiZWQgbWVzc2FnZXN6DnN1bW1hcnkgY291bnRzeiFtYXRjaCBrZXlzIChzZXJpYWwvZGF0ZS9wYWdlL3Jvdyl6c1NoYXJlIHRoaXMgZmlsZSBmb3IgbWlzbWF0Y2ggZGVidWdnaW5nLiBDdXN0b21lciBpZGVudGl0eSBmaWVsZHMgYXJlIG9taXR0ZWQ7IGZpcmVhcm0gYW5kIGF1ZGl0IHN0cnVjdHVyZSBhcmUga2VwdC4pBNoVY3VzdG9tZXJfcGlpX2V4Y2x1ZGVk2ghleGNsdWRlZNoIaW5jbHVkZWTaBG5vdGV6EiVZLSVtLSVkVCVIOiVNOiVTWikEcmsAAADaEGdlbmVyYXRlZF9hdF91dGNybAAAANoQYWRfYm9va19maWxlbmFtZSkH2gtleHBvcnRfdHlwZdoHcHJpdmFjedoEbWV0YdoHc3VtbWFyedoUdW5tYXRjaGVkX2FkX25vXzQ0NzNyPgAAAHI/AAAAKRbaDmFkX2Jvb2tfcGFyc2Vycm8AAABySQAAANoDemlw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'))
-exec(_CODE, globals())
+"""
+Privacy-scrubbed audit debug export.
+
+Produces a JSON payload you can save and share for mismatch debugging.
+Includes firearm / transaction / finding structure. Excludes customer PII
+(names, addresses, DOB, SSN, UPIN, ID numbers, alien numbers, etc.).
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from pathlib import Path
+import json
+import re
+from typing import Any, Iterable, Optional
+
+
+# Fields never copied into the export (buyer / customer identifiers).
+_CUSTOMER_FORM_FIELDS = (
+    "last_name", "first_name", "middle_name",
+    "address_number_street", "city", "state", "zip_code", "county",
+    "place_of_birth_city_state", "place_of_birth_foreign_country",
+    "birth_date", "ssn", "upin", "alien_number",
+    "box26a_id_number", "box26b_supplemental",
+    "citizenship_other_country",
+)
+
+_REDACT = "[REDACTED]"
+
+# Single-token values that must never be scrubbed even if they collide with a
+# buyer/street fragment (was wiping "page", "valid", model substrings, etc.).
+_PROTECTED_TOKENS = {
+    "PAGE", "ROW", "VALID", "VOIDED", "VOID", "SCANNED", "SERIAL", "MODEL",
+    "MAKE", "FORM", "AUDIT", "ERROR", "ACTUAL", "POTENTIAL", "MATCH", "DATE",
+    "DISP", "ACQ", "BOOK", "RECORD", "RECORDS", "FIREARM", "PISTOL", "RIFLE",
+    "SHOTGUN", "SUPPRESSOR", "SILENCER", "CALIBER", "GAUGE", "TYPE", "HINT",
+    "EXACT", "REQUIRED", "LIVE", "RANGE", "HANDWRITTEN", "CORRECTION", "PDF",
+    "TITANIUM", "TITANTIUM", "OBSIDIAN", "SPARROW",
+}
+
+
+def _basename(path: str) -> str:
+    if not path:
+        return ""
+    try:
+        return Path(path).name
+    except Exception:
+        return str(path).rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
+
+
+def _norm_token(s: str) -> str:
+    return re.sub(r"\s+", " ", (s or "")).strip()
+
+
+def _collect_pii_values(forms: list, ad_records: Optional[list]) -> list[str]:
+    """Gather concrete customer strings to scrub out of free-text findings."""
+    values: list[str] = []
+    for form in forms or []:
+        for field in _CUSTOMER_FORM_FIELDS:
+            val = _norm_token(getattr(form, field, "") or "")
+            # Skip tiny / protected tokens so scrubbing does not wipe
+            # structural words like "page" or 2-letter state codes.
+            if len(val) >= 4 and val.upper() not in _PROTECTED_TOKENS:
+                values.append(val)
+        # Full-name variants often appear in finding text.
+        parts = [
+            _norm_token(getattr(form, "last_name", "")),
+            _norm_token(getattr(form, "first_name", "")),
+            _norm_token(getattr(form, "middle_name", "")),
+        ]
+        parts = [p for p in parts if p]
+        if len(parts) >= 2:
+            values.append(" ".join(parts))
+            values.append(f"{parts[0]}, {' '.join(parts[1:])}")
+            values.append(f"{parts[1]} {parts[0]}")
+    for r in ad_records or []:
+        for field in ("disposition_name", "disposition_address", "receipt_source"):
+            val = _norm_token(getattr(r, field, "") or "")
+            if len(val) >= 4 and val.upper() not in _PROTECTED_TOKENS:
+                values.append(val)
+    # Longest first so multi-word names redact before fragments.
+    uniq = sorted({v for v in values if v}, key=len, reverse=True)
+    return uniq
+
+
+def _scrub_text(text: str, pii_values: Iterable[str]) -> str:
+    if not text:
+        return ""
+    out = str(text)
+    for val in pii_values:
+        if not val:
+            continue
+        if val.upper() in _PROTECTED_TOKENS:
+            continue
+        # Multi-word: literal replace. Single token: word-boundary only so
+        # name fragments cannot eat insides of words like TITANIUM / valid.
+        if " " in val or "," in val:
+            pattern = re.compile(re.escape(val), re.IGNORECASE)
+        else:
+            if len(val) < 4:
+                continue
+            pattern = re.compile(r"\b" + re.escape(val) + r"\b", re.IGNORECASE)
+        out = pattern.sub(_REDACT, out)
+    # Extra safety for SSN-like patterns only (do not eat firearm serials).
+    out = re.sub(r"\b\d{3}-\d{2}-\d{4}\b", _REDACT, out)
+    return out
+
+
+def _firearm_dict(fl) -> dict:
+    return {
+        "manufacturer": getattr(fl, "manufacturer", "") or "",
+        "model": getattr(fl, "model", "") or "",
+        "serial_number": getattr(fl, "serial_number", "") or "",
+        "firearm_type": getattr(fl, "firearm_type", "") or "",
+        "caliber": getattr(fl, "caliber", "") or "",
+    }
+
+
+def _finding_dict(finding, pii_values: list[str]) -> dict:
+    return {
+        "severity": getattr(finding, "severity", "") or "",
+        "code": getattr(finding, "code", "") or "",
+        "box_reference": getattr(finding, "box_reference", "") or "",
+        "message": _scrub_text(getattr(finding, "message", "") or "", pii_values),
+    }
+
+
+def _matched_ad_key_public(key: dict) -> dict:
+    return {
+        "serial": key.get("serial") or "",
+        "disposition_date": key.get("disposition_date") or "",
+        "source_page": key.get("source_page") or 0,
+        "source_row": key.get("source_row") or 0,
+        # disposition_name intentionally omitted (customer PII)
+    }
+
+
+def build_audit_debug_export(
+    summary,
+    forms: list,
+    results: list,
+    ad_records: Optional[list] = None,
+    *,
+    version: str = "",
+    report_identity: str = "",
+    ad_path: str = "",
+) -> dict[str, Any]:
+    """Build a shareable, customer-PII-free audit debug payload."""
+    from ad_book_parser import is_dealer_disposition
+
+    pii_values = _collect_pii_values(forms, ad_records)
+    forms = forms or []
+    results = results or []
+
+    form_rows = []
+    for form, result in zip(forms, results):
+        findings = [
+            _finding_dict(f, pii_values)
+            for f in (getattr(result, "findings", None) or [])
+        ]
+        form_rows.append({
+            "transaction_number": getattr(result, "transaction_number", None)
+                or getattr(form, "transaction_number", "") or "",
+            "source_filename": _basename(getattr(form, "source_filename", "") or ""),
+            "status": getattr(result, "status", "") or "",
+            "scenario": getattr(result, "scenario", "") or "",
+            "outside_ad_range": bool(getattr(result, "outside_ad_range", False)),
+            "skipped_unreadable": bool(getattr(form, "skipped_unreadable", False)),
+            "unreadable_reason": getattr(form, "unreadable_reason", "") or "",
+            "box23_certification_date": getattr(form, "box23_certification_date", "") or "",
+            "box36_date_transferred": getattr(form, "box36_date_transferred", "") or "",
+            "box27a_date_transmitted": getattr(form, "box27a_date_transmitted", "") or "",
+            "box27b_ntn": getattr(form, "box27b_ntn", "") or "",
+            "box27c_response": getattr(form, "box27c_response", "") or "",
+            "box27d_used": bool(getattr(form, "box27d_used", False)),
+            "box27d_response": getattr(form, "box27d_response", "") or "",
+            "box27d_response_date": getattr(form, "box27d_response_date", "") or "",
+            "category_handgun": bool(getattr(form, "category_handgun", False)),
+            "category_long_gun": bool(getattr(form, "category_long_gun", False)),
+            "category_other": bool(getattr(form, "category_other", False)),
+            "box28_nfa_exempt": bool(getattr(form, "box28_nfa_exempt", False)),
+            "box29_permit_exempt": bool(getattr(form, "box29_permit_exempt", False)),
+            # ID type only (not number); helps debug ID-rule issues without PII.
+            "box26a_id_type": getattr(form, "box26a_id_type", "") or "",
+            "box26a_id_expiration": getattr(form, "box26a_id_expiration", "") or "",
+            "nontransfer_watermark": bool(getattr(form, "nontransfer_watermark", False)),
+            "is_pawn_redemption": bool(getattr(form, "is_pawn_redemption", False)),
+            "is_private_party_transfer": bool(getattr(form, "is_private_party_transfer", False)),
+            "total_firearms": getattr(form, "total_firearms", "") or "",
+            "firearms": [_firearm_dict(fl) for fl in (getattr(form, "firearms", None) or [])],
+            "matched_ad_page": getattr(result, "matched_ad_page", None),
+            "matched_ad_keys": [
+                _matched_ad_key_public(k)
+                for k in (getattr(result, "matched_ad_keys", None) or [])
+            ],
+            "has_matched_form4": bool(getattr(result, "matched_form4", None)),
+            "findings": findings,
+            "actual_error_count": sum(
+                1 for f in findings if f.get("severity") == "actual_error"
+            ),
+            "potential_error_count": sum(
+                1 for f in findings if f.get("severity") == "potential_error"
+            ),
+        })
+
+    ad_rows = []
+    for r in ad_records or []:
+        ad_rows.append({
+            "manufacturer": getattr(r, "manufacturer", "") or "",
+            "model": getattr(r, "model", "") or "",
+            "serial_number": getattr(r, "serial_number", "") or "",
+            "firearm_type": getattr(r, "firearm_type", "") or "",
+            "caliber": getattr(r, "caliber", "") or "",
+            "receipt_date": getattr(r, "receipt_date", "") or "",
+            "disposition_date": getattr(r, "disposition_date", "") or "",
+            "source_page": getattr(r, "source_page", 0) or 0,
+            "source_row": getattr(r, "source_row", 0) or 0,
+            "voided": bool(getattr(r, "voided", False)),
+            "is_dealer_disposition": bool(is_dealer_disposition(r)),
+            "has_disposition_name": bool(_norm_token(getattr(r, "disposition_name", ""))),
+            "has_disposition_address": bool(_norm_token(getattr(r, "disposition_address", ""))),
+            "has_receipt_source": bool(_norm_token(getattr(r, "receipt_source", ""))),
+            # customer name/address intentionally omitted
+        })
+
+    unmatched = []
+    for d in getattr(summary, "missing_4473_detail", None) or []:
+        unmatched.append({
+            "serial": d.get("serial") or "",
+            "manufacturer": d.get("manufacturer") or "",
+            "model": d.get("model") or "",
+            "caliber": d.get("caliber") or "",
+            "type": d.get("type") or "",
+            "receipt_date": d.get("receipt_date") or "",
+            "disposition_date": d.get("disposition_date") or "",
+            "source_page": d.get("source_page"),
+            "source_row": d.get("source_row"),
+            "reason": _scrub_text(d.get("reason") or "", pii_values),
+            # disposition_name / address / full_line with address omitted
+            "full_line_firearm": (
+                f"{d.get('manufacturer') or '—'} | {d.get('model') or '—'} | "
+                f"SN {d.get('serial') or '—'} | {d.get('type') or '—'} | "
+                f"{d.get('caliber') or '—'} || "
+                f"Acq {d.get('receipt_date') or '—'} || "
+                f"Disp {d.get('disposition_date') or '—'} || "
+                f"A&D p.{d.get('source_page') or '?'} row {d.get('source_row') or '?'}"
+            ),
+        })
+
+    summary_block = {
+        "ad_date_range": getattr(summary, "ad_date_range", "") or "",
+        "total_ad_lines": getattr(summary, "total_ad_lines", 0) or 0,
+        "ad_firearms_disposed": getattr(summary, "ad_firearms_disposed", 0) or 0,
+        "ad_disposed_via_4473": getattr(summary, "ad_disposed_via_4473", 0) or 0,
+        "ad_disposed_to_dealer": getattr(summary, "ad_disposed_to_dealer", 0) or 0,
+        "ad_no_matching_4473": getattr(summary, "ad_no_matching_4473", 0) or 0,
+        "total_4473_files_provided": getattr(summary, "total_4473_files_provided", 0) or 0,
+        "total_4473_processed": getattr(summary, "total_4473_processed", 0) or 0,
+        "total_handwritten_skipped": getattr(summary, "total_handwritten_skipped", 0) or 0,
+        "good_count": getattr(summary, "good_count", 0) or 0,
+        "forms_with_actual_errors": getattr(summary, "forms_with_actual_errors", 0) or 0,
+        "forms_with_potential_errors": getattr(summary, "forms_with_potential_errors", 0) or 0,
+        "not_transferred_count": getattr(summary, "not_transferred_count", 0) or 0,
+        "outside_ad_range_count": getattr(summary, "outside_ad_range_count", 0) or 0,
+        "nfa_forms_count": getattr(summary, "nfa_forms_count", 0) or 0,
+        "form4_count": getattr(summary, "form4_count", 0) or 0,
+        "form3310_count": getattr(summary, "form3310_count", 0) or 0,
+        "extra_4473_no_ad_match_count": len(getattr(summary, "extra_4473_no_ad_match", None) or []),
+        "extra_4473_no_ad_match": list(getattr(summary, "extra_4473_no_ad_match", None) or []),
+        "duplicate_ad_entry_count": len(getattr(summary, "duplicate_ad_entries", None) or []),
+        "duplicate_ad_entries": [
+            _scrub_text(x, pii_values)
+            for x in (getattr(summary, "duplicate_ad_entries", None) or [])
+        ],
+        "duplicate_ntn_numbers": list(getattr(summary, "duplicate_ntn_numbers", None) or []),
+        "failed_pdfs": [
+            {"file": _basename(p), "reason": reason}
+            for p, reason in (getattr(summary, "failed_pdfs", None) or [])
+        ],
+    }
+
+    return {
+        "export_type": "audit_debug_scrubbed",
+        "privacy": {
+            "customer_pii_excluded": True,
+            "excluded": [
+                "buyer name", "buyer address", "city/state/zip/county",
+                "DOB", "SSN", "UPIN", "ID number", "alien number",
+                "A&D disposition name/address", "A&D receipt source text",
+                "full local file paths",
+            ],
+            "included": [
+                "transaction numbers", "NTN", "firearm make/model/serial/type/caliber",
+                "transfer/disposition dates", "A&D page/row", "statuses",
+                "finding codes/severities with scrubbed messages",
+                "summary counts", "match keys (serial/date/page/row)",
+            ],
+            "note": (
+                "Share this file for mismatch debugging. Customer identity fields "
+                "are omitted; firearm and audit structure are kept."
+            ),
+        },
+        "meta": {
+            "version": version or "",
+            "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "report_identity": report_identity or "",
+            "ad_book_filename": _basename(ad_path),
+        },
+        "summary": summary_block,
+        "unmatched_ad_no_4473": unmatched,
+        "forms": form_rows,
+        "ad_records": ad_rows,
+    }
+
+
+def write_audit_debug_export(payload: dict, output_path: str) -> str:
+    """Write JSON to disk; returns the path written."""
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return str(path)
+
+
+def build_and_write_audit_debug_export(
+    summary,
+    forms: list,
+    results: list,
+    output_path: str,
+    ad_records: Optional[list] = None,
+    **kwargs,
+) -> tuple[dict, str]:
+    payload = build_audit_debug_export(
+        summary, forms, results, ad_records=ad_records, **kwargs
+    )
+    written = write_audit_debug_export(payload, output_path)
+    return payload, written

@@ -1,0 +1,1 @@
+v1.3.6: Added Copy Serial buttons for serials extracted from handwritten/unreadable forms and A&D unmatched serials. If no reliable serial can be extracted, no copy button is shown. Copy works on local file HTML via fallback. Does not change audit parsing or matching logic. Large batch parsing issues remain under investigation.

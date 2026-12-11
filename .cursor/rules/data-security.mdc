@@ -1,0 +1,15 @@
+---
+description: Local-only compliance data security for the 4473 Audit Tool
+alwaysApply: true
+---
+
+# Local-data security
+
+All actual compliance records stay local.
+
+- Do not read real compliance PDFs, audit databases, or customer records into AI context.
+- Do not transmit customer/firearm/compliance data to external AI, cloud OCR, or remote parsers.
+- Do not commit real PDFs, audit results, databases, EXE binaries, or customer fixtures.
+- Use synthetic fixtures for development. Real-document checks must emit sanitized aggregates only.
+- GitHub distribution is for `version.txt` and the application EXE only — never audit content.
+- Ignore files help but are not a security boundary; treat unrestricted dumps of document text as forbidden.

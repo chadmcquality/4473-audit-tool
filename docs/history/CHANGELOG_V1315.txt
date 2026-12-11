@@ -1,0 +1,6 @@
+v1.3.15
+- Print Audit Summary & Corrections button in HTML bulk report.
+- Prints top audit summary and grouped Needs Correction, Corrected, Not an Error findings with notes.
+- Uses current review selections, without printing full detail or manifest.
+- Main home footer buttons spaced apart.
+- All review data remains local.

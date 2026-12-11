@@ -18,12 +18,10 @@ _DEFAULTS = {
     "shared_audit_folder":      "",
     "business_state":           "AZ",
     "store_name":               "",   # PF1 / PF2 / PF3
-    # v1.3.37 license / first-run setup
     "license_key":              "",
-    "license_enforced":         False,
-    "setup_complete":           False,
+    "license_enforced":         False,  # paid builds can also ship license.policy.json
+    "setup_completed":          False,
     "terms_accepted":           False,
-    "terms_accepted_at":        "",
 }
 
 

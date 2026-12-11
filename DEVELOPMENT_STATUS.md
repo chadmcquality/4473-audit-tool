@@ -1,0 +1,94 @@
+# DEVELOPMENT_STATUS.md — Master checklist
+
+**Baseline version:** 1.3.30  
+**Last updated:** 2026-12-10 (America/Phoenix)  
+**Phase:** v1.3.38 audit hints/UX + Gun Book document register; Beta Phase 3 parse/reconcile still outstanding. See `docs/ROADMAP.md`.
+
+Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
+
+## Master phase checklist (Prompts 1–9)
+
+| Phase | Status |
+| --- | --- |
+| 1 — Project baseline and documentation | Implemented |
+| 2 — Historical findings / regression inventory | In Progress |
+| 3 — Standard audit accuracy + shared processing | In Progress (v1.3.25 partial) |
+| 4 — Gun Book Audit Beta | Phase 1–2 shipped; Phase 3 document register (v1.3.38); parse/reconcile still outstanding |
+| 5 — Overlapping A&D, full manifest, attachments | Not Started |
+| 6 — Persistent reviews / DB migrations / backups | Not Started |
+| 7 — Performance, updater, compliance-rule diff | Not Started |
+| 8 — Real-document / full-year Windows verification | Not Started |
+| 9 — Final EXE release packaging | Not Started |
+
+## Phase 0 / 1 — Handoff baseline
+
+| Requirement | Status | Source / notes | Next action |
+| --- | --- | --- | --- |
+| Inspect v1.3.24 source vs docs | Implemented | Source tree extracted from handoff ZIP | Keep docs synced after each phase |
+| Preserve original ZIP outside workspace commits | Implemented | Agent-local sensitive folder; owner keeps durable offline copy | — |
+| Isolate real PDFs/audit text from AI workspace | Implemented | Moved to sensitive local folder; git/cursor ignores | Do not re-upload real PDFs into chat |
+| Local git baseline commit | Implemented | Commit `143dee8` on local `main` | Source branch push approved |
+| Permanent documentation set | Implemented | README, USER_GUIDE, CHANGELOG, ARCHITECTURE, AUDIT_RULES, KNOWN_ISSUES, TESTING, BUILD_AND_UPDATE, DATA_SECURITY, AGENTS, cursor rules, ROADMAP | Update each phase |
+| Automated tests on this Linux agent | Tested (partial) | See TESTING.md | Windows EXE + full-year still required |
+| Compliance-rule lock enforced | Implemented | AGENTS.md + `.cursor/rules/` | Never bypass |
+| Blank Box 36 ⇒ cancelled (even if NICS open/pending, no watermark) | Implemented / Confirmed by owner | `audit_engine.detect_scenario` | Windows full-year confirm |
+
+## Core product features
+
+| Feature | Status | Files |
+| --- | --- | --- |
+| Single Form Check | Implemented / Requires Windows Verification | `main_app.py`, parsers |
+| Standard Bulk Audit | Implemented / Requires Windows Verification | `main_app.py`, `batch_filter`, `audit_engine`, `batch_summary`, `report_generator` |
+| Pre-Submit Check | Implemented | `pre_submit.py` |
+| A&D import + void rows | Implemented | `ad_book_parser.py` |
+| Form 4 / 3310 support | Implemented | `form4_parser.py`, `form3310_parser.py` |
+| Audit recovery / SQLite cache | Implemented / Requires Windows Verification | `audit_recovery.py` |
+| Parallel workers (10 bulk) | Implemented / Tested (unit) / Requires Windows Verification | `audit_recovery.py` |
+| Save/Pause + partial report | Implemented / Requires Windows Verification | `main_app.py` |
+| HTML reports + review UI | Implemented | `report_generator.py` |
+| GitHub updater | Implemented | `updater.py` |
+| Incoming check helper | Implemented / Requires Windows Verification | `incoming_check.py` (tkinter) |
+| Project finalization certification | Not Started | — |
+| Version selection vs A&D | Not Started / Outstanding | Noted in 1.3.23/24 |
+| Robust backup-folder eligibility filter | Not Started | Large-audit game plan |
+| Cancelled-form defaulting (blank 36 or watermark) | Implemented / Requires Windows Verification | Owner confirmed blank 36 always cancelled |
+
+## Compliance rules
+
+| Item | Status |
+| --- | --- |
+| Existing rules inventory | Implemented (`AUDIT_RULES.md`) |
+| Rule changes | Blocked without explicit approval |
+| Box 17 Actual Error | Locked / Implemented |
+
+## Large-audit remediation track (approved direction: parsing/ops only until rule approvals)
+
+| Task | Status | Notes |
+| --- | --- | --- |
+| Sanitized aggregate analysis of full-year results | Implemented (this phase) | No PII retained in docs |
+| Investigate Box 6 ONE-vs-2 line extraction | Partially fixed | Demoted severity + THIRTY parsing + de-dupe; ghost 2nd line still open |
+| Legacy cancelled form classification | Implemented / Requires Windows Verification | Watermark or blank 36 ⇒ cancelled |
+| Multi-gun continuation (30 guns / 2 sheets) | Implemented / Tested (local sample) | Box6=THIRTY, 30 lines, GOOD vs Dec A&D |
+| Long-name 4473 vs A&D wrap | Implemented / Tested (synthetic) | Needs Windows confirm on reported txn |
+| Outside-range / non-eligible file filtering UX | Partially addressed | Keep handwritten Open-button link on error forms; broader junk filter still later |
+| Blank Box 23 extraction | Implemented / Tested (synthetic + samples) | Layout-tolerant parse + parse-failure potential if 34/36 present |
+| ID type space-normalization | Implemented / Tested | `AZ D N L` → `AZ DL`; spelling variants; compact allow-list match |
+| Windows full-year re-run comparison | Requires Windows Verification | Sanitized diffs only in AI context |
+
+## Optional next Standard-audit targets (explained)
+
+### Blank Box 23 (`()`)
+Many Actual Errors look like: Box 23 and 27.a must match, but Box 23 shows empty `()`. That usually means the **certification date failed to extract** from the PDF text layout, not that the buyer left it blank on a completed Bravo form. Fixing extraction reduces false date-mismatch Actual Errors. This is a **parsing** fix unless we change when blank-23 is allowed.
+
+### `AZ D N L` spacing
+Bravo sometimes extracts ID type with spaces between letters (`AZ D N L` instead of `AZ DL`). The ID-type allow-list then fails → Actual Error `id_type_unrecognized`. Normalizing letter-spaced ID tokens (without accepting junk IDs) is a **parsing/normalization** fix; if findings change, document before/after.
+
+### Backup-folder junk filtering
+Large audits often point at a backup dump that includes corrections, scans, cancelled PDFs, non-4473 uploads, and out-of-range files. Those inflate handwritten / outside-range / unmatched counts. **Eligibility filtering** (classify + exclude from “completed 4473” totals, with a clear manifest reason) is workflow/reconciliation work — not a compliance-rule change if existing flags on true 4473s stay the same.
+
+## Blockers
+
+1. Real PDFs must not enter AI context — local sanitized verification scripts needed on owner Windows PC (Phase 8).
+2. GitHub `main` is EXE+version distribution; source pushes go to feature/source branches; do not publish `version.txt` without matching EXE.
+3. Tkinter unavailable in this Linux agent image — GUI tests blocked here.
+4. Compliance lock blocks unauthorized rule changes; approved exceptions must be documented.

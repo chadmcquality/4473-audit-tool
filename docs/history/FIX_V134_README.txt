@@ -1,0 +1,1 @@
+v1.3.4: Box 29 requires BOTH the configured business state (abbreviation or full name) AND a permit term (CWP or CONCEALED WEAPONS PERMIT), in either order. State-only, permit-only, CCW, wrong state, missing or extra text are ACTUAL ERROR. Permit eligibility must still be independently verified.

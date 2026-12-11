@@ -1,5 +1,44 @@
+# Local Python / build
 __pycache__/
 *.py[cod]
-.pytest_cache/
-.venv/
 *.egg-info/
+.buildvenv/
+build/
+dist/
+*.spec
+.venv/
+venv/
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Local settings and runtime data (never commit)
+settings.json
+*.sqlite3
+*.db
+4473 Audit Tool Results/
+Audit Diagnostics/
+Incoming Firearm Checks/
+Gun Book Audits/
+
+# Compliance records and real customer documents (never commit)
+*.pdf
+!fixtures/synthetic/**/*.pdf
+audit_results*.txt
+*_audit_report*.html
+*_audit_report*.txt
+sensitive/
+real-docs/
+uploads/
+
+# Large binary release artifacts stay in the separate distribution repo
+4473_Audit_Tool.exe
+*.exe
+
+# Original handoff archives
+*.zip
+!fixtures/synthetic/**/*.zip

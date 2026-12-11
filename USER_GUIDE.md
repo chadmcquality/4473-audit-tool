@@ -1,0 +1,144 @@
+# User Guide — PawnCo 4473 Audit Tool (v1.3.24)
+
+This guide covers **implemented** features. Items marked **Planned / incomplete** are not finished product features.
+
+## Home screen
+
+From the home screen you can open:
+
+- Single Form Check
+- Standard Bulk Audit
+- Pre-Submit Check
+- Incoming firearm verification (local)
+- Settings (password protected)
+- View past audit reports
+- Check for Updates
+
+Footer shows the running version.
+
+## Single Form Check
+
+**Implemented.** Audit one 4473 against an A&D book with optional physical verification helpers.
+
+Typical flow:
+
+1. Select the A&D book PDF.
+2. Select the 4473 PDF (and any Form 4 / supporting PDF if needed).
+3. Run the audit.
+4. Review findings in the HTML report.
+5. Use verification helpers as configured in Settings (serial, NICS paste, CWP, Form 4, alien doc).
+
+Handwritten / non-text PDFs are flagged for manual review rather than guessed.
+
+## Standard Bulk Audit
+
+**Implemented.** Batch-audits many 4473s (and related files) against A&D book(s).
+
+1. Select files/folders that include A&D book export(s) and 4473 PDFs.
+2. The classifier groups Bravo filenames, selects final transaction versions, and separates Form 4 / 3310 / unrecognized files.
+3. Parsing uses parallel workers (bulk default: 10) with timeouts and a local SQLite project cache.
+4. Compliance checks run per form; A&D reconciliation builds the batch summary.
+5. An HTML report opens in the browser.
+
+### Save and Pause
+
+**Implemented for bulk.** You can cancel/pause; successful PDF parses remain cached in the local project database for resume.
+
+### Finish Audit Now (partial report)
+
+**Implemented for bulk.** Requests a partial report after the current bounded batch boundary. Unfinished checks are **not** cleared; the report is marked partial / incomplete as applicable.
+
+### Saved audit recovery
+
+**Implemented.** Reopen the local project, add files, and re-run. Cached successful parses are reused; failed reads are retried. Keep original PDFs available at the same paths when possible.
+
+Reports from incremental projects are **provisional** until coverage is verified.
+
+## Pre-Submit Check
+
+**Implemented.** Checks unfinished buyer/ID fields **without** A&D or NICS reconciliation. Preliminary only — full audit of the completed form is still required.
+
+## A&D imports
+
+**Implemented.**
+
+- Bravo A&D book PDFs
+- Multiple A&D books merged (identical PDF content imported once)
+- Voided/struck rows classified when strikethrough is detected
+- Entries without disposition date excluded from disposition summary matching (v1.3.24)
+
+## Supporting document imports
+
+**Implemented (conservative).**
+
+- ATF Form 4 (5320.4) matched primarily by serial for NFA / Box 28 cases
+- ATF Form 3310.4 / related multiple-handgun reporting helpers
+- “No Errors — Forms With Attachments” section for GOOD forms with detectable correction/supporting pages (may miss scanned/unlabeled attachments)
+
+## Audit reports
+
+**Implemented.** HTML report includes:
+
+- Summary counts
+- Per-form detail (Actual / Potential / Good / Not Transferred / Handwritten / Outside range)
+- 3310 section when applicable
+- NFA / Form 4 section
+- File manifest (audited / superseded / unrecognized)
+- Serial / transaction / filename search
+- Print Audit Summary & Corrections
+- Report Incorrect Rule export (no PII in the export payload design)
+- Local review dropdowns and notes (browser-local storage)
+
+Opening original PDFs and linking to A&D pages is supported when paths are valid on that computer.
+
+## Serial number search
+
+**Implemented** in the HTML report search bar (serial, transaction #, or filename).
+
+## Review decisions and notes
+
+**Implemented.** Per-finding review states and notes are stored locally in the browser for that report. Persistence across completely regenerated report files is not fully guaranteed in all workflows — verify on Windows if you rely on long-term note continuity.
+
+## Parser worker settings
+
+**Implemented.** Bulk audits use reusable worker processes with timeouts, recycle-after-N-jobs behavior, and prefetch batches. Exact UI labels may vary by build; diagnostics can be written under `%LOCALAPPDATA%\PawnCo\Audit Diagnostics`.
+
+## Software updates
+
+**Implemented.**
+
+1. On startup (and via Check for Updates), the app reads public GitHub `version.txt`.
+2. If newer, a banner/dialog offers Update Now / Remind Me Later.
+3. Download replaces the EXE via a local batch helper. No audit data is sent.
+
+Store PCs need internet only for the update check/download. Audits remain offline.
+
+## Gun Book Audit Beta / saved workspaces / finalization
+
+**Gun Book Audit — Beta** is available from the main menu (v1.3.28+). It is separate from Standard Bulk Form Check.
+
+**Shipped so far**
+- Create / open / archive / rename / backup / restore / delete saved audits (store PF1–PF4, date range, notes).
+- Import an A&D / gun book PDF once into a saved audit; identical PDF content is detected by hash and not re-imported as new rows.
+- Dashboard shows physical / voided / applicable disposition counts for the selected audit dates.
+
+**Not shipped yet (later phases)**
+- Incremental Add Documents batches with reconciliation mark-off.
+- Finalize Full Audit / unresolved disposition report.
+- Worker settings / Save & Pause specific to Beta.
+
+Standard Bulk Saved Audit / outside-range handling remain available and unchanged.
+
+## Troubleshooting (common)
+
+| Symptom | What to try |
+| --- | --- |
+| Forms flagged handwritten | Use Bravo e4473 export, not print-to-PDF/scan |
+| Update banner never appears | Check internet; confirm GitHub `version.txt` / EXE published |
+| Incomplete audit banner | Re-open saved project and retry failed PDFs; keep originals online |
+| Huge unmatched A&D counts | Backup folders often include corrections, cancelled, and non-text files — classify/filter before treating as true missing 4473s |
+| SmartScreen warning on EXE | Unsigned EXE — More info → Run anyway on trusted builds |
+
+## Security reminder
+
+Do not email or upload audit HTML folders containing customer data to AI tools or public repos. Keep compliance records local.

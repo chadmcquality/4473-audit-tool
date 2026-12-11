@@ -1,44 +1,82 @@
-# 4473 / A&D Audit Tool
+# PawnCo 4473 Audit Tool
 
-Fully local desktop auditor for ATF Form 4473 packets against Bravo Store Systems A&D book PDF exports.
+**Version:** 1.3.38  
+**Type:** Local Windows compliance review tool (Python / Tkinter / PyInstaller)
 
-**Current version:** v1.3.37
+Fully offline ATF Form 4473 and A&D book audit helper for PawnCo FFLs. It parses Bravo-exported PDFs on the local computer, cross-checks them against the A&D book, and produces an HTML report of Actual Errors, Potential Errors, and informational findings.
 
-## What it does
+It does **not** certify that a transaction or audit is compliant merely because documents were imported or automated checks completed. Manual review of flagged items and original PDFs remains required.
 
-- Parses Bravo A&D book PDFs into per-firearm disposition rows
-- Parses digital 4473 PDFs (plus Form 4 / 3310 attachments when present)
-- Reconciles A&D lines to 4473s and reports missing paperwork, extras, and compliance findings
-- Keeps all customer / firearm data on the local machine (updater only checks a public version file)
-- Optional **Shared Audit Folder** activity ledger for daily / range coverage without buyer PII (see `DATA_SECURITY.md`)
-- First-run setup + optional HMAC license enforcement (see `COMMERCIAL_PROTECTION.md`)
+## Local-only architecture
 
-## v1.3.37 highlight
+- All compliance PDFs, audit databases, and review notes stay on the local machine.
+- No cloud PDF parsing and no external OCR.
+- The only network use is the optional GitHub software updater (`version.txt` + EXE). Audit/customer data is never uploaded.
 
-Adds commercial setup / HMAC licensing (policy-driven, off by default), first-run wizard (store, state, shared Google Drive folder, license, Terms), Settings license fields, AuditApp startup gates, **Export Report HTML** from Daily / Range Coverage, and stronger **Gun Book Audit — BETA** labeling — without weakening compliance rules.
+## Feature overview
 
-## Layout
+- Single Form Check with physical verification helpers
+- Standard Bulk Audit with duplicate-version selection and A&D reconciliation
+- Pre-Submit Check (buyer/ID fields before completion)
+- A&D book import and multi-book merge
+- Supporting document imports (Form 4 / 3310)
+- HTML audit reports with serial search and local review decisions/notes
+- Save / Pause, Finish Audit Now (partial report), and saved-project recovery
+- Parallel PDF workers and local parser cache
+- GitHub-based EXE updater for store computers
 
-- `main_app.py` — desktop UI / audit pipeline
-- `setup_wizard.py` / `license_manager.py` — first-run setup + HMAC licenses
-- `tools/issue_license.py` — license issuer CLI
-- `activity_coverage_ui.py` — Daily / Range Coverage window (+ HTML export)
-- `parsers/` — A&D, 4473, Form 4/3310, batch summary, recovery, debug export, activity ledger
-- `config/` — settings + reference data
-- `tests/` — regression tests for matching / dedupe / debug export / ledger / license
-- `DATA_SECURITY.md` / `TERMS_OF_USE.md` / `COMMERCIAL_PROTECTION.md`
-- `4473_Audit_Tool.exe` — Windows build published on `main`
+See `USER_GUIDE.md` for full usage. Distinguish implemented vs planned features there and in `DEVELOPMENT_STATUS.md`.
 
-## Tests
+## Setup (development)
 
-```bash
-python -m pytest tests/test_license_setup_1337.py \
-  tests/test_activity_ledger_1336.py \
-  tests/test_ad_ghost_dedupe_1335.py \
-  tests/test_ad_4473_match_alignment_1333.py \
-  tests/test_audit_debug_export.py -q
-```
+1. Install Python 3.11+ (Windows EXE builds require **Python 3.13 x64** via `build_exe.bat`).
+2. `pip install -r requirements.txt`
+3. Run: `python main_app.py` (needs Tkinter)
 
-## Building from a zip
+## Basic usage
 
-See `BUILD_FROM_ZIP.txt`.
+1. Select A&D book PDF(s) and 4473 / supporting PDFs.
+2. Run Single or Bulk audit.
+3. Review the HTML report locally. Use Needs Correction / Corrected / Not an Error and notes as needed.
+4. Keep original PDFs available for Open PDF / Open A&D links and re-runs.
+
+## Technology stack
+
+| Layer | Technology |
+| --- | --- |
+| UI | Tkinter (`main_app.py`) |
+| PDF parsing | pdfplumber |
+| Rules config | `config/rules_config.json` |
+| Spell whitelist | pyspellchecker + city/county JSON |
+| Packaging | PyInstaller one-file EXE |
+| Recovery cache | Local SQLite project DB |
+| Updates | GitHub raw `version.txt` + EXE |
+
+## Documentation
+
+| Doc | Purpose |
+| --- | --- |
+| [USER_GUIDE.md](USER_GUIDE.md) | End-user feature instructions |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Structure and workflows |
+| [AUDIT_RULES.md](AUDIT_RULES.md) | Inventory of existing compliance rules (locked) |
+| [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) | Master checklist |
+| [KNOWN_ISSUES.md](KNOWN_ISSUES.md) | Issue register |
+| [TESTING.md](TESTING.md) | Automated and local verification |
+| [BUILD_AND_UPDATE.md](BUILD_AND_UPDATE.md) | EXE build and updater |
+| [DATA_SECURITY.md](DATA_SECURITY.md) | Local-data security requirements |
+| [CHANGELOG.md](CHANGELOG.md) | Consolidated release history |
+| [AGENTS.md](AGENTS.md) | Instructions for AI coding agents |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Phased Cursor migration checklist |
+| [docs/history/](docs/history/) | Archived per-release notes |
+
+## Critical development constraints
+
+1. **Compliance rules are locked** unless the owner explicitly approves a specific rule change. See `AGENTS.md` and `.cursor/rules/`.
+2. **Box 17 populated = Actual Error** (blank passes). Do not modify.
+3. Parsing improvements are allowed; do not silently change pass/fail conditions.
+4. Never commit real customer/compliance PDFs or audit databases.
+
+## Related notes
+
+Older high-level summary (partially outdated vs 1.3.24): `PROJECT_SUMMARY.md`  
+Legacy deployment notes: `DEPLOYMENT.md` (superseded in detail by `BUILD_AND_UPDATE.md`)

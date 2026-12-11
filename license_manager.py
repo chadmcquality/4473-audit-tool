@@ -1,10 +1,18 @@
 """
-HMAC license issue / parse / evaluate + first-run setup detection (v1.3.37).
+Per-store license keys for commercial EXE distribution.
 
-License tokens are signed with HMAC-SHA256. Evaluation consults license.policy.json
-(when present) and settings.json fields license_key / license_enforced.
+License string format:
+  4473LIC1.<base64url(json_payload)>.<hmac_sha256_hex>
 
-Does not alter Form 4473 / A&D compliance rules.
+Payload fields:
+  store          — store id / name this key is bound to (e.g. PF3)
+  issued         — YYYY-MM-DD
+  expires        — YYYY-MM-DD or "" for no expiry
+  min_version    — optional minimum app version (e.g. "1.3.37")
+  note           — optional
+
+This is a practical sales control, not military-grade DRM. Pair with
+EXE-only distribution, Terms of Use, and not shipping source to customers.
 """
 
 from __future__ import annotations
@@ -14,55 +22,15 @@ import hashlib
 import hmac
 import json
 import os
-from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+import sys
+from datetime import datetime, date
 from pathlib import Path
-from typing import Any, Optional
-
-LICENSE_PREFIX = "4473L1"
-POLICY_FILENAME = "license.policy.json"
-DEFAULT_POLICY = {
-    "enforce": False,
-    "require_setup": True,
-    "require_terms": True,
-    "require_store_name": True,
-    "require_business_state": True,
-    "require_shared_folder": True,
-    "require_license_when_enforced": True,
-    "grace_days": 0,
-    "signing_secret_env": "AUDIT_TOOL_LICENSE_SECRET",
-    # Optional: set only on issuer machines / tests — never ship a production
-    # signing secret in the customer policy file.
-    "signing_secret": "",
-}
-
-# Development / offline fallback used only when env + policy secret are empty.
-# Issuers should override via AUDIT_TOOL_LICENSE_SECRET.
-_DEV_FALLBACK_SECRET = "4473-audit-tool-dev-license-secret-v1"
+from typing import Optional
 
 
-@dataclass
-class LicenseStatus:
-    """Result of evaluate_license / startup gate checks."""
-
-    ok: bool
-    allowed: bool
-    reason: str = ""
-    message: str = ""
-    claims: dict = field(default_factory=dict)
-    enforced: bool = False
-    expires: str = ""
-
-    def as_dict(self) -> dict:
-        return {
-            "ok": self.ok,
-            "allowed": self.allowed,
-            "reason": self.reason,
-            "message": self.message,
-            "claims": dict(self.claims or {}),
-            "enforced": self.enforced,
-            "expires": self.expires,
-        }
+LICENSE_PREFIX = "4473LIC1"
+# Signing secret for issued keys. Rotate only with a coordinated app+issuer update.
+_LICENSE_SECRET = b"pawnco-4473-audit-license-v1-do-not-ship-source-to-customers"
 
 
 def _b64url_encode(raw: bytes) -> str:
@@ -74,348 +42,210 @@ def _b64url_decode(text: str) -> bytes:
     return base64.urlsafe_b64decode((text + pad).encode("ascii"))
 
 
-def _parse_iso_date(value: Any) -> Optional[date]:
-    if value is None:
-        return None
-    if isinstance(value, datetime):
-        return value.date()
-    if isinstance(value, date):
-        return value
-    s = str(value).strip()
-    if not s:
-        return None
-    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%Y/%m/%d"):
-        try:
-            return datetime.strptime(s, fmt).date()
-        except ValueError:
-            continue
+def _parse_version(v: str) -> tuple:
     try:
-        return datetime.fromisoformat(s.replace("Z", "+00:00")).date()
-    except ValueError:
-        return None
-
-
-def app_dir_from(path: Any) -> Path:
-    return Path(path)
-
-
-def policy_path(app_dir: Any) -> Path:
-    return app_dir_from(app_dir) / POLICY_FILENAME
-
-
-def load_policy(app_dir: Any) -> dict:
-    """Load license.policy.json next to the app; merge with defaults."""
-    merged = dict(DEFAULT_POLICY)
-    path = policy_path(app_dir)
-    if path.exists():
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                merged.update(data)
-        except Exception:
-            pass
-    return merged
-
-
-def get_signing_secret(policy: Optional[dict] = None, *, secret: str = "") -> str:
-    """Resolve HMAC secret: explicit arg → env → policy → dev fallback."""
-    if secret and str(secret).strip():
-        return str(secret).strip()
-    pol = dict(policy or {})
-    env_name = str(pol.get("signing_secret_env") or "AUDIT_TOOL_LICENSE_SECRET").strip()
-    if env_name:
-        env_val = (os.environ.get(env_name) or "").strip()
-        if env_val:
-            return env_val
-    pol_secret = str(pol.get("signing_secret") or "").strip()
-    if pol_secret:
-        return pol_secret
-    return _DEV_FALLBACK_SECRET
-
-
-def _sign_payload(payload_b64: str, secret: str) -> str:
-    digest = hmac.new(
-        secret.encode("utf-8"),
-        payload_b64.encode("ascii"),
-        hashlib.sha256,
-    ).digest()
-    return _b64url_encode(digest)
+        return tuple(int(x) for x in str(v).strip().lstrip("vV").split(".") if x != "")
+    except Exception:
+        return (0,)
 
 
 def issue_license(
-    claims: Optional[dict] = None,
+    store: str,
     *,
-    secret: str = "",
-    policy: Optional[dict] = None,
-    store: str = "",
-    customer: str = "",
-    issued: Any = None,
-    expires: Any = None,
-    seats: int = 1,
-    features: Optional[list] = None,
+    expires: str = "",
+    min_version: str = "",
+    note: str = "",
+    issued: str = "",
 ) -> str:
+    """Create a signed license key string (owner/issuer use)."""
+    store = (store or "").strip()
+    if not store:
+        raise ValueError("store is required")
+    payload = {
+        "store": store,
+        "issued": issued or date.today().isoformat(),
+        "expires": (expires or "").strip(),
+        "min_version": (min_version or "").strip(),
+        "note": (note or "").strip(),
+    }
+    body = _b64url_encode(json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8"))
+    sig = hmac.new(_LICENSE_SECRET, f"{LICENSE_PREFIX}.{body}".encode("utf-8"), hashlib.sha256).hexdigest()
+    return f"{LICENSE_PREFIX}.{body}.{sig}"
+
+
+def parse_license(key: str) -> dict:
     """
-    Issue an HMAC license token.
-
-    Token format: 4473L1.<payload_b64url>.<sig_b64url>
+    Validate signature and return payload.
+    Raises ValueError on bad format/signature.
     """
-    data = dict(claims or {})
-    if store:
-        data["store"] = str(store).strip()
-    if customer:
-        data["customer"] = str(customer).strip()
-    if issued is not None:
-        d = _parse_iso_date(issued)
-        data["issued"] = d.isoformat() if d else str(issued)
-    else:
-        data.setdefault("issued", date.today().isoformat())
-    if expires is not None:
-        d = _parse_iso_date(expires)
-        data["expires"] = d.isoformat() if d else str(expires)
-    data.setdefault("seats", int(seats) if seats else 1)
-    if features is not None:
-        data["features"] = list(features)
-    else:
-        data.setdefault("features", ["audit", "coverage"])
-    data["v"] = int(data.get("v") or 1)
-
-    payload_raw = json.dumps(data, separators=(",", ":"), sort_keys=True).encode("utf-8")
-    payload_b64 = _b64url_encode(payload_raw)
-    sig = _sign_payload(payload_b64, get_signing_secret(policy, secret=secret))
-    return f"{LICENSE_PREFIX}.{payload_b64}.{sig}"
-
-
-def parse_license(license_key: str) -> Optional[dict]:
-    """
-    Parse a license token without verifying the signature.
-
-    Returns claims dict or None if the token is malformed.
-    """
-    key = (license_key or "").strip()
-    if not key:
-        return None
-    parts = key.split(".")
-    if len(parts) != 3:
-        return None
-    prefix, payload_b64, _sig = parts
-    if prefix != LICENSE_PREFIX:
-        return None
-    try:
-        raw = _b64url_decode(payload_b64)
-        data = json.loads(raw.decode("utf-8"))
-    except Exception:
-        return None
-    if not isinstance(data, dict):
-        return None
-    return data
-
-
-def verify_license_signature(
-    license_key: str,
-    *,
-    secret: str = "",
-    policy: Optional[dict] = None,
-) -> bool:
-    key = (license_key or "").strip()
-    parts = key.split(".")
+    text = (key or "").strip().replace("\n", "").replace(" ", "")
+    parts = text.split(".")
     if len(parts) != 3 or parts[0] != LICENSE_PREFIX:
-        return False
-    payload_b64, sig = parts[1], parts[2]
-    expected = _sign_payload(payload_b64, get_signing_secret(policy, secret=secret))
-    return hmac.compare_digest(expected, sig)
+        raise ValueError("License key format is invalid.")
+    prefix, body, sig = parts
+    expected = hmac.new(_LICENSE_SECRET, f"{prefix}.{body}".encode("utf-8"), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, sig.lower()):
+        raise ValueError("License signature is invalid.")
+    try:
+        payload = json.loads(_b64url_decode(body).decode("utf-8"))
+    except Exception as exc:
+        raise ValueError("License payload is invalid.") from exc
+    if not isinstance(payload, dict) or not payload.get("store"):
+        raise ValueError("License is missing store.")
+    return payload
 
 
-def evaluate_license(
-    license_key: str = "",
-    *,
-    app_dir: Any = None,
-    settings: Optional[dict] = None,
-    policy: Optional[dict] = None,
-    secret: str = "",
-    today: Any = None,
-) -> LicenseStatus:
+def license_status(payload: dict, *, app_version: str = "", store_name: str = "") -> dict:
     """
-    Evaluate a license key against policy + settings.
-
-    When enforcement is off, missing/invalid keys are reported but still allowed.
-    When enforcement is on, a valid unexpired signature is required.
+    Evaluate a parsed payload.
+    Returns dict: ok, reason, payload, expired, store_mismatch, version_blocked
     """
-    settings = dict(settings or {})
-    if policy is None:
-        policy = load_policy(app_dir) if app_dir is not None else dict(DEFAULT_POLICY)
-    else:
-        policy = {**DEFAULT_POLICY, **dict(policy)}
+    result = {
+        "ok": True,
+        "reason": "Licensed",
+        "payload": payload,
+        "expired": False,
+        "store_mismatch": False,
+        "version_blocked": False,
+    }
+    expires = (payload.get("expires") or "").strip()
+    if expires:
+        try:
+            exp = datetime.strptime(expires, "%Y-%m-%d").date()
+            if date.today() > exp:
+                result.update(ok=False, expired=True, reason=f"License expired {expires}.")
+                return result
+        except ValueError:
+            result.update(ok=False, reason="License expiry date is invalid.")
+            return result
 
-    enforced = bool(settings.get("license_enforced")) or bool(policy.get("enforce"))
-    key = (license_key or settings.get("license_key") or "").strip()
-    today_d = _parse_iso_date(today) or date.today()
-    grace = int(policy.get("grace_days") or 0)
-
-    if not key:
-        if enforced and policy.get("require_license_when_enforced", True):
-            return LicenseStatus(
-                ok=False,
-                allowed=False,
-                reason="missing",
-                message="A license key is required. Enter one in Setup or Settings.",
-                enforced=enforced,
-            )
-        return LicenseStatus(
+    lic_store = (payload.get("store") or "").strip().upper()
+    cfg_store = (store_name or "").strip().upper()
+    if cfg_store and lic_store and cfg_store != lic_store:
+        result.update(
             ok=False,
-            allowed=True,
-            reason="missing_unenforced",
-            message="No license key on file (enforcement is off).",
-            enforced=enforced,
+            store_mismatch=True,
+            reason=f"License is for store '{payload.get('store')}', settings store is '{store_name}'.",
         )
+        return result
 
-    claims = parse_license(key)
-    if claims is None:
-        return LicenseStatus(
+    min_v = (payload.get("min_version") or "").strip()
+    if min_v and app_version and _parse_version(app_version) < _parse_version(min_v):
+        result.update(
             ok=False,
-            allowed=not enforced,
-            reason="malformed",
-            message="License key is malformed.",
-            enforced=enforced,
+            version_blocked=True,
+            reason=f"This license requires app v{min_v}+ (installed {app_version}). Update the app.",
         )
+        return result
 
-    if not verify_license_signature(key, secret=secret, policy=policy):
-        return LicenseStatus(
-            ok=False,
-            allowed=not enforced,
-            reason="bad_signature",
-            message="License signature is invalid.",
-            claims=claims,
-            enforced=enforced,
-        )
-
-    expires_s = str(claims.get("expires") or "").strip()
-    expires_d = _parse_iso_date(expires_s) if expires_s else None
-    if expires_d is not None:
-        effective_end = expires_d + timedelta(days=max(0, grace))
-        if today_d > effective_end:
-            return LicenseStatus(
-                ok=False,
-                allowed=not enforced,
-                reason="expired",
-                message=f"License expired on {expires_d.isoformat()}.",
-                claims=claims,
-                enforced=enforced,
-                expires=expires_d.isoformat(),
-            )
-
-    # Optional store binding — soft match when both present
-    claim_store = str(claims.get("store") or "").strip().upper()
-    setting_store = str(settings.get("store_name") or "").strip().upper()
-    if claim_store and setting_store and claim_store != setting_store:
-        return LicenseStatus(
-            ok=False,
-            allowed=not enforced,
-            reason="store_mismatch",
-            message=(
-                f"License store '{claims.get('store')}' does not match "
-                f"configured store '{settings.get('store_name')}'."
-            ),
-            claims=claims,
-            enforced=enforced,
-            expires=expires_d.isoformat() if expires_d else "",
-        )
-
-    return LicenseStatus(
-        ok=True,
-        allowed=True,
-        reason="valid",
-        message="License valid.",
-        claims=claims,
-        enforced=enforced,
-        expires=expires_d.isoformat() if expires_d else "",
-    )
+    return result
 
 
-def needs_setup(
-    app_dir: Any = None,
-    settings: Optional[dict] = None,
-    policy: Optional[dict] = None,
-) -> bool:
+def read_policy(app_dir: Path) -> dict:
+    """Optional license.policy.json next to the EXE for paid builds."""
+    path = Path(app_dir) / "license.policy.json"
+    if not path.exists():
+        return {"enforce": False}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return {"enforce": False}
+        return {"enforce": bool(data.get("enforce", False)), "raw": data}
+    except Exception:
+        return {"enforce": False}
+
+
+def load_license_key(app_dir: Path, settings: dict = None) -> str:
+    settings = settings or {}
+    key = (settings.get("license_key") or "").strip()
+    if key:
+        return key
+    path = Path(app_dir) / "license.key"
+    if path.exists():
+        try:
+            return path.read_text(encoding="utf-8").strip()
+        except Exception:
+            return ""
+    return ""
+
+
+def evaluate_license(app_dir: Path, settings: dict, app_version: str) -> dict:
     """
-    True when first-run setup should run before the main landing screen.
-
-    Controlled by license.policy.json require_* flags and settings completeness.
+    Full license evaluation for app startup / settings.
+    Returns:
+      enforced, present, ok, reason, payload, can_continue
     """
-    settings = dict(settings or {})
-    if policy is None:
-        policy = load_policy(app_dir) if app_dir is not None else dict(DEFAULT_POLICY)
-    else:
-        policy = {**DEFAULT_POLICY, **dict(policy)}
-
-    if not policy.get("require_setup", True):
-        return False
-
-    if settings.get("setup_complete"):
-        # Still re-check hard requirements that may have been cleared.
+    policy = read_policy(app_dir)
+    enforced = bool(policy.get("enforce")) or bool(settings.get("license_enforced"))
+    # Dev / source runs can skip hard enforcement unless explicitly enforced
+    if not getattr(sys, "frozen", False) and os.environ.get("4473_REQUIRE_LICENSE", "").strip() != "1":
+        # Still report status, but allow continue when not enforced
         pass
-    else:
-        return True
 
-    if policy.get("require_terms", True) and not settings.get("terms_accepted"):
-        return True
-    if policy.get("require_store_name", True) and not str(
-        settings.get("store_name") or ""
-    ).strip():
-        return True
-    if policy.get("require_business_state", True) and not str(
-        settings.get("business_state") or ""
-    ).strip():
-        return True
-    if policy.get("require_shared_folder", True) and not str(
-        settings.get("shared_audit_folder") or ""
-    ).strip():
-        return True
+    key = load_license_key(app_dir, settings)
+    if not key:
+        if enforced:
+            return {
+                "enforced": True,
+                "present": False,
+                "ok": False,
+                "reason": "A license key is required. Paste it in Settings or place license.key next to the app.",
+                "payload": None,
+                "can_continue": False,
+            }
+        return {
+            "enforced": False,
+            "present": False,
+            "ok": True,
+            "reason": "Running without a license key (allowed).",
+            "payload": None,
+            "can_continue": True,
+        }
 
-    enforced = bool(settings.get("license_enforced")) or bool(policy.get("enforce"))
-    if enforced and policy.get("require_license_when_enforced", True):
-        status = evaluate_license(
-            settings.get("license_key") or "",
-            app_dir=app_dir,
-            settings=settings,
-            policy=policy,
+    try:
+        payload = parse_license(key)
+        status = license_status(
+            payload,
+            app_version=app_version,
+            store_name=settings.get("store_name", ""),
         )
-        if not status.ok:
-            return True
+        ok = bool(status["ok"])
+        return {
+            "enforced": enforced,
+            "present": True,
+            "ok": ok,
+            "reason": status["reason"],
+            "payload": payload,
+            # Paid builds (enforce): must be valid. Free/legacy: warn but do not hard-lock.
+            "can_continue": ok if enforced else True,
+            **{k: status[k] for k in ("expired", "store_mismatch", "version_blocked")},
+        }
+    except ValueError as exc:
+        return {
+            "enforced": enforced,
+            "present": True,
+            "ok": False,
+            "reason": str(exc),
+            "payload": None,
+            "can_continue": not enforced,
+            "expired": False,
+            "store_mismatch": False,
+            "version_blocked": False,
+        }
 
+
+def save_license_key_file(app_dir: Path, key: str) -> Path:
+    path = Path(app_dir) / "license.key"
+    path.write_text((key or "").strip() + "\n", encoding="utf-8")
+    return path
+
+
+def needs_setup(settings: dict) -> bool:
+    """True when first-run wizard should be shown."""
+    if not settings.get("setup_completed"):
+        return True
+    if not settings.get("terms_accepted"):
+        return True
+    if not (settings.get("store_name") or "").strip():
+        return True
     return False
-
-
-def startup_gate(
-    app_dir: Any,
-    settings: Optional[dict] = None,
-    *,
-    policy: Optional[dict] = None,
-    today: Any = None,
-) -> LicenseStatus:
-    """
-    Combined startup check used by AuditApp.
-
-    Returns allowed=False when setup is incomplete or an enforced license fails.
-    """
-    settings = dict(settings or {})
-    if policy is None:
-        policy = load_policy(app_dir)
-    else:
-        policy = {**DEFAULT_POLICY, **dict(policy)}
-
-    if needs_setup(app_dir, settings, policy=policy):
-        return LicenseStatus(
-            ok=False,
-            allowed=False,
-            reason="needs_setup",
-            message="First-run setup is required before using the audit tool.",
-            enforced=bool(settings.get("license_enforced")) or bool(policy.get("enforce")),
-        )
-
-    return evaluate_license(
-        settings.get("license_key") or "",
-        app_dir=app_dir,
-        settings=settings,
-        policy=policy,
-        today=today,
-    )

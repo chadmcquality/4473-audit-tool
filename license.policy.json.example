@@ -1,13 +1,5 @@
 {
-  "enforce": false,
-  "require_setup": true,
-  "require_terms": true,
-  "require_store_name": true,
-  "require_business_state": true,
-  "require_shared_folder": true,
-  "require_license_when_enforced": true,
-  "grace_days": 0,
-  "signing_secret_env": "AUDIT_TOOL_LICENSE_SECRET",
-  "signing_secret": "",
-  "_comment": "Copy to license.policy.json next to the app/exe. Leave enforce false for soft rollout. Set signing_secret only on issuer machines (or use the env var). Never commit a production signing secret."
+  "enforce": true,
+  "product": "4473-audit-tool",
+  "note": "Ship this file next to the EXE for paid installs. Rename to license.policy.json"
 }
