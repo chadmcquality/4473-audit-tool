@@ -2,7 +2,7 @@
 
 **Baseline version:** 1.3.30  
 **Last updated:** 2026-12-11 (America/Phoenix)  
-**Phase:** v1.3.42 open-day Brady / under-21 27.d / settings sync / parse coverage (on top of v1.3.41 Support/FFL/Form4/3310.12). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
+**Phase:** v1.3.43 blank Section A firearm type Potential Error (on top of v1.3.42 open-day Brady / settings sync / parse coverage). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
 
 Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
 
@@ -55,6 +55,7 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | Open-day Brady + under-21 27.d delay | Implemented / Tested (unit) / Requires Windows Verification | v1.3.42; Settings days-open; Single+Bulk |
 | Versioned settings publish/pull | Implemented / Tested (unit) | Shared folder `settings_profiles/` |
 | Parse coverage info finding | Implemented / Tested (unit) | Does not fail form |
+| Blank Section A firearm type Potential Error | Implemented / Tested (unit) | v1.3.43; completed transfers only; no 4473↔A&D type mismatch |
 
 ## Compliance rules
 

@@ -88,6 +88,7 @@ Nontransfer red **INCOMPLETE** watermark (`form.nontransfer_watermark`) influenc
 | `transaction_denied_or_cancelled` | info | 27 | Denied/cancelled — no disposition expected | `audit_engine` |
 | `serial_mismatch_ad_book` | actual | Sec A / A&D | Serial / match failures vs A&D (incl. all-voided messaging) | `audit_engine` |
 | `firearm_field_extraction_incomplete` | potential | Sec A | Manufacturer/caliber incomplete | `audit_engine` |
+| `firearm_type_blank` | potential | Sec A | Blank firearm type on completed transfer (even if A&D type blank); no 4473↔A&D type mismatch rule | `audit_engine` (v1.3.43; owner-directed) |
 | `disposition_date_mismatch` | actual | 36 / A&D | Box 36 ≠ A&D disposition date | `audit_engine` |
 | `name_address_mismatch_ad_book` | actual | 9/10 / A&D | Name/address mismatch vs disposition | `audit_engine` / name helpers |
 | `brady_early_transfer` | actual | 27/36 | Box 36 before earliest date after **3 open days** from 27.a (Settings open weekdays; closed days excluded) when delayed / no-response path | `audit_engine` + `open_days` (v1.3.42; owner-directed) |

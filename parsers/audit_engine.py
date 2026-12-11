@@ -1142,6 +1142,27 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
                 "27/29",
             ))
 
+    # ---- Blank Section A firearm type (owner-directed v1.3.43) ----
+    # Type (pistol/revolver/rifle/shotgun/suppressor/etc.) must be present on
+    # completed-transfer forms. Blank 4473 type flags even if A&D type is also blank.
+    if (
+        not _is_cancelled_or_denied(form)
+        and scenario not in (
+            "scenario_nics_run_not_transferred",
+            "scenario_pending_incomplete",
+            "scenario_denied_or_cancelled",
+        )
+    ):
+        for fl in form.firearms:
+            if not (fl.firearm_type or "").strip():
+                result.findings.append(Finding(
+                    "potential_error", "firearm_type_blank",
+                    f"Section A firearm type is blank for serial '{fl.serial_number}' "
+                    f"(expected pistol/revolver/rifle/shotgun/suppressor/etc.). "
+                    f"Verify on the original 4473.",
+                    "Sec A",
+                ))
+
     # ---- NFA firearm type rules (Section A firearm type field) ----
     # Items that REQUIRE Box 28 checked AND a Form 4 to transfer:
     #   SBR, SBS, AOW (short-barrel rifle/shotgun, any other weapon)
@@ -1361,7 +1382,7 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
                 "potential_error", "firearm_field_extraction_incomplete",
                 f"Could not fully extract manufacturer/caliber for serial '{fl.serial_number}' from the 4473 "
                 f"(likely a long/wrapped manufacturer name) -- verify manually against A&D book record: "
-                f"{_fmt_firearm(ad.manufacturer, ad.model, ad.serial_number, ad.caliber)}.",
+                f"{_fmt_firearm(ad.manufacturer, ad.model, ad.serial_number, ad.caliber, ad.firearm_type)}.",
                 "Sec A"
             ))
 

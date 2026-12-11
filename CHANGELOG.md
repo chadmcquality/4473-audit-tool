@@ -2,6 +2,14 @@
 
 Consolidated from archived per-release notes in `docs/history/`. Missing history was not invented.
 
+## 1.3.43 — Blank Section A firearm type is a Potential Error
+
+- **Owner-directed:** on completed transfers (Single Form and Bulk), a blank Section A firearm type (pistol/revolver/rifle/shotgun/suppressor/etc.) is a **Potential Error** (`firearm_type_blank`), even when the A&D type is also blank.
+- Does **not** add a 4473↔A&D type mismatch comparison.
+- Cancelled / denied / pending / not-transferred forms are not flagged for blank type.
+- Incomplete manufacturer/caliber extraction message now includes A&D firearm type via `_fmt_firearm`.
+- Tests: `tests/test_blank_firearm_type_1343.py`.
+
 ## 1.3.42 — Open-day Brady / under-21 delay, settings sync, parse coverage
 
 - **Box 27.d under-21 additional delay:** parse notice checkbox + dates; **10 open days** from Box 27.a then next open day = earliest release (Actual Error if Box 36 is earlier).

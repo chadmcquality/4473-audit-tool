@@ -94,6 +94,10 @@ Reports from incremental projects are **provisional** until coverage is verified
 
 Opening original PDFs and linking to A&D pages is supported when paths are valid on that computer.
 
+## Blank firearm type (v1.3.43)
+
+On a **completed** transfer, if Section A firearm type is blank (pistol/revolver/rifle/shotgun/suppressor/etc.), the audit raises a **Potential Error** so staff can verify the original PDF. This still fires when the A&D type is also blank. Cancelled / denied / pending forms are not flagged for blank type. The tool does **not** compare 4473 type to A&D type.
+
 ## Settings highlights (v1.3.42)
 
 - **Days open** — weekdays the FFL is open. Brady (3 open days) and under-21 additional delay (10 open days) count only these days; closed days are skipped. Default Mon–Sat.
