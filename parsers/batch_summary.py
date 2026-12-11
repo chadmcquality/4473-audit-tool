@@ -53,6 +53,9 @@ class BatchSummary:
     duplicate_ntn_numbers: list = field(default_factory=list)
     handwritten_files: list = field(default_factory=list)        # filenames
     handwritten_paths: list = field(default_factory=list)        # full paths (parallel to handwritten_files)
+    supporting_files: list = field(default_factory=list)         # correction/scan sheets kept for linking
+    supporting_paths: list = field(default_factory=list)
+    skipped_reasons: dict = field(default_factory=dict)          # filename -> eligibility reason
     duplicate_ad_entries: list = field(default_factory=list)
     non_4473_skipped: list = field(default_factory=list)
     superseded_versions: dict = field(default_factory=dict)

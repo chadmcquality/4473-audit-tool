@@ -2,6 +2,15 @@
 
 Consolidated from archived per-release notes in `docs/history/`. Missing history was not invented.
 
+## 1.3.39 — Bulk eligibility, attachments, Gun Book parse, worker tuning
+
+- Bulk filename eligibility: junk / correction-sheet / supporting-scan classes so backup dumps inflate handwritten counts less; Spanish 4473 title gate.
+- Supporting/correction sheets kept for txn linking (not audited as primary forms); skip reasons recorded.
+- Attachment detector: more English/Spanish correction markers, Form 4 pages, high page-count inspect hint.
+- Gun Book Beta Phase 3 start: **Parse Registered Docs** tags txn + Box 36 in/out of audit date range (no buyer PII in payload; no compliance-rule changes).
+- Settings: **Bulk parser workers** (2–24, default 10) + **Test this PC** probe; progress bar shows worker count. **Single Form Check always uses 1 worker.**
+- Tests: `tests/test_bulk_classify_workers_1339.py`.
+
 ## 1.3.38 — Audit hints, scrubber fix, unmatched UX, Gun Book continuity
 
 - Near-serial A&D hints when a 4473 serial has no live exact match in range (exact match still required; hint only).

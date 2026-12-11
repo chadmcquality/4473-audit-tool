@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Optional
 
 SCHEMA_VERSION = 1
-PARSER_CACHE_PREFIX = "1.3.28:"
+PARSER_CACHE_PREFIX = "1.3.39:"
 STORES = ("PF1", "PF2", "PF3", "PF4")
 
 
@@ -705,10 +705,11 @@ class GunBookWorkspace:
         return counts
 
     def import_documents(self, paths: list[str], progress=None) -> dict:
-        """Register 4473/attachment PDFs by content hash (Phase 3 ingest start).
+        """Register 4473/attachment PDFs by content hash (Phase 3 ingest).
 
-        Does not parse or reconcile yet — stores file identity for the master
-        workspace so the same PDF is not re-added across sessions.
+        Stores file identity for the master workspace so the same PDF is not
+        re-added across sessions. Call parse_registered_documents() afterward
+        to classify / extract txn + transfer date for range filtering.
         """
         batch_id = uuid.uuid4().hex
         now = _now()
@@ -790,11 +791,176 @@ class GunBookWorkspace:
 
     def list_documents(self, limit: int = 200) -> list[dict]:
         rows = self.db.execute(
-            """SELECT file_id,filename,path,sha256,imported_at,file_size,batch_id,parse_status
+            """SELECT file_id,filename,path,sha256,imported_at,file_size,batch_id,
+                      classification,parse_status,failure_reason
                FROM files ORDER BY imported_at DESC LIMIT ?""",
             (int(limit),),
         ).fetchall()
         return [dict(r) for r in rows]
+
+    def parse_registered_documents(self, progress=None, force: bool = False) -> dict:
+        """Phase 3: classify + lightly parse registered docs (local only).
+
+        Extracts transaction # and Box 36 date when possible, marks
+        in-range / outside-range / unreadable / non-4473. Does NOT run
+        compliance audits or change Actual/Potential Error rules.
+        """
+        from batch_filter import _classify_by_filename, is_likely_4473, is_likely_form4
+
+        start = self._parse_mdy(self.get_meta("start_date"))
+        end = self._parse_mdy(self.get_meta("end_date"))
+        rows = self.db.execute(
+            "SELECT file_id,path,filename,parse_status FROM files ORDER BY imported_at"
+        ).fetchall()
+        parsed_ok = 0
+        outside = 0
+        unreadable = 0
+        non_4473 = 0
+        failed = 0
+        skipped_already = 0
+        for i, row in enumerate(rows, 1):
+            if progress:
+                progress(f"Parsing registered docs {i}/{len(rows)}: {row['filename']}")
+            status = (row["parse_status"] or "").strip().lower()
+            if status not in ("", "registered", "failed") and not force:
+                skipped_already += 1
+                continue
+            path = row["path"] or ""
+            filename = row["filename"] or ""
+            try:
+                kind = _classify_by_filename(filename)
+                if kind in ("junk", "ad_book", "3310"):
+                    with self.db:
+                        self.db.execute(
+                            """UPDATE files SET classification=?, parse_status=?,
+                               parser_version=?, payload=NULL, failure_reason=?
+                               WHERE file_id=?""",
+                            (kind or "other", "skipped_non_4473",
+                             PARSER_CACHE_PREFIX.rstrip(":"),
+                             f"filename_class:{kind}", row["file_id"]),
+                        )
+                    non_4473 += 1
+                    continue
+                if kind == "form4" or (path and is_likely_form4(path)):
+                    with self.db:
+                        self.db.execute(
+                            """UPDATE files SET classification=?, parse_status=?,
+                               parser_version=?, payload=NULL, failure_reason=?
+                               WHERE file_id=?""",
+                            ("form4", "skipped_form4",
+                             PARSER_CACHE_PREFIX.rstrip(":"), "", row["file_id"]),
+                        )
+                    non_4473 += 1
+                    continue
+                if kind == "supporting":
+                    with self.db:
+                        self.db.execute(
+                            """UPDATE files SET classification=?, parse_status=?,
+                               parser_version=?, payload=NULL, failure_reason=?
+                               WHERE file_id=?""",
+                            ("supporting", "supporting_sheet",
+                             PARSER_CACHE_PREFIX.rstrip(":"), "", row["file_id"]),
+                        )
+                    non_4473 += 1
+                    continue
+                if path and not is_likely_4473(path) and kind != "4473":
+                    with self.db:
+                        self.db.execute(
+                            """UPDATE files SET classification=?, parse_status=?,
+                               parser_version=?, payload=NULL, failure_reason=?
+                               WHERE file_id=?""",
+                            ("unknown", "skipped_non_4473",
+                             PARSER_CACHE_PREFIX.rstrip(":"),
+                             "content_not_4473", row["file_id"]),
+                        )
+                    non_4473 += 1
+                    continue
+
+                from form4473_parser import parse_4473
+                form = parse_4473(path)
+                if getattr(form, "skipped_unreadable", False):
+                    with self.db:
+                        self.db.execute(
+                            """UPDATE files SET classification=?, parse_status=?,
+                               parser_version=?, payload=NULL, failure_reason=?
+                               WHERE file_id=?""",
+                            ("4473_scan", "unreadable",
+                             PARSER_CACHE_PREFIX.rstrip(":"),
+                             getattr(form, "unreadable_reason", "") or "no_text",
+                             row["file_id"]),
+                        )
+                    unreadable += 1
+                    continue
+
+                txn = (getattr(form, "transaction_number", "") or "").strip().upper()
+                box36 = (getattr(form, "box36_date_transferred", "") or "").strip()
+                box36_date = self._parse_mdy(box36)
+                in_range = True
+                parse_status = "parsed_in_range"
+                if start and end and box36_date and (box36_date < start or box36_date > end):
+                    in_range = False
+                    parse_status = "parsed_outside_range"
+                    outside += 1
+                else:
+                    parsed_ok += 1
+
+                # Local workspace only — keep operational fields, not buyer PII.
+                serials = []
+                for fl in getattr(form, "firearms", []) or []:
+                    sn = (getattr(fl, "serial_number", "") or "").strip()
+                    if sn:
+                        serials.append(sn)
+                payload = {
+                    "transaction_number": txn,
+                    "box36_date": box36,
+                    "in_range": in_range,
+                    "firearm_count": len(getattr(form, "firearms", []) or []),
+                    "serials": serials,
+                    "scenario_hint": "outside_range" if not in_range else "in_range",
+                }
+                with self.db:
+                    self.db.execute(
+                        """UPDATE files SET classification=?, parse_status=?,
+                           parser_version=?, payload=?, failure_reason=?
+                           WHERE file_id=?""",
+                        (
+                            "4473",
+                            parse_status,
+                            PARSER_CACHE_PREFIX.rstrip(":"),
+                            pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL),
+                            "",
+                            row["file_id"],
+                        ),
+                    )
+            except Exception as exc:
+                failed += 1
+                with self.db:
+                    self.db.execute(
+                        """UPDATE files SET parse_status=?, parser_version=?,
+                           failure_reason=? WHERE file_id=?""",
+                        ("failed", PARSER_CACHE_PREFIX.rstrip(":"),
+                         str(exc)[:500], row["file_id"]),
+                    )
+
+        self.set_meta("updated_at", _now())
+        counts = self.compute_ad_counts()
+        return {
+            "status": "parsed",
+            "total": len(rows),
+            "parsed_in_range": parsed_ok,
+            "parsed_outside_range": outside,
+            "unreadable": unreadable,
+            "non_4473": non_4473,
+            "failed": failed,
+            "already_parsed": skipped_already,
+            "counts": counts,
+            "message": (
+                f"Parsed {parsed_ok} in-range, {outside} outside date range, "
+                f"{unreadable} unreadable/scan, {non_4473} non-4473, {failed} failed"
+                + (f", {skipped_already} already parsed" if skipped_already else "")
+                + "."
+            ),
+        }
 
     def list_ad_sources(self) -> list[dict]:
         rows = self.db.execute(

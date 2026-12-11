@@ -425,6 +425,10 @@ class GunBookBetaDashboard:
             actions, text="Add Documents", command=self._add_docs,
             bg=C_CARD, fg=C_DARK,
         ).pack(side="left", padx=3)
+        tk.Button(
+            actions, text="Parse Registered Docs", command=self._parse_docs,
+            bg=C_CARD, fg=C_DARK,
+        ).pack(side="left", padx=3)
         tk.Button(actions, text="Refresh counts", command=self._refresh, bg=C_CARD, fg=C_DARK).pack(side="left", padx=3)
         tk.Button(actions, text="Backup", command=self._backup, bg=C_CARD, fg=C_DARK).pack(side="left", padx=3)
 
@@ -500,7 +504,8 @@ class GunBookBetaDashboard:
             lines.append("  (none yet — add 4473 / attachment PDFs here across sessions)")
         for doc in docs:
             lines.append(
-                f"  • {doc['filename']}  |  {doc.get('parse_status') or 'registered'}  |  "
+                f"  • {doc['filename']}  |  {doc.get('classification') or '?'} / "
+                f"{doc.get('parse_status') or 'registered'}  |  "
                 f"imported {doc['imported_at']}  |  sha {doc['sha256'][:12]}…"
             )
         warn = counts.get("coverage_warning") or ""
@@ -509,8 +514,9 @@ class GunBookBetaDashboard:
         lines.extend(
             [
                 "",
-                "Next phases (not in this build yet):",
-                "  Phase 3 parse — form parse + transaction grouping from registered docs",
+                "Phase 3: Add Documents → Parse Registered Docs (txn + Box 36 range tags).",
+                "Duplicates and outside-range forms stay registered but are marked.",
+                "Still outstanding:",
                 "  Phase 5 — bidirectional reconciliation dashboard",
                 "  Phase 8 — Finalize Full Audit / unresolved disposition report",
                 "",
@@ -585,6 +591,36 @@ class GunBookBetaDashboard:
             return
         self._refresh()
         messagebox.showinfo("Add Documents", result.get("message", "Done."))
+        self.status.config(text=result.get("message", "Done."))
+
+    def _parse_docs(self):
+        if self._busy:
+            return
+        docs = self.ws.list_documents(limit=5)
+        if not docs:
+            messagebox.showinfo("Parse Registered Docs", "Add Documents first.")
+            return
+        self._busy = True
+        self.status.config(text="Parsing registered documents…")
+
+        def work():
+            try:
+                result = self.ws.parse_registered_documents()
+                self.ws.refresh_registry_stats(self.registry)
+                self.root.after(0, lambda: self._parse_docs_done(result, None))
+            except Exception as exc:
+                self.root.after(0, lambda: self._parse_docs_done(None, exc))
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _parse_docs_done(self, result, exc):
+        self._busy = False
+        if exc:
+            messagebox.showerror("Parse Registered Docs failed", str(exc))
+            self.status.config(text="Parse failed.")
+            return
+        self._refresh()
+        messagebox.showinfo("Parse Registered Docs", result.get("message", "Done."))
         self.status.config(text=result.get("message", "Done."))
 
     def _backup(self):

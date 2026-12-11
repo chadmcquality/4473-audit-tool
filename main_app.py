@@ -53,7 +53,7 @@ from license_manager import (
     needs_setup,
 )
 
-VERSION = "v1.3.38"
+VERSION = "v1.3.39"
 US_STATE_CODES = tuple("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split())
 
 # ── colours — dark high-tech theme ──────────────────────────────────────────
@@ -1390,6 +1390,31 @@ class SettingsWindow(tk.Toplevel):
                            activeforeground=C_DARK).pack(anchor="w")
 
         tk.Frame(self, bg=C_BORDER, height=1).pack(fill="x", padx=30, pady=8)
+        tk.Label(self, text="Bulk Audit Speed (parser workers)",
+                 font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
+        tk.Label(
+            self,
+            text="Standard Bulk only. Single Form Check always uses 1 worker so it stays clean.\n"
+                 "Basic PCs: try 4–8. Stronger PCs: 10–16. Max 24.",
+            font=("Segoe UI", 8), bg=C_BG, fg=C_GREY, justify="left",
+        ).pack(anchor="w", padx=30)
+        from worker_tuning import DEFAULT_BULK_WORKERS, MIN_BULK_WORKERS, MAX_BULK_WORKERS, clamp_bulk_workers
+        self._workers_var = tk.IntVar(
+            value=clamp_bulk_workers(s.get("bulk_parser_workers", DEFAULT_BULK_WORKERS))
+        )
+        wrow = tk.Frame(self, bg=C_BG); wrow.pack(fill="x", padx=30, pady=4)
+        tk.Spinbox(
+            wrow, from_=MIN_BULK_WORKERS, to=MAX_BULK_WORKERS, width=6,
+            textvariable=self._workers_var, font=("Segoe UI", 11),
+        ).pack(side="left")
+        tk.Button(
+            wrow, text="Test this PC", font=("Segoe UI", 9), cursor="hand2",
+            command=self._probe_workers,
+        ).pack(side="left", padx=8)
+        self._workers_hint = tk.Label(self, text="", font=("Segoe UI", 8),
+                                      bg=C_BG, fg=C_GREY, wraplength=460, justify="left")
+        self._workers_hint.pack(anchor="w", padx=30, pady=(0, 4))
+
         tk.Label(self, text="Store Name (PF1 / PF2 / PF3)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
         self._store_var = tk.StringVar(value=s.get("store_name", ""))
@@ -1442,10 +1467,25 @@ class SettingsWindow(tk.Toplevel):
         if path:
             self._folder_var.set(path)
 
+    def _probe_workers(self):
+        from worker_tuning import probe_bulk_workers, clamp_bulk_workers
+        self._workers_hint.config(text="Probing this PC…")
+        self.update_idletasks()
+        try:
+            result = probe_bulk_workers()
+            self._workers_var.set(clamp_bulk_workers(result["suggested"]))
+            self._workers_hint.config(text=result["note"])
+        except Exception as exc:
+            self._workers_hint.config(text=f"Probe failed: {exc}")
+
     def _save(self):
         s = self._settings
         for key, var in self._vars.items():
             s[key] = var.get()
+        from worker_tuning import clamp_bulk_workers, DEFAULT_BULK_WORKERS
+        s["bulk_parser_workers"] = clamp_bulk_workers(
+            self._workers_var.get(), DEFAULT_BULK_WORKERS
+        )
         s["business_state"] = self._business_state_var.get().strip().upper()
         s["store_name"]          = self._store_var.get().strip()
         s["shared_audit_folder"] = self._folder_var.get().strip()
@@ -2383,7 +2423,13 @@ class AuditApp:
         self.cancel_button.config(state="normal")
         self.progress.config(value=0)
         self.status_label.config(text="Preparing audit...", fg=C_GREY)
-        self.progress_detail.config(text="0% | Elapsed: 0:00")
+        from worker_tuning import clamp_bulk_workers, DEFAULT_BULK_WORKERS
+        self._bulk_workers = (
+            clamp_bulk_workers(self._settings.get("bulk_parser_workers", DEFAULT_BULK_WORKERS))
+            if self.mode == "bulk" else 1
+        )
+        speed = f" | Workers: {self._bulk_workers}" if self.mode == "bulk" else " | Workers: 1"
+        self.progress_detail.config(text="0% | Elapsed: 0:00" + speed)
         # All PDF parsing and matching runs off the Tk UI thread.
         self._audit_worker = threading.Thread(target=self._audit_background, daemon=True)
         self._audit_worker.start()
@@ -2443,7 +2489,14 @@ class AuditApp:
             pass
         elapsed = int(time.monotonic() - self._audit_started)
         done, total = getattr(self, "_audit_last_count", (0, 1))
-        self.progress_detail.config(text=f"{done:,} / {total:,} | Elapsed: {elapsed//60}:{elapsed%60:02d} | Current stage: {int(time.monotonic()-getattr(self, '_stage_started', self._audit_started))}s")
+        workers = getattr(self, "_bulk_workers", 1 if self.mode != "bulk" else 10)
+        self.progress_detail.config(
+            text=(
+                f"{done:,} / {total:,} | Elapsed: {elapsed//60}:{elapsed%60:02d} | "
+                f"Workers: {workers} | "
+                f"Stage: {int(time.monotonic()-getattr(self, '_stage_started', self._audit_started))}s"
+            )
+        )
         self.root.after(150, self._poll_audit_events)
 
     def _finish_pipeline(self, report_path, forms, results, ad_records, form4_records, summary, parsed_ad_path):
@@ -2602,7 +2655,17 @@ class AuditApp:
 
     def _run_pipeline(self, progress=None, cancel=None):
         project = Project(self._project_path) if self.mode == "bulk" else None
-        worker = ParallelWorkers(10 if self.mode == "bulk" else 1)
+        # Single Form stays at 1 worker. Bulk uses Settings → bulk_parser_workers.
+        from worker_tuning import clamp_bulk_workers, DEFAULT_BULK_WORKERS
+        if self.mode == "bulk":
+            count = clamp_bulk_workers(
+                getattr(self, "_bulk_workers", None)
+                or self._settings.get("bulk_parser_workers", DEFAULT_BULK_WORKERS)
+            )
+        else:
+            count = 1
+        self._bulk_workers = count
+        worker = ParallelWorkers(count)
         try:
             return self._run_pipeline_impl(progress, cancel, project, worker.call, worker.submit)
         finally:
@@ -2755,6 +2818,9 @@ class AuditApp:
             form3310_records=form3310_records
         )
         summary.non_4473_skipped    = filter_result.non_4473_skipped
+        summary.supporting_files = [os.path.basename(p) for p in (filter_result.supporting_paths or [])]
+        summary.supporting_paths = list(filter_result.supporting_paths or [])
+        summary.skipped_reasons = dict(getattr(filter_result, "skipped_reasons", {}) or {})
         summary.superseded_versions = filter_result.superseded
         summary.version_warnings = filter_result.version_warnings
         summary.failed_pdfs = failures

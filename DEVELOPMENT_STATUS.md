@@ -2,7 +2,7 @@
 
 **Baseline version:** 1.3.30  
 **Last updated:** 2026-12-10 (America/Phoenix)  
-**Phase:** v1.3.38 audit hints/UX + Gun Book document register; Beta Phase 3 parse/reconcile still outstanding. See `docs/ROADMAP.md`.
+**Phase:** v1.3.39 bulk eligibility + attachment markers + Gun Book Phase 3 parse tags + configurable bulk workers. Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md`.
 
 Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
 
@@ -12,9 +12,9 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | --- | --- |
 | 1 — Project baseline and documentation | Implemented |
 | 2 — Historical findings / regression inventory | In Progress |
-| 3 — Standard audit accuracy + shared processing | In Progress (v1.3.25 partial) |
-| 4 — Gun Book Audit Beta | Phase 1–2 shipped; Phase 3 document register (v1.3.38); parse/reconcile still outstanding |
-| 5 — Overlapping A&D, full manifest, attachments | Not Started |
+| 3 — Standard audit accuracy + shared processing | In Progress (v1.3.25–1.3.39 partial) |
+| 4 — Gun Book Audit Beta | Phase 1–2 shipped; Phase 3 register+parse tags (v1.3.39); reconcile still outstanding |
+| 5 — Overlapping A&D, full manifest, attachments | In Progress (attachment markers v1.3.39; full manifest still open) |
 | 6 — Persistent reviews / DB migrations / backups | Not Started |
 | 7 — Performance, updater, compliance-rule diff | Not Started |
 | 8 — Real-document / full-year Windows verification | Not Started |
@@ -70,7 +70,8 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | Legacy cancelled form classification | Implemented / Requires Windows Verification | Watermark or blank 36 ⇒ cancelled |
 | Multi-gun continuation (30 guns / 2 sheets) | Implemented / Tested (local sample) | Box6=THIRTY, 30 lines, GOOD vs Dec A&D |
 | Long-name 4473 vs A&D wrap | Implemented / Tested (synthetic) | Needs Windows confirm on reported txn |
-| Outside-range / non-eligible file filtering UX | Partially addressed | Keep handwritten Open-button link on error forms; broader junk filter still later |
+| Outside-range / non-eligible file filtering UX | Partially addressed (v1.3.39) | Junk/supporting filename classes + skip reasons; still needs Windows dump verify with owner filename list |
+| Bulk parser worker tuning | Implemented (v1.3.39) | Settings 2–24 + PC probe; Single Form forced to 1; Windows timing still needed |
 | Blank Box 23 extraction | Implemented / Tested (synthetic + samples) | Layout-tolerant parse + parse-failure potential if 34/36 present |
 | ID type space-normalization | Implemented / Tested | `AZ D N L` → `AZ DL`; spelling variants; compact allow-list match |
 | Windows full-year re-run comparison | Requires Windows Verification | Sanitized diffs only in AI context |

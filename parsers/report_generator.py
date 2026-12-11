@@ -72,6 +72,23 @@ def _find_related_skipped_files(txn_number: str, skipped_filenames: list) -> lis
     return [f for f in skipped_filenames if txn_number in f]
 
 
+_ATTACHMENT_PAGE_MARKERS = (
+    "CORRECTION AFFIDAVIT",
+    "4473 CORRECTION SHEET",
+    "ATTACHED CORRECTION",
+    "SUPPLEMENTAL STATEMENT",
+    "STATEMENT OF CORRECTION",
+    "CORRECTION SHEET",
+    "AMENDMENT TO ATF FORM 4473",
+    "SUPPORTING DOCUMENTATION",
+    "DECLARACION JURADA",          # Spanish affidavit
+    "HOJA DE CORRECCION",          # Spanish correction sheet
+    "HOJA DE CORRECCIÓN",
+    "FORM 5320.4",                 # Form 4 pages appended to a package
+    "NFA FIREARM",
+)
+
+
 def _attachment_evidence(path: str, strict=False) -> list:
     """Conservative local-only evidence of supporting pages/files in a 4473 PDF.
 
@@ -86,15 +103,21 @@ def _attachment_evidence(path: str, strict=False) -> list:
     try:
         import pdfplumber
         with pdfplumber.open(path) as pdf:
+            page_count = len(pdf.pages)
             for index, page in enumerate(pdf.pages):
                 # Supporting-document page identifiers; avoid treating ATF
                 # instructions or 4473 Section D as an attachment.
                 content = (page.extract_text() or "")[:3000].upper()
-                if ("CORRECTION AFFIDAVIT" in content or
-                    "4473 CORRECTION SHEET" in content or
-                    "ATTACHED CORRECTION" in content or
-                    "SUPPLEMENTAL STATEMENT" in content):
-                    evidence.append((index + 1, "Supporting/correction page"))
+                if any(marker in content for marker in _ATTACHMENT_PAGE_MARKERS):
+                    label = "Supporting/correction page"
+                    if "5320.4" in content or "NFA FIREARM" in content:
+                        label = "Form 4 / NFA supporting page"
+                    evidence.append((index + 1, label))
+            # Extra pages beyond a normal 7-page e4473 + continuation often mean
+            # a scanned correction or ID copy was appended. Flag for inspect only
+            # when we already saw at least one marker OR page count is unusually high.
+            if page_count >= 10 and not evidence:
+                evidence.append((None, f"Extra pages ({page_count}) — inspect for attachments"))
             # Some PDF packages include actual embedded file attachments.
             catalog = getattr(pdf.doc, 'catalog', {}) or {}
             if catalog.get('Names') or catalog.get('AF'):
@@ -126,9 +149,17 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
              Transferred" summary section.
     """
     skipped_filenames = [f.source_filename for f in forms if f.skipped_unreadable]
+    # Correction/scan sheets classified during bulk eligibility — link by txn.
+    skipped_filenames.extend(getattr(summary, "supporting_files", []) or [])
     # filename -> full path, so the cross-reference note can link to the
     # actual skipped/handwritten file, not just print its name as plain text.
     path_by_filename = {f.source_filename: f.source_path for f in forms}
+    for name, path in zip(
+        getattr(summary, "supporting_files", []) or [],
+        getattr(summary, "supporting_paths", []) or [],
+    ):
+        if name and path:
+            path_by_filename[name] = path
 
     # ---- NFA items transferred (Box 28 firearms) vs Form 4 attachments ----
     nfa_rows = []

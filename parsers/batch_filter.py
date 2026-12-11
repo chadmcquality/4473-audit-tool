@@ -72,6 +72,8 @@ def _pdf_transaction(path):
 class FilterResult:
     final_paths: list = field(default_factory=list)        # 4473 files to actually audit
     non_4473_skipped: list = field(default_factory=list)    # filenames that aren't 4473s or Form 4s at all
+    skipped_reasons: dict = field(default_factory=dict)    # filename -> short eligibility reason
+    supporting_paths: list = field(default_factory=list)   # correction/scan sheets kept for linking, not audited alone
     superseded: dict = field(default_factory=dict)
     version_warnings: list = field(default_factory=list)          # transaction_id -> list of older filenames disregarded
     form4_paths: list = field(default_factory=list)         # Form 4 (5320.4) NFA attachment files, auto-detected
@@ -145,7 +147,14 @@ def is_likely_4473(pdf_path: str) -> bool:
                 # Little/no text -- could be a scanned/handwritten 4473.
                 # Let it through; form4473_parser will flag it as unreadable.
                 return True
-            return "Firearms Transaction Record" in text
+            # English Bravo title + Spanish e4473 title / section markers.
+            if "Firearms Transaction Record" in text:
+                return True
+            if "Registro de Transacci" in text:
+                return True
+            if "4473" in text and ("Secci" in text or "Sección" in text or "Seccion" in text):
+                return True
+            return False
     except Exception:
         return False
 
@@ -342,10 +351,32 @@ def select_final_versions(file_paths: list, progress=None, cancel=None, reader=N
     return result
 
 
+# Non-4473 junk that often lands in backup dumps (filename only).
+_JUNK_FILENAME_TOKENS = (
+    "TERMS_OF_USE", "TERMS OF USE", "PRIVACY", "INSTRUCTIONS_ONLY",
+    "ATF_NOTICE", "NOTICE_ONLY", "README", "THUMBS", "DESKTOP.INI",
+    "LICENSE_AGREEMENT", "SAMPLE_TEMPLATE", "BLANK_TEMPLATE",
+)
+
+# Correction / scan sheets: keep for linking, do not treat as primary e4473 alone.
+_SUPPORTING_FILENAME_TOKENS = (
+    "CORRECTION_AFFIDAVIT", "CORRECTION AFFIDAVIT", "4473_CORRECTION",
+    "CORRECTION_SHEET", "CORRECTION SHEET", "SUPPORTING_DOC",
+    "SUPPLEMENTAL_STATEMENT", "AFFIDAVIT", "AMENDMENT_SHEET",
+)
+
+_SCAN_FILENAME_TOKENS = (
+    "HANDWRITTEN", "HAND_WRITTEN", "SCANNED", "_SCAN_", "-SCAN-",
+    "SCAN_", "_SCAN.", "CAMERA", "WHATSAPP", "IMG_", "PHOTO_",
+    "PHONE_SCAN", "COUNTER_FORM",
+)
+
+
 def _classify_by_filename(filename: str):
     """
     Fast filename-based classifier — no disk access, no pdfplumber.
-    Returns one of: '3310', 'form4', 'ad_book', '4473', or None (unknown).
+    Returns one of: '3310', 'form4', 'ad_book', '4473', 'supporting',
+    'junk', or None (unknown).
 
     Bravo exports use highly distinctive filename patterns so the vast
     majority of files are classified here without ever opening the PDF.
@@ -386,6 +417,19 @@ def _classify_by_filename(filename: str):
     if upper.endswith("_E4473.PDF") or "_E4473" in upper or upper.endswith("4473.PDF"):
         return "4473"
 
+    # Pure junk / non-forms that inflate handwritten + outside-range counts.
+    if any(tok in upper for tok in _JUNK_FILENAME_TOKENS):
+        return "junk"
+
+    # Correction / affidavit sheets — link later; not a primary audit form.
+    if any(tok in upper for tok in _SUPPORTING_FILENAME_TOKENS):
+        return "supporting"
+
+    # Explicit scan/handwritten markers without Bravo E4473 naming —
+    # still unknown for content, but tagged when content check passes.
+    if any(tok in upper for tok in _SCAN_FILENAME_TOKENS):
+        return None
+
     return None  # filename doesn't tell us — need content check
 
 
@@ -407,13 +451,16 @@ def filter_and_resolve(file_paths: list, single_mode: bool = False, progress=Non
     form3310_files     = []
     form3310_paths     = []
     ad_book_candidates = []
+    supporting_paths   = []
     unknown_paths      = []
     skipped            = []
+    skipped_reasons    = {}
 
     for path in file_paths:
         filename = os.path.basename(path)
         if not filename.lower().endswith(".pdf"):
             skipped.append(filename)
+            skipped_reasons[filename] = "not_pdf"
             continue
 
         # Always check for 3310 by filename first — very distinctive
@@ -446,6 +493,12 @@ def filter_and_resolve(file_paths: list, single_mode: bool = False, progress=Non
                 ad_book_candidates.append(path)
             elif kind == "4473":
                 likely_4473_paths.append(path)
+            elif kind == "junk":
+                skipped.append(filename)
+                skipped_reasons[filename] = "junk_filename"
+            elif kind == "supporting":
+                supporting_paths.append(path)
+                skipped_reasons[filename] = "supporting_not_primary_4473"
             else:
                 unknown_paths.append(path)
 
@@ -455,10 +508,21 @@ def filter_and_resolve(file_paths: list, single_mode: bool = False, progress=Non
         filename = os.path.basename(path)
         if progress: progress('Classifying: '+filename, 0, 1)
         try:
-            if classify(is_likely_form4, path): form4_paths.append(path)
-            elif classify(is_likely_ad_book, path): ad_book_candidates.append(path)
-            elif classify(is_likely_4473, path): likely_4473_paths.append(path)
-            else: skipped.append(filename)
+            if classify(is_likely_form4, path):
+                form4_paths.append(path)
+            elif classify(is_likely_ad_book, path):
+                ad_book_candidates.append(path)
+            elif classify(is_likely_4473, path):
+                likely_4473_paths.append(path)
+            else:
+                # Filename looks like a scan/correction → keep for txn linking.
+                upper = filename.upper()
+                if any(tok in upper for tok in _SUPPORTING_FILENAME_TOKENS + _SCAN_FILENAME_TOKENS):
+                    supporting_paths.append(path)
+                    skipped_reasons[filename] = "scan_or_correction_unverified"
+                else:
+                    skipped.append(filename)
+                    skipped_reasons[filename] = "not_4473_content"
         except Exception as exc:
             if cancel and cancel.is_set(): raise
             if failures is None: raise
@@ -466,6 +530,8 @@ def filter_and_resolve(file_paths: list, single_mode: bool = False, progress=Non
 
     result = select_final_versions(likely_4473_paths, progress=progress, cancel=cancel, reader=reader, failures=failures, prefetch=prefetch)
     result.non_4473_skipped = skipped
+    result.skipped_reasons = skipped_reasons
+    result.supporting_paths = supporting_paths
     result.form4_paths       = form4_paths
     result.form3310_files    = form3310_files
     result.form3310_paths    = form3310_paths

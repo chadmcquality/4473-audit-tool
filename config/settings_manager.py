@@ -22,6 +22,8 @@ _DEFAULTS = {
     "license_enforced":         False,  # paid builds can also ship license.policy.json
     "setup_completed":          False,
     "terms_accepted":           False,
+    # Bulk Standard Audit only — Single Form always uses 1 parser worker.
+    "bulk_parser_workers":      10,
 }
 
 

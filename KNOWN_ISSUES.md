@@ -8,10 +8,10 @@ No real customer names, serials, addresses, or NTNs are included here.
 
 | ID | Issue | Status | Notes |
 | --- | --- | --- | --- |
-| L1 | Full-year / ~1000+ form audits produce noisy unmatched A&D and outside-range volume when the backup set includes corrections, handwritten scans, cancelled forms, and non-text uploads | Outstanding | Classification + eligibility filters needed; do not treat all unmatched as missing 4473s |
-| L2 | Parallel workers / recovery exist (1.3.17–1.3.22) but Windows production validation of large batches is incomplete | Implemented but unverified | Requires Windows local timing + failure logs |
+| L1 | Full-year / ~1000+ form audits produce noisy unmatched A&D and outside-range volume when the backup set includes corrections, handwritten scans, cancelled forms, and non-text uploads | Partially fixed (v1.3.39) | Junk/supporting filename eligibility added; still needs owner filename dump + Windows verify |
+| L2 | Parallel workers / recovery exist (1.3.17–1.3.22) but Windows production validation of large batches is incomplete | Implemented but unverified | v1.3.39 adds Settings worker count + PC probe; Single Form stays at 1 |
 | L3 | Version selection against A&D and overlapping non-identical A&D exports still incomplete per 1.3.23/1.3.24 notes | Outstanding | Listed remaining work in historical changelogs |
-| L4 | Attachment classification still conservative; scanned corrections may be missed | Partially fixed | “Forms With Attachments” detector is intentional but incomplete |
+| L4 | Attachment classification still conservative; scanned corrections may be missed | Partially fixed (v1.3.39) | More correction/Form4/Spanish markers + high page-count hint; still incomplete |
 | L5 | Report / project finalization control not shipped | Outstanding | Reports remain provisional |
 
 ## Parsing quality affecting findings (rules unchanged)
@@ -19,8 +19,8 @@ No real customer names, serials, addresses, or NTNs are included here.
 | ID | Issue | Status | Notes |
 | --- | --- | --- | --- |
 | P1 | Frequent `firearm_count_mismatch` pattern: Box 6 = ONE but parser counts 2 firearm lines | Partially fixed (v1.3.25) | Demoted to Potential Error per owner (Bravo auto Box 6). THIRTY+ Box 6 parsing fixed; continuation de-dupe added. Remaining ghost second-line extraction still needs Windows full-year verification. |
-| P2 | Blank Box 23 (`()`) in date-mismatch messages | Outstanding | Certification date extraction failures cascading into date rules |
-| P3 | ID type letter-spacing artifacts (e.g. `AZ D N L` instead of `AZ DL`) | Outstanding | Parser normalization candidate; changing recognition without care can alter `id_type_unrecognized` findings — document impact |
+| P2 | Blank Box 23 (`()`) in date-mismatch messages | Implemented but unverified (v1.3.26) | Extraction hardened; Windows full-year confirm still needed |
+| P3 | ID type letter-spacing artifacts (e.g. `AZ D N L` instead of `AZ DL`) | Implemented but unverified (v1.3.26) | Normalization + allow-list compact match; Windows confirm still needed |
 | P4 | Cancelled / legacy cancelled forms can scramble extractable text | Implemented but unverified (v1.3.25) | Owner policy: watermark **or blank Box 36** ⇒ cancelled / not completed. Sample cancelled PDF → NOT TRANSFERRED locally. Full-year Windows re-run still needed. |
 | P5 | Max-character / wrapped Section A fields | Partially fixed | v1.3.10 geometric row extraction; keep `E4473MaxFinal`-style **synthetic** regression |
 | P6 | Address / name mismatches remain a large share of Actual Errors | Partially fixed | 1.3.24 name comparison improvements; full-year not Windows-verified |

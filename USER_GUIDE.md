@@ -36,7 +36,7 @@ Handwritten / non-text PDFs are flagged for manual review rather than guessed.
 
 1. Select files/folders that include A&D book export(s) and 4473 PDFs.
 2. The classifier groups Bravo filenames, selects final transaction versions, and separates Form 4 / 3310 / unrecognized files.
-3. Parsing uses parallel workers (bulk default: 10) with timeouts and a local SQLite project cache.
+3. Parsing uses parallel workers (Settings → Bulk parser workers, default 10; Single Form always 1) with timeouts and a local SQLite project cache.
 4. Compliance checks run per form; A&D reconciliation builds the batch summary.
 5. An HTML report opens in the browser.
 
@@ -101,7 +101,7 @@ Opening original PDFs and linking to A&D pages is supported when paths are valid
 
 ## Parser worker settings
 
-**Implemented.** Bulk audits use reusable worker processes with timeouts, recycle-after-N-jobs behavior, and prefetch batches. Exact UI labels may vary by build; diagnostics can be written under `%LOCALAPPDATA%\PawnCo\Audit Diagnostics`.
+**Implemented (v1.3.39).** Settings → **Bulk parser workers** (2–24, default 10) plus **Test this PC** to suggest a count from CPU cores. The bulk progress bar shows the active worker count. **Single Form Check always uses 1 worker** so the interactive verify flow stays clean. Diagnostics can be written under `%LOCALAPPDATA%\PawnCo\Audit Diagnostics`.
 
 ## Software updates
 
@@ -120,10 +120,12 @@ Store PCs need internet only for the update check/download. Audits remain offlin
 **Shipped so far**
 - Create / open / archive / rename / backup / restore / delete saved audits (store PF1–PF4, date range, notes).
 - Import an A&D / gun book PDF once into a saved audit; identical PDF content is detected by hash and not re-imported as new rows.
+- **Add Documents** registers 4473/attachment PDFs by content hash across sessions.
+- **Parse Registered Docs** (v1.3.39) tags txn + Box 36 in/out of the audit date range (local only; no buyer PII stored in the parse payload).
 - Dashboard shows physical / voided / applicable disposition counts for the selected audit dates.
 
 **Not shipped yet (later phases)**
-- Incremental Add Documents batches with reconciliation mark-off.
+- Bidirectional reconciliation mark-off (Phase 5).
 - Finalize Full Audit / unresolved disposition report.
 - Worker settings / Save & Pause specific to Beta.
 
