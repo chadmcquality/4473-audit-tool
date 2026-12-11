@@ -22,9 +22,11 @@ Build additionally installs PyInstaller and pulls cryptography (preflight in `bu
 
 1. Extract the release ZIP on the Windows build PC.
 2. Run `build_exe.bat`.
-3. Open `dist\` and copy `4473_Audit_Tool.exe` into your GitHub distribution/update folder.
-4. Copy matching `version.txt` (same version string) next to that EXE.
-5. Smoke-test the EXE locally, then push **only** EXE + `version.txt`.
+3. Smoke-test `dist\4473_Audit_Tool.exe` locally.
+4. For **store updates**: copy EXE + matching `version.txt` into the GitHub distribution/update folder.
+5. For **paid customer delivery**:  
+   `py -3.13 tools\assemble_customer_package.py --store PF3 --exe dist\4473_Audit_Tool.exe`  
+   See `SALES_AND_ROLLOUT.md`.
 
 See `BUILD_FROM_ZIP.txt` in the ZIP root for the short checklist.
 

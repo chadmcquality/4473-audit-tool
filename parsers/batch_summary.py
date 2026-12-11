@@ -56,9 +56,13 @@ class BatchSummary:
     supporting_files: list = field(default_factory=list)         # correction/scan sheets kept for linking
     supporting_paths: list = field(default_factory=list)
     skipped_reasons: dict = field(default_factory=dict)          # filename -> eligibility reason
+    eligibility_stats: dict = field(default_factory=dict)        # purge / keep counts for report
     duplicate_ad_entries: list = field(default_factory=list)
     non_4473_skipped: list = field(default_factory=list)
     superseded_versions: dict = field(default_factory=dict)
+    version_warnings: list = field(default_factory=list)
+    form3310_files: list = field(default_factory=list)
+    ad_book_files: list = field(default_factory=list)
 
 
 def _norm(s: str) -> str:

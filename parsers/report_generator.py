@@ -295,7 +295,8 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
 <body>
 <div class="container">
   <h1>4473 / A&amp;D Compliance Audit Report</h1>
-  <div class="meta">Generated {generated_at} &nbsp;|&nbsp; A&amp;D date range covered: {_esc(summary.ad_date_range)}</div>
+  <div class="meta">Generated {generated_at} &nbsp;|&nbsp; A&amp;D date range covered: {_esc(summary.ad_date_range)}
+  &nbsp;|&nbsp; © PawnCo · Local compliance report — keep customer PDFs on this PC</div>
   <nav class="report-jump" aria-label="Jump to section">
     <span style="font-size:11px;color:#57606a;margin-right:4px;">Jump:</span>
     <a href="#find-filter-card">Find &amp; Filter</a>
@@ -304,6 +305,7 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
     <a href="#ad-nomatch-section">No Matching 4473</a>
     <a href="#ad-nomatch-full-lines">Full A&amp;D Lines</a>
     <a href="#handwritten-section">Handwritten</a>
+    <a href="#eligibility-purge">Eligibility / Purge</a>
     <a href="#audit-file-manifest">File Manifest</a>
   </nav>
 
@@ -437,33 +439,73 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
         mistakes_html += "    </table>\n  </div>\n"
 
     # ---- File manifest — accounts for every file selected ----
-    manifest_html = ""
-    superseded = getattr(summary, "superseded_versions", {})
-    skipped    = getattr(summary, "non_4473_skipped", [])
-    hw_files   = getattr(summary, "handwritten_files", [])
+    from eligibility import reason_label
+    superseded = getattr(summary, "superseded_versions", {}) or {}
+    skipped    = getattr(summary, "non_4473_skipped", []) or []
+    supporting = getattr(summary, "supporting_files", []) or []
+    skip_reasons = getattr(summary, "skipped_reasons", {}) or {}
+    estats = getattr(summary, "eligibility_stats", {}) or {}
+    status_by_form = {id(f): r for f, r in zip(forms, results)}
 
-    # Collect all processed form filenames for cross-reference
-    processed_names = {
-        (f.source_filename or "") for f in forms if not f.skipped_unreadable
-    }
+    purged_n = int(estats.get("purged", len(skipped)) or 0)
+    supporting_n = int(estats.get("supporting", len(supporting)) or 0)
+    superseded_n = int(estats.get("superseded", sum(len(v) for v in superseded.values())) or 0)
+    purge_card = (
+        '<div class="card" id="eligibility-purge">'
+        '<h2>Backup eligibility / purge</h2>'
+        '<p style="font-size:12px;color:#555;margin:4px 0 10px 0;">'
+        'Junk and non-4473 files are removed from primary audit totals. '
+        'Correction/scan sheets stay available for linking. This does not change compliance flags.'
+        '</p>'
+        '<div class="col-row" style="gap:18px;flex-wrap:wrap;">'
+        f'<div><span class="col-num">{purged_n}</span><span class="col-label">Purged (not eligible)</span></div>'
+        f'<div><span class="col-num">{supporting_n}</span><span class="col-label">Supporting / correction</span></div>'
+        f'<div><span class="col-num">{superseded_n}</span><span class="col-label">Superseded versions</span></div>'
+        f'<div><span class="col-num">{int(estats.get("eligible_primary_4473", 0) or 0)}</span>'
+        '<span class="col-label">Primary 4473 kept</span></div>'
+        '</div></div>\n'
+    )
 
-    has_anything = superseded or skipped
-    manifest_html = '<div class="card" id="audit-file-manifest"><details><summary style="cursor:pointer;font-size:15px;font-weight:700;">📋 Audit File Manifest — every file accounted for</summary>\n'
-    manifest_html += '<p style="font-size:12px;color:#666;margin:6px 0 10px 0;">Every file selected for this audit and what happened to it.</p>\n'
-    manifest_html += '<table><tr><th>File</th><th>Classification</th><th>Outcome</th></tr>\n'
+    manifest_html = (
+        '<div class="card" id="audit-file-manifest"><details open>'
+        '<summary style="cursor:pointer;font-size:15px;font-weight:700;">'
+        'Audit File Manifest — every file accounted for</summary>\n'
+        '<p style="font-size:12px;color:#666;margin:6px 0 10px 0;">'
+        'Every selected file and whether it was audited, linked, superseded, or purged.</p>\n'
+        '<table><tr><th>File</th><th>Classification</th><th>Outcome</th></tr>\n'
+    )
 
     # Processed 4473s
     for f in forms:
+        result = status_by_form.get(id(f))
+        status = getattr(result, "status", "") if result else ""
         if f.skipped_unreadable:
-            outcome = '<span style="color:#856404;">⚠ Handwritten / unreadable — manual review</span>'
-            cls = "4473"
+            outcome = '<span style="color:#856404;">Handwritten / unreadable — manual review</span>'
+            cls = "4473 (scan)"
         else:
-            status_color = {"GOOD":"#1a7f37","ACTUAL ERROR":"#cf222e",
-                            "POTENTIAL ERROR":"#856404","NOT TRANSFERRED":"#856404"}.get(
-                            next((r.status for frm,r in zip(forms,[]) if frm==f), ""), "#444")
-            outcome = f'<span style="color:{status_color};">✓ Audited</span>'
+            status_color = {
+                "GOOD": "#1a7f37",
+                "ACTUAL ERROR": "#cf222e",
+                "POTENTIAL ERROR": "#856404",
+                "NOT TRANSFERRED": "#856404",
+                "OUTSIDE A&D DATE RANGE": "#0969da",
+            }.get(status, "#444")
+            label = status or "Audited"
+            outcome = f'<span style="color:{status_color};">Audited — {_esc(label)}</span>'
             cls = "4473"
-        manifest_html += f'<tr><td style="font-size:11px;">{_esc(f.source_filename or "unknown")}</td><td>4473</td><td>{outcome}</td></tr>\n'
+        manifest_html += (
+            f'<tr><td style="font-size:11px;">{_esc(f.source_filename or "unknown")}</td>'
+            f'<td>{cls}</td><td>{outcome}</td></tr>\n'
+        )
+
+    # Supporting / correction sheets (kept for linking)
+    for fname in supporting:
+        reason = reason_label(skip_reasons.get(fname, "supporting_not_primary_4473"))
+        manifest_html += (
+            f'<tr><td style="font-size:11px;">{_esc(fname)}</td>'
+            f'<td>Supporting</td>'
+            f'<td><span style="color:#0969da;">{_esc(reason)}</span></td></tr>\n'
+        )
 
     # Superseded versions
     for txn_id, files in superseded.items():
@@ -471,19 +513,21 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
             manifest_html += (
                 f'<tr><td style="font-size:11px;">{_esc(fname)}</td>'
                 f'<td>4473 (older version)</td>'
-                f'<td><span style="color:#888;">↩ Superseded — replaced by later re-export of {_esc(txn_id)}</span></td></tr>\n'
+                f'<td><span style="color:#888;">Superseded — replaced by later re-export of {_esc(txn_id)}</span></td></tr>\n'
             )
 
-    # Unrecognised files
+    # Purged / unrecognised files
     for fname in skipped:
+        code = skip_reasons.get(fname, "not_4473_content")
+        reason = reason_label(code)
         manifest_html += (
             f'<tr><td style="font-size:11px;">{_esc(fname)}</td>'
-            f'<td>Unknown</td>'
-            f'<td><span style="color:#cf222e;">✗ Not recognised as a 4473, Form 4, 3310, or A&amp;D book</span></td></tr>\n'
+            f'<td>Purged</td>'
+            f'<td><span style="color:#cf222e;">{_esc(reason)}</span></td></tr>\n'
         )
 
     manifest_html += '</table></details></div>\n'
-    warnings_html = manifest_html
+    warnings_html = purge_card + manifest_html
     failed = getattr(summary, "failed_pdfs", [])
     if getattr(summary, "project_provisional", False):
         warnings_html = '<div class="card"><h2>Saved audit — provisional coverage</h2><p>Unmatched A&amp;D records may belong to batches not yet imported. Verify coverage before treating this report as final.</p></div>' + warnings_html

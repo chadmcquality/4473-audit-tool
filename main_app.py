@@ -53,7 +53,7 @@ from license_manager import (
     needs_setup,
 )
 
-VERSION = "v1.3.39"
+VERSION = "v1.3.40"
 US_STATE_CODES = tuple("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split())
 
 # ── colours — dark high-tech theme ──────────────────────────────────────────
@@ -2167,17 +2167,57 @@ class AuditApp:
         FflTransferWindow(self.root, self._settings)
 
     # ── Landing screen ────────────────────────────────────────────────────────
-    # ── Landing screen ────────────────────────────────────────────────────────
-    # ── Landing screen ────────────────────────────────────────────────────────
+    def _license_banner_text(self) -> str:
+        info = getattr(self, "_license_info", None) or {}
+        store = (self._settings.get("store_name") or "").strip() or "store unset"
+        if info.get("present") and info.get("ok"):
+            payload = info.get("payload") or {}
+            exp = (payload.get("expires") or "").strip() or "no expiry"
+            return f"Licensed · {store} · expires {exp}"
+        if info.get("present") and not info.get("ok"):
+            return f"License problem · {info.get('reason') or 'invalid key'}"
+        if info.get("enforced"):
+            return "License required"
+        return f"{store} · unlicensed build (dev / internal OK)"
+
+    def _show_about(self):
+        info = getattr(self, "_license_info", None) or evaluate_license(APP_DIR, self._settings, VERSION)
+        payload = info.get("payload") or {}
+        lines = [
+            f"PawnCo 4473 / A&D Compliance Audit Tool {VERSION}",
+            "",
+            "Local-only compliance checks. Customer/firearm records stay on this PC.",
+            "Do not send real 4473/A&D PDFs to AI tools or cloud OCR.",
+            "",
+            f"Store: {self._settings.get('store_name') or '(not set)'}",
+            f"License: {info.get('reason') or 'n/a'}",
+        ]
+        if payload:
+            lines.append(f"License store: {payload.get('store') or ''}")
+            lines.append(f"Issued: {payload.get('issued') or ''}")
+            lines.append(f"Expires: {payload.get('expires') or 'never'}")
+        lines.extend([
+            "",
+            "Commercial distribution: EXE + version.txt + license.key only.",
+            "See TERMS_OF_USE.md and SALES_AND_ROLLOUT.md (owner docs).",
+            "",
+            "© PawnCo. All rights reserved.",
+        ])
+        messagebox.showinfo("About / License", "\n".join(lines), parent=self.root)
+
     def _show_landing(self):
         self._clear_root()
         self.mode = None
         self.root.configure(bg=C_BG)
-        self.root.geometry("660x460")
+        self.root.geometry("660x500")
         self.root.resizable(True, True)
-        self.root.minsize(540, 380)
+        self.root.minsize(540, 400)
         tk.Label(self.root, text="4473 / A&D COMPLIANCE AUDIT", font=("Segoe UI", 17, "bold"), bg=C_BG, fg=C_DARK).pack(pady=(10, 2))
         tk.Label(self.root, text=f"{VERSION} · Local compliance checks", bg=C_BG, fg=C_GREY).pack()
+        tk.Label(
+            self.root, text=self._license_banner_text(),
+            bg=C_BG, fg=C_BLUE, font=("Segoe UI", 8),
+        ).pack(pady=(0, 4))
         grid = tk.Frame(self.root, bg=C_BG)
         grid.pack(fill="both", expand=True, padx=18, pady=8)
         for c in range(2): grid.columnconfigure(c, weight=1, uniform="main")
@@ -2199,6 +2239,7 @@ class AuditApp:
             ("Past Audit Reports", self._open_reports_folder),
             ("Check for Updates", self._check_updates_manually),
             ("Settings", self._open_settings),
+            ("About / License", self._show_about),
         ]
         for c in range(3): footer.columnconfigure(c,weight=1,uniform="small")
         for i,(label,cmd) in enumerate(actions):
@@ -2823,6 +2864,21 @@ class AuditApp:
         summary.skipped_reasons = dict(getattr(filter_result, "skipped_reasons", {}) or {})
         summary.superseded_versions = filter_result.superseded
         summary.version_warnings = filter_result.version_warnings
+        summary.form3310_files = list(filter_result.form3310_files or [])
+        summary.ad_book_files = [os.path.basename(p) for p in (ad_paths or [])]
+        from eligibility import build_eligibility_stats
+        audited_n = sum(1 for f in forms if not f.skipped_unreadable)
+        hw_n = sum(1 for f in forms if f.skipped_unreadable)
+        summary.eligibility_stats = build_eligibility_stats(
+            audited=audited_n,
+            handwritten=hw_n,
+            supporting=len(summary.supporting_files),
+            purged=len(summary.non_4473_skipped or []),
+            superseded=sum(len(v) for v in (summary.superseded_versions or {}).values()),
+            form4=len(filter_result.form4_paths or []),
+            form3310=len(filter_result.form3310_files or []),
+            ad_books=len(ad_paths or []),
+        )
         summary.failed_pdfs = failures
         summary.project_provisional = bool(project)
         if failures: summary.version_warnings.append("INCOMPLETE AUDIT: unresolved PDF failures; retry using the saved project.")

@@ -72,6 +72,14 @@ pyinstaller --clean --noconfirm --onefile --windowed ^
   --hidden-import updater ^
   --hidden-import gunbook_beta ^
   --hidden-import gunbook_beta_ui ^
+  --hidden-import worker_tuning ^
+  --hidden-import eligibility ^
+  --hidden-import serial_hints ^
+  --hidden-import activity_ledger ^
+  --hidden-import activity_coverage_ui ^
+  --hidden-import audit_debug_export ^
+  --hidden-import license_manager ^
+  --hidden-import setup_wizard ^
   main_app.py
 if errorlevel 1 goto :fail
 
@@ -80,11 +88,11 @@ for %%I in ("dist\4473_Audit_Tool.exe") do echo Built %%~zI bytes: %%~fI
 
 echo.
 echo SUCCESS.
-echo Next: open the dist folder, copy 4473_Audit_Tool.exe into your update folder,
-echo along with version.txt from this source (must match the EXE version).
-echo IMPORTANT: Run dist\4473_Audit_Tool.exe on this PC BEFORE publishing it.
-echo Then test NICS paste verification and open a sample 4473/A-and-D PDF.
-echo Only after that test passes should you replace the EXE in the GitHub repo.
+echo Next: smoke-test dist\4473_Audit_Tool.exe on THIS PC.
+echo Then assemble a customer folder with:
+echo   py -3.13 tools\assemble_customer_package.py --store PF3 --exe dist\4473_Audit_Tool.exe
+echo Or publish updater artifacts only: EXE + version.txt (see SALES_AND_ROLLOUT.md).
+echo IMPORTANT: version.txt must match the EXE version. Never publish real 4473/A-and-D PDFs.
 echo.
 pause
 exit /b 0

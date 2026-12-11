@@ -42,3 +42,6 @@ uploads/
 # Original handoff archives
 *.zip
 !fixtures/synthetic/**/*.zip
+
+# Assembled customer sales folders (may contain EXE + keys)
+packaging/out/

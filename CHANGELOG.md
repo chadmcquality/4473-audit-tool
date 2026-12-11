@@ -2,6 +2,15 @@
 
 Consolidated from archived per-release notes in `docs/history/`. Missing history was not invented.
 
+## 1.3.40 — Eligibility purge report + sales rollout kit
+
+- Beefed-up backup eligibility: shared `eligibility.py` tokens/reasons; expanded junk/supporting patterns.
+- Bulk HTML report: **Backup eligibility / purge** card + full file manifest (audited status, supporting, superseded, purged with reasons). Fixed audited-status bug in manifest.
+- Home **About / License** + license banner; report footer copyright / local-only notice.
+- Sales rollout: `SALES_AND_ROLLOUT.md`, `packaging/CUSTOMER_README.txt`, `tools/assemble_customer_package.py`, `issue_license.py --write-policy`.
+- `build_exe.bat` hidden-imports for newer modules; packaging guidance after build.
+- Tests: `tests/test_eligibility_sell_1340.py`. No compliance-flag severity changes.
+
 ## 1.3.39 — Bulk eligibility, attachments, Gun Book parse, worker tuning
 
 - Bulk filename eligibility: junk / correction-sheet / supporting-scan classes so backup dumps inflate handwritten counts less; Spanish 4473 title gate.

@@ -28,6 +28,11 @@ def main():
     p.add_argument("--min-version", default="", help="Minimum app version required")
     p.add_argument("--note", default="", help="Optional note stored in payload")
     p.add_argument("--out", default="", help="Optional path to write license.key")
+    p.add_argument(
+        "--write-policy",
+        default="",
+        help="Optional folder that also receives license.policy.json with enforce=true",
+    )
     args = p.parse_args()
 
     key = issue_license(
@@ -42,8 +47,16 @@ def main():
     print(f"# store={payload.get('store')} expires={payload.get('expires') or 'never'} "
           f"min_version={payload.get('min_version') or '-'} ok={status['ok']}", file=sys.stderr)
     if args.out:
-        Path(args.out).write_text(key + "\n", encoding="utf-8")
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(key + "\n", encoding="utf-8")
         print(f"# wrote {args.out}", file=sys.stderr)
+    if args.write_policy:
+        folder = Path(args.write_policy)
+        folder.mkdir(parents=True, exist_ok=True)
+        policy = folder / "license.policy.json"
+        policy.write_text('{\n  "enforce": true\n}\n', encoding="utf-8")
+        print(f"# wrote {policy}", file=sys.stderr)
 
 
 if __name__ == "__main__":

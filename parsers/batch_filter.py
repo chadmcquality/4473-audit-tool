@@ -351,24 +351,10 @@ def select_final_versions(file_paths: list, progress=None, cancel=None, reader=N
     return result
 
 
-# Non-4473 junk that often lands in backup dumps (filename only).
-_JUNK_FILENAME_TOKENS = (
-    "TERMS_OF_USE", "TERMS OF USE", "PRIVACY", "INSTRUCTIONS_ONLY",
-    "ATF_NOTICE", "NOTICE_ONLY", "README", "THUMBS", "DESKTOP.INI",
-    "LICENSE_AGREEMENT", "SAMPLE_TEMPLATE", "BLANK_TEMPLATE",
-)
-
-# Correction / scan sheets: keep for linking, do not treat as primary e4473 alone.
-_SUPPORTING_FILENAME_TOKENS = (
-    "CORRECTION_AFFIDAVIT", "CORRECTION AFFIDAVIT", "4473_CORRECTION",
-    "CORRECTION_SHEET", "CORRECTION SHEET", "SUPPORTING_DOC",
-    "SUPPLEMENTAL_STATEMENT", "AFFIDAVIT", "AMENDMENT_SHEET",
-)
-
-_SCAN_FILENAME_TOKENS = (
-    "HANDWRITTEN", "HAND_WRITTEN", "SCANNED", "_SCAN_", "-SCAN-",
-    "SCAN_", "_SCAN.", "CAMERA", "WHATSAPP", "IMG_", "PHOTO_",
-    "PHONE_SCAN", "COUNTER_FORM",
+from eligibility import (
+    JUNK_FILENAME_TOKENS as _JUNK_FILENAME_TOKENS,
+    SUPPORTING_FILENAME_TOKENS as _SUPPORTING_FILENAME_TOKENS,
+    SCAN_FILENAME_TOKENS as _SCAN_FILENAME_TOKENS,
 )
 
 

@@ -8,7 +8,7 @@ No real customer names, serials, addresses, or NTNs are included here.
 
 | ID | Issue | Status | Notes |
 | --- | --- | --- | --- |
-| L1 | Full-year / ~1000+ form audits produce noisy unmatched A&D and outside-range volume when the backup set includes corrections, handwritten scans, cancelled forms, and non-text uploads | Partially fixed (v1.3.39) | Junk/supporting filename eligibility added; still needs owner filename dump + Windows verify |
+| L1 | Full-year / ~1000+ form audits produce noisy unmatched A&D and outside-range volume when the backup set includes corrections, handwritten scans, cancelled forms, and non-text uploads | Partially fixed (v1.3.40) | Purge card + expanded eligibility reasons in report; still needs owner filename dump + Windows verify |
 | L2 | Parallel workers / recovery exist (1.3.17–1.3.22) but Windows production validation of large batches is incomplete | Implemented but unverified | v1.3.39 adds Settings worker count + PC probe; Single Form stays at 1 |
 | L3 | Version selection against A&D and overlapping non-identical A&D exports still incomplete per 1.3.23/1.3.24 notes | Outstanding | Listed remaining work in historical changelogs |
 | L4 | Attachment classification still conservative; scanned corrections may be missed | Partially fixed (v1.3.39) | More correction/Form4/Spanish markers + high page-count hint; still incomplete |

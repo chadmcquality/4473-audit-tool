@@ -138,7 +138,7 @@ Standard Bulk Saved Audit / outside-range handling remain available and unchange
 | Forms flagged handwritten | Use Bravo e4473 export, not print-to-PDF/scan |
 | Update banner never appears | Check internet; confirm GitHub `version.txt` / EXE published |
 | Incomplete audit banner | Re-open saved project and retry failed PDFs; keep originals online |
-| Huge unmatched A&D counts | Backup folders often include corrections, cancelled, and non-text files — classify/filter before treating as true missing 4473s |
+| Huge unmatched A&D counts | Backup folders often include corrections, cancelled, and non-text files — check **Eligibility / Purge** + File Manifest in the HTML report before treating all unmatched as missing 4473s |
 | SmartScreen warning on EXE | Unsigned EXE — More info → Run anyway on trusted builds |
 
 ## Security reminder

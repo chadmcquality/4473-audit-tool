@@ -9,11 +9,11 @@ Compliance-rule lock and Box 17 Actual Error remain mandatory for every change.
 1. Baseline + lock rules — **done** for docs/baseline; keep protecting rules.
 2. Verify prior parser corrections (A&D dupes, voids, watermark, 30-gun, names/addresses, versions, attachments, unmatched reasons, overlapping A&D).
 3. Gun Book Audit Beta — **Phase 1–2 started in v1.3.28** (saved workspaces + A&D import). Phase 3+ incremental docs / reconcile / finalize still outstanding.
-4. Reconciliation + full file manifest + attachment classification — **not started**.
+4. Reconciliation + full file manifest + attachment classification — **partial (v1.3.39–40 purge/manifest/attachments)**; overlapping A&D + Gun Book reconcile still open.
 5. Persistent reviews / backups / migrations — **not started**.
-6. Performance (13 workers default) + updater diagnostics — **not started**.
+6. Performance (configurable bulk workers v1.3.39) + updater diagnostics — **partial**; Windows timing still needed.
 7. Real-document Windows verification + full-year sanitized run — **outstanding**.
-8. Build/release EXE + source ZIP — **source ZIP ready (v1.3.26)**; Windows EXE still built on your PC, then publish EXE+`version.txt`.
+8. Build/release EXE + sales package — **source ZIP + `SALES_AND_ROLLOUT.md` / assemble script ready (v1.3.40)**; Windows EXE still built on your PC, then publish EXE+`version.txt`.
 
 ## Confirmed owner policies (post-baseline)
 

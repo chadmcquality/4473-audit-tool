@@ -2,7 +2,7 @@
 
 **Baseline version:** 1.3.30  
 **Last updated:** 2026-12-10 (America/Phoenix)  
-**Phase:** v1.3.39 bulk eligibility + attachment markers + Gun Book Phase 3 parse tags + configurable bulk workers. Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md`.
+**Phase:** v1.3.40 eligibility purge report + sales/rollout kit. Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
 
 Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
 
@@ -14,11 +14,11 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | 2 — Historical findings / regression inventory | In Progress |
 | 3 — Standard audit accuracy + shared processing | In Progress (v1.3.25–1.3.39 partial) |
 | 4 — Gun Book Audit Beta | Phase 1–2 shipped; Phase 3 register+parse tags (v1.3.39); reconcile still outstanding |
-| 5 — Overlapping A&D, full manifest, attachments | In Progress (attachment markers v1.3.39; full manifest still open) |
+| 5 — Overlapping A&D, full manifest, attachments | In Progress (purge card + manifest reasons v1.3.40; overlapping A&D still open) |
 | 6 — Persistent reviews / DB migrations / backups | Not Started |
 | 7 — Performance, updater, compliance-rule diff | Not Started |
 | 8 — Real-document / full-year Windows verification | Not Started |
-| 9 — Final EXE release packaging | Not Started |
+| 9 — Final EXE release packaging | In Progress (sales kit + assemble script v1.3.40; Windows EXE still built on owner PC) |
 
 ## Phase 0 / 1 — Handoff baseline
 
@@ -50,7 +50,7 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | Incoming check helper | Implemented / Requires Windows Verification | `incoming_check.py` (tkinter) |
 | Project finalization certification | Not Started | — |
 | Version selection vs A&D | Not Started / Outstanding | Noted in 1.3.23/24 |
-| Robust backup-folder eligibility filter | Not Started | Large-audit game plan |
+| Robust backup-folder eligibility filter | Implemented / Requires Windows Verification (v1.3.39–40) | Purge card + manifest reasons; owner filename dump still useful |
 | Cancelled-form defaulting (blank 36 or watermark) | Implemented / Requires Windows Verification | Owner confirmed blank 36 always cancelled |
 
 ## Compliance rules
