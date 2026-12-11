@@ -9,7 +9,7 @@ exec(_CODE, globals())
 
 
 # --- v1.3.35 patches ---------------------------------------------------------
-VERSION = "v1.3.35"
+VERSION = "v1.3.36"
 
 from ad_book_parser import dedupe_ad_records as _dedupe_ad_records
 
@@ -22,3 +22,218 @@ def detect_ad_date_bounds(ad_records):
     if isinstance(ad_records, list):
         ad_records[:] = deduped
     return _orig_detect_ad_date_bounds(ad_records)
+
+
+# --- v1.3.36 patches: activity ledger + Daily/Range Coverage ----------------
+try:
+    from activity_ledger import (
+        write_bulk_audit_event as _write_bulk_audit_event,
+        write_ffl_verify_event as _write_ffl_verify_event,
+        write_outgoing_verification_event as _write_outgoing_verification_event,
+    )
+except ImportError:
+    from parsers.activity_ledger import (
+        write_bulk_audit_event as _write_bulk_audit_event,
+        write_ffl_verify_event as _write_ffl_verify_event,
+        write_outgoing_verification_event as _write_outgoing_verification_event,
+    )
+
+try:
+    from activity_coverage_ui import open_activity_coverage as _open_activity_coverage
+except ImportError:
+    def _open_activity_coverage(parent, settings=None):
+        from tkinter import messagebox
+        messagebox.showerror(
+            "Coverage",
+            "activity_coverage_ui.py is missing from this install.",
+            parent=parent,
+        )
+
+
+_orig_finish_pipeline = AuditApp._finish_pipeline
+
+
+def _finish_pipeline_with_ledger(
+    self,
+    report_path,
+    forms,
+    results,
+    ad_records,
+    form4_records,
+    summary,
+    parsed_ad_path,
+):
+    """Preserve v1.3.35 finish behavior; add PII-free activity ledger writes."""
+    _orig_finish_pipeline(
+        self,
+        report_path,
+        forms,
+        results,
+        ad_records,
+        form4_records,
+        summary,
+        parsed_ad_path,
+    )
+    try:
+        settings = getattr(self, "_settings", {}) or {}
+        folder = settings.get("shared_audit_folder") or ""
+        store = settings.get("store_name") or ""
+        if not folder:
+            return
+        mode = getattr(self, "mode", "")
+        if mode == "bulk":
+            if getattr(summary, "project_provisional", False):
+                return
+            if getattr(summary, "failed_pdfs", None):
+                return
+            _write_bulk_audit_event(
+                folder,
+                store_name=store,
+                forms=forms,
+                summary=summary,
+                operator="",
+            )
+        elif mode == "single":
+            verifications = getattr(self, "verification_results", None) or []
+            if verifications:
+                _write_outgoing_verification_event(
+                    folder,
+                    store_name=store,
+                    verifications=verifications,
+                )
+    except Exception:
+        pass
+
+
+AuditApp._finish_pipeline = _finish_pipeline_with_ledger
+
+
+# FFL hook: wrap to capture verification window results for the activity ledger.
+def _ffl_run_verify_capture(self, to_verify):
+    win = SerialVerificationWindow(self, to_verify)
+    self.wait_window(win)
+    verifications = list(getattr(win, "verifications", []) or [])
+    try:
+        if verifications:
+            matched = sum(1 for v in verifications if v.get("match"))
+            total = len(verifications)
+            messagebox.showinfo(
+                "FFL Verification Complete",
+                f"{matched}/{total} serials verified as matching.\n"
+                + ("All good ✓" if matched == total else "Discrepancies found — review results."),
+                parent=self,
+            )
+    except Exception:
+        pass
+    try:
+        settings = getattr(self, "settings", {}) or {}
+        folder = settings.get("shared_audit_folder") or ""
+        store = settings.get("store_name") or ""
+        if folder and verifications:
+            _write_ffl_verify_event(
+                folder,
+                store_name=store,
+                verifications=verifications,
+            )
+    except Exception:
+        pass
+
+
+FflTransferWindow._run_verify = _ffl_run_verify_capture
+
+
+_orig_build_settings = SettingsWindow._build_settings
+
+
+def _build_settings_with_privacy_label(self):
+    _orig_build_settings(self)
+
+    def _walk(widget):
+        try:
+            kids = widget.winfo_children()
+        except Exception:
+            return
+        for child in kids:
+            try:
+                txt = child.cget("text")
+            except Exception:
+                txt = None
+            if txt == "Shared Audit Folder Path":
+                try:
+                    child.configure(text="Shared Audit Folder (Google Drive / network)")
+                except Exception:
+                    pass
+                # Privacy note directly under the label
+                try:
+                    note = tk.Label(
+                        child.master,
+                        text=(
+                            "Activity logs store store/computer/initials/serials/"
+                            "make-model/txn/pass-fail only — no buyer name, address, "
+                            "DOB, SSN, UPIN, or ID numbers."
+                        ),
+                        font=("Segoe UI", 8),
+                        bg=C_BG,
+                        fg=C_GREY,
+                        wraplength=440,
+                        justify="left",
+                    )
+                    # Pack after the title label
+                    note.pack(anchor="w", padx=30, pady=(0, 4))
+                    # Move note to just after this label in pack order
+                    try:
+                        note.pack_configure(after=child)
+                    except Exception:
+                        pass
+                except Exception:
+                    pass
+            _walk(child)
+
+    try:
+        _walk(self)
+    except Exception:
+        pass
+
+
+SettingsWindow._build_settings = _build_settings_with_privacy_label
+
+
+def _open_activity_coverage_from_app(self):
+    _open_activity_coverage(self.root, settings=getattr(self, "_settings", {}) or {})
+
+
+AuditApp._open_activity_coverage = _open_activity_coverage_from_app
+
+_orig_show_landing = AuditApp._show_landing
+
+
+def _show_landing_with_coverage_button(self):
+    _orig_show_landing(self)
+
+    def _retarget(widget):
+        try:
+            kids = widget.winfo_children()
+        except Exception:
+            return
+        for child in kids:
+            try:
+                txt = child.cget("text")
+            except Exception:
+                txt = None
+            if txt == "Audit Coverage Check":
+                try:
+                    child.configure(
+                        text="Daily / Range Coverage",
+                        command=self._open_activity_coverage,
+                    )
+                except Exception:
+                    pass
+            _retarget(child)
+
+    try:
+        _retarget(self.root)
+    except Exception:
+        pass
+
+
+AuditApp._show_landing = _show_landing_with_coverage_button

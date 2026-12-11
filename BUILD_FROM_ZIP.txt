@@ -1,7 +1,7 @@
-4473 Audit Tool — build notes (v1.3.35)
+4473 Audit Tool — build notes (v1.3.36)
 =======================================
 
-1. Unzip the source tree so main_app.py, parsers/, and config/ sit together.
+1. Unzip the source tree so main_app.py, parsers/, activity_coverage_ui.py, and config/ sit together.
 2. Use Python 3.13 on Windows with:
      pip install pdfplumber pyspellchecker pillow
 3. Smoke-run:
@@ -10,9 +10,13 @@
      pyinstaller --noconfirm --windowed --name 4473_Audit_Tool ^
        --add-data "config;config" main_app.py
 5. After packaging, set version.txt to the same tag as VERSION in main_app.py
-   (currently v1.3.35) before publishing the EXE.
+   (currently v1.3.36) before publishing the EXE.
+
+Shared Audit Folder / privacy:
+  See DATA_SECURITY.md — activity ledger events must stay PII-free.
 
 Regression checks before shipping:
-  python -m pytest tests/test_ad_ghost_dedupe_1335.py ^
+  python -m pytest tests/test_activity_ledger_1336.py ^
+    tests/test_ad_ghost_dedupe_1335.py ^
     tests/test_ad_4473_match_alignment_1333.py ^
     tests/test_audit_debug_export.py -q
