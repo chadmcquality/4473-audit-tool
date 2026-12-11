@@ -58,7 +58,7 @@ from license_manager import (
     needs_setup,
 )
 
-VERSION = "v1.3.41"
+VERSION = "v1.3.42"
 US_STATE_CODES = tuple("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split())
 
 # ── colours — dark high-tech theme ──────────────────────────────────────────
@@ -956,10 +956,16 @@ class SerialVerificationWindow(tk.Toplevel):
                 except Exception:
                     pass
             if not brady:
-                brady = rec.brady_transfer_allowed_date()
+                try:
+                    _s = load_settings(APP_DIR)
+                    brady = rec.brady_transfer_allowed_date(
+                        open_weekdays=_s.get("open_weekdays"),
+                    )
+                except Exception:
+                    brady = rec.brady_transfer_allowed_date()
             today = _date.today()
             if status == "open":
-                tag = "OPEN (No NICS response within 3 business days)"
+                tag = "OPEN (No NICS response within open-day window)"
             else:
                 tag = "DELAYED"
             if brady:
@@ -1273,7 +1279,11 @@ class NicsCheckWindow(tk.Toplevel):
 
             # Delayed Brady window
             if r.status.lower() == "delayed":
-                brady = r.brady_transfer_allowed_date()
+                try:
+                    _s = load_settings(APP_DIR)
+                    brady = r.brady_transfer_allowed_date(open_weekdays=_s.get("open_weekdays"))
+                except Exception:
+                    brady = r.brady_transfer_allowed_date()
                 if brady:
                     today = _date.today()
                     if today >= brady:
@@ -1476,6 +1486,51 @@ class SettingsWindow(tk.Toplevel):
         tk.Button(f2, text="Browse", font=("Segoe UI", 9), cursor="hand2",
                   command=self._browse_folder).pack(side="left", padx=6)
 
+        tk.Label(self, text="Days FFL / State offices are open (Brady delay counting)",
+                 font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
+        tk.Label(
+            self,
+            text="Only checked weekdays count toward 3-day Brady and under-21 10-day delays.\n"
+                 "Example: closed Sunday — Thu delay → Fri=1, Mon=2, Tue=3, Wed allowed.",
+            font=("Segoe UI", 8), bg=C_BG, fg=C_GREY, justify="left",
+        ).pack(anchor="w", padx=30)
+        from open_days import WEEKDAY_NAMES, normalize_open_weekdays
+        open_set = set(normalize_open_weekdays(s.get("open_weekdays")))
+        self._open_day_vars = []
+        odrow = tk.Frame(self, bg=C_BG); odrow.pack(anchor="w", padx=30, pady=4)
+        for i, name in enumerate(WEEKDAY_NAMES):
+            var = tk.BooleanVar(value=(i in open_set))
+            self._open_day_vars.append(var)
+            tk.Checkbutton(
+                odrow, text=name, variable=var, font=("Segoe UI", 9),
+                bg=C_BG, fg=C_DARK, selectcolor=C_CARD,
+                activebackground=C_BG, activeforeground=C_DARK,
+            ).pack(side="left", padx=2)
+
+        tk.Label(self, text="Shared settings profiles (push to one / all stores)",
+                 font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
+        tk.Label(
+            self,
+            text="Publishes syncable settings (open days, Form4 toggle, workers, support text, …)\n"
+                 "to Shared Audit Folder → settings_profiles/. Does NOT sync passwords, license, FFL/EIN, or PC paths.",
+            font=("Segoe UI", 8), bg=C_BG, fg=C_GREY, justify="left",
+        ).pack(anchor="w", padx=30)
+        prow = tk.Frame(self, bg=C_BG); prow.pack(anchor="w", padx=30, pady=4)
+        tk.Button(prow, text="Publish to ALL stores", font=("Segoe UI", 9), cursor="hand2",
+                  command=lambda: self._publish_settings("all")).pack(side="left", padx=4)
+        tk.Button(prow, text="Publish to THIS store", font=("Segoe UI", 9), cursor="hand2",
+                  command=lambda: self._publish_settings("store")).pack(side="left", padx=4)
+        tk.Button(prow, text="Pull updates now", font=("Segoe UI", 9), cursor="hand2",
+                  command=self._pull_settings).pack(side="left", padx=4)
+        applied = s.get("applied_settings_profile_version", 0) or 0
+        local_v = s.get("settings_profile_version", 0) or 0
+        self._profile_lbl = tk.Label(
+            self,
+            text=f"Local profile v{local_v} · applied v{applied}",
+            font=("Segoe UI", 8), bg=C_BG, fg=C_GREY,
+        )
+        self._profile_lbl.pack(anchor="w", padx=30)
+
         tk.Label(self, text="FFL number (matched to Box 33 on every form)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
         self._ffl_var = tk.StringVar(value=s.get("ffl_number", ""))
@@ -1574,6 +1629,54 @@ class SettingsWindow(tk.Toplevel):
         if path:
             self._support_guides_var.set(path)
 
+    def _publish_settings(self, target: str):
+        # Persist current UI values first (open days etc.) then publish.
+        self._settings["open_weekdays"] = [i for i, v in enumerate(self._open_day_vars) if v.get()]
+        self._settings["shared_audit_folder"] = self._folder_var.get().strip()
+        self._settings["store_name"] = self._store_var.get().strip()
+        self._settings["business_state"] = self._business_state_var.get().strip().upper()
+        self._settings["require_form4_for_nfa"] = bool(self._vars.get("require_form4_for_nfa").get()) if "require_form4_for_nfa" in self._vars else True
+        self._settings["support_contact"] = self._support_contact_var.get().strip()
+        self._settings["support_guides_path"] = self._support_guides_var.get().strip()
+        self._settings["support_remote_url"] = self._support_remote_var.get().strip()
+        try:
+            from settings_sync import publish_profile
+            path = publish_profile(
+                self._settings.get("shared_audit_folder", ""),
+                self._settings,
+                target=target,
+            )
+            save_settings(self.app_dir, self._settings)
+            if self.on_save:
+                self.on_save(self._settings)
+            messagebox.showinfo(
+                "Settings published",
+                f"Published profile v{self._settings.get('settings_profile_version')} to:\n{path}",
+                parent=self,
+            )
+            self._profile_lbl.config(
+                text=f"Local profile v{self._settings.get('settings_profile_version', 0)} · "
+                     f"applied v{self._settings.get('applied_settings_profile_version', 0)}"
+            )
+        except Exception as exc:
+            messagebox.showerror("Publish failed", str(exc), parent=self)
+
+    def _pull_settings(self):
+        folder = self._folder_var.get().strip() or self._settings.get("shared_audit_folder", "")
+        try:
+            from settings_sync import apply_remote_profiles
+            result = apply_remote_profiles(self._settings, folder)
+            if result.get("updated"):
+                save_settings(self.app_dir, self._settings)
+                if self.on_save:
+                    self.on_save(self._settings)
+                messagebox.showinfo("Settings updated", result.get("message", "Updated."), parent=self)
+                self._build_settings()
+            else:
+                messagebox.showinfo("Settings", result.get("message", "No updates."), parent=self)
+        except Exception as exc:
+            messagebox.showerror("Pull failed", str(exc), parent=self)
+
     def _probe_workers(self):
         from worker_tuning import probe_bulk_workers, clamp_bulk_workers
         self._workers_hint.config(text="Probing this PC…")
@@ -1596,6 +1699,14 @@ class SettingsWindow(tk.Toplevel):
         s["business_state"] = self._business_state_var.get().strip().upper()
         s["store_name"]          = self._store_var.get().strip()
         s["shared_audit_folder"] = self._folder_var.get().strip()
+        s["open_weekdays"] = [i for i, v in enumerate(self._open_day_vars) if v.get()]
+        if not s["open_weekdays"]:
+            messagebox.showerror(
+                "Open days",
+                "Select at least one open weekday for Brady delay counting.",
+                parent=self,
+            )
+            return
         s["ffl_number"] = self._ffl_var.get().strip()
         s["ein_number"] = self._ein_var.get().strip()
         s["pc_role"] = self._pc_role_var.get().strip() or "daily_use"
@@ -2136,6 +2247,16 @@ class AuditApp:
         self._settings     = load_settings(APP_DIR)
         self._update_banner = None   # holds the banner frame when update available
         self._license_info = None
+        # Soft-pull shared settings profiles (open days, toggles, …) if Shared folder set
+        try:
+            from settings_sync import apply_remote_profiles
+            folder = self._settings.get("shared_audit_folder", "")
+            if folder:
+                result = apply_remote_profiles(self._settings, folder)
+                if result.get("updated"):
+                    save_settings(APP_DIR, self._settings)
+        except Exception:
+            pass
 
         if not self._run_startup_gates():
             return
@@ -3004,6 +3125,7 @@ class AuditApp:
                 business_state=self._settings.get("business_state", "AZ"),
                 configured_ffl=self._settings.get("ffl_number", ""),
                 require_form4_for_nfa=bool(self._settings.get("require_form4_for_nfa", True)),
+                open_weekdays=self._settings.get("open_weekdays"),
             )
             forms.append(form)
             results.append(result)

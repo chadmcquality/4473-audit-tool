@@ -90,6 +90,11 @@ Nontransfer red **INCOMPLETE** watermark (`form.nontransfer_watermark`) influenc
 | `firearm_field_extraction_incomplete` | potential | Sec A | Manufacturer/caliber incomplete | `audit_engine` |
 | `disposition_date_mismatch` | actual | 36 / A&D | Box 36 ≠ A&D disposition date | `audit_engine` |
 | `name_address_mismatch_ad_book` | actual | 9/10 / A&D | Name/address mismatch vs disposition | `audit_engine` / name helpers |
+| `brady_early_transfer` | actual | 27/36 | Box 36 before earliest date after **3 open days** from 27.a (Settings open weekdays; closed days excluded) when delayed / no-response path | `audit_engine` + `open_days` (v1.3.42; owner-directed) |
+| `brady_under21_early_transfer` | actual | 27.d/36 | Box 36 before earliest date after **10 open days** from 27.a when under-21 additional delay notice / 10-day no-response checked | `audit_engine` + `open_days` (v1.3.42; owner-directed) |
+| `brady_delay_window_ok` | info | 27/36 | Transfer on/after allowed open-day date | `audit_engine` |
+| `brady_under21_notice_with_proceed` | info | 27.d | Under-21 notice present but later Proceed/Overturned recorded | `audit_engine` |
+| `parse_coverage_gaps` | info | various | Expected questions/boxes not extracted — verify on PDF; does not fail form | `parse_coverage` via engine |
 
 Additional reconciliation messages (unmatched A&D reasons, 3310 missing/found, duplicate NTN warnings, version warnings) are produced in `batch_summary.py` / `report_generator.py` and should be treated as part of the audit output contract. Changing their pass/fail meaning also requires approval when they drive compliance decisions.
 

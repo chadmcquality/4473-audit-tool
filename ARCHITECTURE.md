@@ -25,6 +25,9 @@
 │   ├── form4_parser.py
 │   ├── form3310_parser.py
 │   ├── nics_parser.py
+│   ├── open_days.py         # Brady / under-21 open-weekday calendar math
+│   ├── settings_sync.py     # Versioned settings_profiles via Shared folder
+│   ├── parse_coverage.py    # Expected questions/boxes inventory + gaps
 │   ├── pre_submit.py
 │   ├── spell_check.py
 │   ├── audit_log.py         # Shared-folder coverage log writer

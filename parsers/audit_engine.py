@@ -427,7 +427,8 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
               form4_records: list = None, business_state: str = "AZ",
               *,
               configured_ffl: str = "",
-              require_form4_for_nfa: bool = True) -> AuditResult:
+              require_form4_for_nfa: bool = True,
+              open_weekdays=None) -> AuditResult:
     """
     form: Form4473 instance
     ad_records: list[ADRecord] - the candidate A&D rows for this transaction
@@ -448,9 +449,19 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
     require_form4_for_nfa: Settings toggle. True = Form 4 required for NFA /
                 Box 28 items. False = treat like handgun (21+, same-state,
                 CWP or NICS) and do not raise Form 4 missing findings.
+    open_weekdays: weekdays the FFL/State offices are open (0=Mon…6=Sun).
+                Used for Brady 3-day and under-21 10-day delay windows.
     """
     business_state = (business_state or "AZ").upper()
     rules = rules or load_rules()
+    from open_days import (
+        normalize_open_weekdays, DEFAULT_OPEN_WEEKDAYS,
+        standard_brady_allowed_date, under21_additional_delay_allowed_date,
+        parse_date as _parse_open_date, open_days_label,
+    )
+    open_weekdays = normalize_open_weekdays(
+        open_weekdays if open_weekdays is not None else DEFAULT_OPEN_WEEKDAYS
+    )
     buyer_full_name = f"{form.last_name} {form.first_name} {form.middle_name}".strip()
     result = AuditResult(transaction_number=form.transaction_number or form.source_filename, buyer_name=buyer_full_name)
 
@@ -729,6 +740,75 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
                 f"should never contain spaces. This may indicate a transcription error.",
                 "27b"
             ))
+
+    # ---- Brady / under-21 delay windows vs Box 36 (open days from Settings) ----
+    # Transfer before the allowed open-day date is an Actual Error when the
+    # form used a delay / no-response path (not an immediate Proceed).
+    _final = _norm(_final_nics_response(form))
+    _delayed_initial = _norm(form.box27c_response) == "DELAYED"
+    _no_resp_3 = "NO RESPONSE WITHIN 3" in _norm(form.box27d_response)
+    _u21_notice = bool(getattr(form, "box27d_under21_delay_notice", False))
+    _u21_no_resp_10 = bool(getattr(form, "box27d_under21_no_response_10_days", False))
+    _proceed_later = _final in ("PROCEED", "OVERTURNED")
+    if (
+        form.box36_date_transferred
+        and form.box27a_date_transmitted
+        and (_delayed_initial or _no_resp_3 or _u21_notice or _u21_no_resp_10)
+        and not _proceed_later
+    ):
+        xfer = _parse_open_date(form.box36_date_transferred)
+        contact = _parse_open_date(form.box27a_date_transmitted)
+        if xfer and contact:
+            if _u21_notice or _u21_no_resp_10:
+                allowed = under21_additional_delay_allowed_date(contact, open_weekdays)
+                window_label = "10 open days (under-21 additional delay)"
+                code = "brady_under21_early_transfer"
+            else:
+                allowed = standard_brady_allowed_date(contact, open_weekdays)
+                window_label = "3 open days (Brady / no NICS response)"
+                code = "brady_early_transfer"
+            if allowed and xfer < allowed:
+                result.findings.append(Finding(
+                    "actual_error", code,
+                    f"Box 36 transfer date ({form.box36_date_transferred}) is before the "
+                    f"earliest allowed date {allowed.strftime('%m/%d/%Y')} after {window_label} "
+                    f"from Box 27.a ({form.box27a_date_transmitted}). "
+                    f"Open days counted: {open_days_label(open_weekdays)} "
+                    f"(closed weekdays are excluded).",
+                    "27/36",
+                ))
+            elif allowed and (_no_resp_3 or _u21_no_resp_10 or _delayed_initial):
+                result.findings.append(Finding(
+                    "info", "brady_delay_window_ok",
+                    f"Delay window OK — transfer {form.box36_date_transferred} is on/after "
+                    f"allowed {allowed.strftime('%m/%d/%Y')} ({window_label}; "
+                    f"open {open_days_label(open_weekdays)}).",
+                    "27/36",
+                ))
+    elif _u21_notice and form.box36_date_transferred and form.box27a_date_transmitted and _proceed_later:
+        # Proceed later still fine; note under-21 notice was recorded
+        result.findings.append(Finding(
+            "info", "brady_under21_notice_with_proceed",
+            "Box 27.d under-21 additional delay notice is marked, but a later Proceed/"
+            "Overturned response is also recorded — Proceed controls the transfer.",
+            "27d",
+        ))
+
+    # ---- Parse coverage summary (informational — does not fail the form) ----
+    try:
+        from parse_coverage import coverage_summary
+        cov = coverage_summary(form)
+        if cov.get("gaps"):
+            labels = ", ".join(g["label"] for g in cov["gaps"][:8])
+            more = f" (+{len(cov['gaps'])-8} more)" if len(cov["gaps"]) > 8 else ""
+            result.findings.append(Finding(
+                "info", "parse_coverage_gaps",
+                f"Parse coverage: {cov['ok']}/{cov['checked']} expected fields extracted. "
+                f"Blank/unreadable: {labels}{more}. Verify on the original PDF.",
+                "",
+            ))
+    except Exception:
+        pass
 
     # ---- ID type / number / expiration (Box 26.a) ----
     from form4473_parser import normalize_id_type_text

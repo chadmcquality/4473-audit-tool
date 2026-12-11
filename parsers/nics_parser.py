@@ -56,27 +56,39 @@ class NicsRecord:
                 continue
         return None
 
-    def brady_transfer_allowed_date(self):
+    def brady_transfer_allowed_date(self, open_weekdays=None, *, under21_additional_delay: bool = False):
         """
-        For a Delayed transaction: the earliest date transfer is legally allowed
-        under Brady (3 business days Mon-Sat from the NICS created date).
-        Returns a date object or None.
+        For a Delayed transaction: earliest date transfer is legally allowed.
+        Counts open weekdays from Settings (default Mon–Sat). Under-21
+        additional delay uses 10 open days from NICS contact (BSCA).
         """
         created = self.created_date_obj()
         if not created:
             return None
-        d = created.date()
-        bd_count = 0
-        while bd_count < 3:
+        try:
+            from open_days import (
+                normalize_open_weekdays, DEFAULT_OPEN_WEEKDAYS,
+                standard_brady_allowed_date, under21_additional_delay_allowed_date,
+            )
+            days = normalize_open_weekdays(
+                open_weekdays if open_weekdays is not None else DEFAULT_OPEN_WEEKDAYS
+            )
+            if under21_additional_delay:
+                return under21_additional_delay_allowed_date(created.date(), days)
+            return standard_brady_allowed_date(created.date(), days)
+        except Exception:
+            # Fallback: legacy Mon–Sat / Sunday skip
+            d = created.date()
+            bd_count = 0
+            need = 10 if under21_additional_delay else 3
+            while bd_count < need:
+                d += timedelta(days=1)
+                if d.weekday() != 6:
+                    bd_count += 1
             d += timedelta(days=1)
-            if d.weekday() != 6:   # skip Sunday
-                bd_count += 1
-        # Transfer is ALLOWED on the day AFTER the 3rd business day
-        # (Mon submitted -> Tue=1, Wed=2, Thu=3 -> transfer allowed Fri)
-        d += timedelta(days=1)
-        while d.weekday() == 6:   # skip Sunday
-            d += timedelta(days=1)
-        return d
+            while d.weekday() == 6:
+                d += timedelta(days=1)
+            return d
 
     def buyer_name(self):
         parts = [self.last_name, self.first_name]

@@ -43,6 +43,12 @@ _DEFAULTS = {
     # Password: empty settings_password_hash means factory default ai4473.
     "settings_password_hash":   "",
     "settings_recovery_hash":   "",
+    # Weekdays the FFL / State offices are open (0=Mon … 6=Sun). Brady delays
+    # and under-21 10-day windows count only these days.
+    "open_weekdays":            [0, 1, 2, 3, 4, 5],  # Mon–Sat default
+    # Shared settings profile versioning (see parsers/settings_sync.py).
+    "settings_profile_version": 0,
+    "applied_settings_profile_version": 0,
 }
 
 

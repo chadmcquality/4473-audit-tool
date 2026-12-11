@@ -1,6 +1,6 @@
 # PawnCo 4473 Audit Tool
 
-**Version:** 1.3.41  
+**Version:** 1.3.42  
 **Type:** Local Windows compliance review tool (Python / Tkinter / PyInstaller)
 
 Fully offline ATF Form 4473 and A&D book audit helper for PawnCo FFLs. It parses Bravo-exported PDFs on the local computer, cross-checks them against the A&D book, and produces an HTML report of Actual Errors, Potential Errors, and informational findings.

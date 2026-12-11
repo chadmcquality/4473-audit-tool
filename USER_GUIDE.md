@@ -94,14 +94,22 @@ Reports from incremental projects are **provisional** until coverage is verified
 
 Opening original PDFs and linking to A&D pages is supported when paths are valid on that computer.
 
-## Settings highlights (v1.3.41)
+## Settings highlights (v1.3.42)
 
+- **Days open** — weekdays the FFL is open. Brady (3 open days) and under-21 additional delay (10 open days) count only these days; closed days are skipped. Default Mon–Sat.
+- **Publish / Pull settings** — with Shared Audit Folder set: **Publish to ALL stores** or **Publish to THIS store** writes a versioned profile under `settings_profiles/`. Other PCs pull on startup or via **Check for settings updates**. Does not sync passwords, license, FFL/EIN, or PC-specific paths.
 - **FFL number** / **EIN** — FFL is matched to Box 33 on every form (mismatch = Actual Error).
 - **Require Form 4 for NFA** — checked = Form 4 required; unchecked = treat like handgun (21+, same-state, CWP or NICS).
 - **PC role** — `daily_use` vs `backup_hub` (label only; does not block features).
 - **Master Audit Folder** — optional local copies of reports, debug JSON, and rule feedback.
 - **Support fields** — contact, guides path, TeamViewer/remote URL.
 - **Password** — change Settings password; set a recovery PIN for Forgot password. Factory default until changed: `ai4473`.
+
+## Brady / under-21 delay (v1.3.42)
+
+- Standard delay / “no response within 3 business days”: transfer allowed on the **4th open day** after Box 27.a contact (contact day not counted).
+- Box 27.d **Notice of additional delay … under 21**: **10 open days** after 27.a, then next open day. Transfer before that date → Actual Error.
+- Informational parse-coverage note lists blank/unreadable questions and boxes; it does not by itself fail the audit.
 
 ## Serial number search
 

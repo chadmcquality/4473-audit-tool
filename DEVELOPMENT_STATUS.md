@@ -2,7 +2,7 @@
 
 **Baseline version:** 1.3.30  
 **Last updated:** 2026-12-11 (America/Phoenix)  
-**Phase:** v1.3.41 Support / master folder / FFL·EIN / Form4 toggle / 3310.12. Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
+**Phase:** v1.3.42 open-day Brady / under-21 27.d / settings sync / parse coverage (on top of v1.3.41 Support/FFL/Form4/3310.12). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
 
 Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
 
@@ -52,6 +52,9 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | Version selection vs A&D | Not Started / Outstanding | Noted in 1.3.23/24 |
 | Robust backup-folder eligibility filter | Implemented / Requires Windows Verification (v1.3.39–40) | Purge card + manifest reasons; owner filename dump still useful |
 | Cancelled-form defaulting (blank 36 or watermark) | Implemented / Requires Windows Verification | Owner confirmed blank 36 always cancelled |
+| Open-day Brady + under-21 27.d delay | Implemented / Tested (unit) / Requires Windows Verification | v1.3.42; Settings days-open; Single+Bulk |
+| Versioned settings publish/pull | Implemented / Tested (unit) | Shared folder `settings_profiles/` |
+| Parse coverage info finding | Implemented / Tested (unit) | Does not fail form |
 
 ## Compliance rules
 

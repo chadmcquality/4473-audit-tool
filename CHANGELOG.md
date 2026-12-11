@@ -2,6 +2,14 @@
 
 Consolidated from archived per-release notes in `docs/history/`. Missing history was not invented.
 
+## 1.3.42 — Open-day Brady / under-21 delay, settings sync, parse coverage
+
+- **Box 27.d under-21 additional delay:** parse notice checkbox + dates; **10 open days** from Box 27.a then next open day = earliest release (Actual Error if Box 36 is earlier).
+- **Brady / no-response 3-day window** now counts **Settings → Days open** only (closed weekdays excluded). Example: Thursday delay, closed Sunday → Tuesday allowed. Same logic in NICS paste helpers.
+- **Settings sync:** Publish to ALL stores or THIS store writes versioned JSON under Shared Audit Folder → `settings_profiles/`. Soft-pull on startup + Pull button. Syncs open days / toggles / workers / support text — **not** passwords, license, FFL/EIN, or PC paths.
+- **Parse coverage:** informational finding listing expected questions/boxes that did not extract (does not fail the form).
+- Applies to **Single Form and Bulk**. Tests: `tests/test_brady_open_days_1342.py`.
+
 ## 1.3.41 — Support tab, master folder, FFL/EIN, Form 4 toggle, 3310.12
 
 - **Support** landing button: contact, guides path, TeamViewer/remote URL, open Master Audit Folder, revert previous EXE (`4473_Audit_Tool.prev.exe` kept on update).

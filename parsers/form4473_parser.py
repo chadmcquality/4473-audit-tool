@@ -84,6 +84,14 @@ class Form4473:
     box27d_used: bool = False
     box27d_response: str = ""
     box27d_response_date: str = ""
+    # BSCA under-21 additional delay (Box 27.d)
+    box27d_under21_delay_notice: bool = False
+    box27d_under21_notice_date: str = ""  # date notice received
+    box27d_under21_may_transfer_date: str = ""  # optional date on form
+    box27d_under21_no_response_10_days: bool = False
+
+    # Section B certification questions 21.a–21.n → {"21a": "Yes"|"No"|""}
+    question_answers: dict = field(default_factory=dict)
 
     box28_nfa_exempt: bool = False
 
@@ -795,8 +803,42 @@ def normalize_id_type_text(value: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def _parse_certification_questions(text: str, form: Form4473) -> None:
+    """Best-effort Yes/No extraction for questions 21.a–21.n (English/Spanish)."""
+    answers = {}
+    # Bravo e4473 often prints: "21.a. ...\nX Yes   No" or "Yes  X No"
+    for letter in list("abcdefghijklmn"):
+        key = f"21{letter}"
+        # Slice from this question to the next question / Box 22 / Section C
+        nxt = letter.encode()[0] + 1
+        next_letter = chr(nxt) if nxt <= ord("n") else None
+        if next_letter:
+            boundary = rf"(?=21\.{next_letter}\.|22\.|Section C|Secci[oó]n C|$)"
+        else:
+            boundary = rf"(?=22\.|Section C|Secci[oó]n C|$)"
+        block_m = re.search(
+            rf"21\.{letter}\.[\s\S]{{0,500}}?{boundary}",
+            text,
+            re.IGNORECASE,
+        )
+        if not block_m:
+            continue
+        block = block_m.group(0)
+        if re.search(r"X\s*Yes|X\s*S[ií]\b", block, re.IGNORECASE):
+            answers[key] = "Yes"
+        elif re.search(r"X\s*No|X\s*No\b", block, re.IGNORECASE):
+            answers[key] = "No"
+        elif re.search(r"\bYes\s+X\b|\bS[ií]\s+X\b", block, re.IGNORECASE):
+            answers[key] = "Yes"
+        elif re.search(r"\bNo\s+X\b", block, re.IGNORECASE):
+            answers[key] = "No"
+    form.question_answers = answers
+
+
 def _parse_page2(page, text: str, form: Form4473):
     is_spanish = "Secci" in text and ("Fecha de certificación" in text or "27.a. Incluya" in text)
+
+    _parse_certification_questions(text, form)
 
     # Box 23 certification date — layout-tolerant (shared line with Box 22, etc.)
     form.box23_certification_date = _extract_mdy_near_label(
@@ -953,6 +995,59 @@ def _parse_page3(page, text: str, form: Form4473):
         if re.search(r"X\s*\n?\s*No response was provided within 3 business days", text):
             form.box27d_used = True
             form.box27d_response = "No response within 3 business days"
+
+    # Under-21 additional delay notice (BSCA) — may appear with or without other 27.d marks
+    u21 = re.search(
+        r"X\s*\n?\s*Notice of additional delay of transferee under\s*21"
+        r".{0,80}?received on\s*"
+        r"(?:\(date\))?\s*"
+        r"(\d{1,2}/\d{1,2}/\d{2,4})?",
+        text,
+        re.IGNORECASE | re.DOTALL,
+    )
+    if not u21:
+        # Checked line without requiring the trailing date on the same match
+        if re.search(
+            r"X\s*\n?\s*Notice of additional delay of transferee under\s*21",
+            text,
+            re.IGNORECASE,
+        ):
+            form.box27d_under21_delay_notice = True
+            form.box27d_used = True
+            date_near = re.search(
+                r"Notice of additional delay of transferee under\s*21.{0,120}?"
+                r"(\d{1,2}/\d{1,2}/\d{2,4})",
+                text,
+                re.IGNORECASE | re.DOTALL,
+            )
+            if date_near:
+                form.box27d_under21_notice_date = date_near.group(1)
+    else:
+        form.box27d_under21_delay_notice = True
+        form.box27d_used = True
+        if u21.group(1):
+            form.box27d_under21_notice_date = u21.group(1)
+
+    may_xfer = re.search(
+        r"Notice of additional delay of transferee under\s*21.{0,200}?"
+        r"(?:Transfer of the firearm may occur on|may be transferred on)\s*"
+        r"(\d{1,2}/\d{1,2}/\d{2,4})",
+        text,
+        re.IGNORECASE | re.DOTALL,
+    )
+    if may_xfer:
+        form.box27d_under21_may_transfer_date = may_xfer.group(1)
+
+    if re.search(
+        r"X\s*\n?\s*No response was provided within\s*10\s*business days"
+        r".{0,160}?under\s*21",
+        text,
+        re.IGNORECASE | re.DOTALL,
+    ):
+        form.box27d_under21_no_response_10_days = True
+        form.box27d_used = True
+        if not form.box27d_response:
+            form.box27d_response = "No response within 10 business days (under 21)"
 
     box28_block_match = re.search(r"28\.\s*(.*?)29\.", text, re.DOTALL)
     if box28_block_match and re.search(r"^\s*X\s*$", box28_block_match.group(1), re.MULTILINE):

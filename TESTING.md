@@ -54,6 +54,7 @@ PYTHONPATH=parsers:. python -c "from tests.test_workers_1322 import test_ten_wor
 | `test_report_filters_1327.py` | HTML Find & Filter controls |
 | `test_gunbook_beta_phase1.py` | Beta workspace CRUD + A&D count/hash |
 | `test_support_master_1341.py` | Support/master folder, FFL match, Form4 toggle, 3310.12, password |
+| `test_brady_open_days_1342.py` | Open-day Brady math, under-21 27.d parse/audit, settings sync, parse coverage |
 
 ## Synthetic fixtures
 
