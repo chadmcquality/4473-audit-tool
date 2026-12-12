@@ -1,8 +1,8 @@
 # DEVELOPMENT_STATUS.md — Master checklist
 
 **Baseline version:** 1.3.30  
-**Last updated:** 2026-12-11 (America/Phoenix)  
-**Phase:** v1.3.43 blank Section A firearm type Potential Error (on top of v1.3.42 open-day Brady / settings sync / parse coverage). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
+**Last updated:** 2026-12-12 (America/Phoenix)  
+**Phase:** v1.3.44 sell-package compliance disclaimer (on top of v1.3.43 blank firearm type). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
 
 Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
 
@@ -18,7 +18,7 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | 6 — Persistent reviews / DB migrations / backups | Not Started |
 | 7 — Performance, updater, compliance-rule diff | Not Started |
 | 8 — Real-document / full-year Windows verification | Not Started |
-| 9 — Final EXE release packaging | In Progress (sales kit + assemble script v1.3.40; Windows EXE still built on owner PC) |
+| 9 — Final EXE release packaging | In Progress (sales kit + compliance disclaimer surfaces v1.3.44; Windows EXE still built on owner PC) |
 
 ## Phase 0 / 1 — Handoff baseline
 
@@ -56,6 +56,7 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | Versioned settings publish/pull | Implemented / Tested (unit) | Shared folder `settings_profiles/` |
 | Parse coverage info finding | Implemented / Tested (unit) | Does not fail form |
 | Blank Section A firearm type Potential Error | Implemented / Tested (unit) | v1.3.43; completed transfers only; no 4473↔A&D type mismatch |
+| Sell-package compliance disclaimer surfaces | Implemented / Tested (unit) | v1.3.44; Terms / wizard / About DISCLAIMER / landing / report footer / CUSTOMER_README |
 
 ## Compliance rules
 

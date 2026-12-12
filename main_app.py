@@ -58,7 +58,7 @@ from license_manager import (
     needs_setup,
 )
 
-VERSION = "v1.3.43"
+VERSION = "v1.3.44"
 US_STATE_CODES = tuple("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split())
 
 # ── colours — dark high-tech theme ──────────────────────────────────────────
@@ -2446,6 +2446,13 @@ class AuditApp:
             "Local-only compliance checks. Customer/firearm records stay on this PC.",
             "Do not send real 4473/A&D PDFs to AI tools or cloud OCR.",
             "",
+            "DISCLAIMER",
+            "Helper / double-check only — not legal advice.",
+            "You remain responsible for federal, state, and local law.",
+            "Always fully review the original 4473; missed errors remain yours.",
+            "Completed NICS/POC (or valid exemption) required before firearm release.",
+            "Software is provided AS IS; authors are NOT LIABLE.",
+            "",
             f"Store: {self._settings.get('store_name') or '(not set)'}",
             f"License: {info.get('reason') or 'n/a'}",
         ]
@@ -2474,6 +2481,11 @@ class AuditApp:
         tk.Label(
             self.root, text=self._license_banner_text(),
             bg=C_BG, fg=C_BLUE, font=("Segoe UI", 8),
+        ).pack(pady=(0, 2))
+        tk.Label(
+            self.root,
+            text="Helper tool only — you must know the law. Double-check aid; always review the original 4473; background check required before release.",
+            bg=C_BG, fg=C_GREY, font=("Segoe UI", 8), wraplength=620,
         ).pack(pady=(0, 4))
         grid = tk.Frame(self.root, bg=C_BG)
         grid.pack(fill="both", expand=True, padx=18, pady=8)

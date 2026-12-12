@@ -333,7 +333,8 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
 <div class="container">
   <h1>4473 / A&amp;D Compliance Audit Report</h1>
   <div class="meta">Generated {generated_at} &nbsp;|&nbsp; A&amp;D date range covered: {_esc(summary.ad_date_range)}
-  &nbsp;|&nbsp; © PawnCo · Local compliance report — keep customer PDFs on this PC</div>
+  &nbsp;|&nbsp; © PawnCo · Local compliance report — keep customer PDFs on this PC
+  &nbsp;|&nbsp; Helper tool only — not legal advice. Background check required before release. Authors not liable. See TERMS_OF_USE.md</div>
   <nav class="report-jump" aria-label="Jump to section">
     <span style="font-size:11px;color:#57606a;margin-right:4px;">Jump:</span>
     <a href="#find-filter-card">Find &amp; Filter</a>

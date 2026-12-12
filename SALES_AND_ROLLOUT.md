@@ -49,9 +49,21 @@ Do **not** include: Python source, `tools/issue_license.py`, signing secrets, re
 - Do not ask stores to paste real 4473 text into chat / AI tools
 - For noisy bulk dumps: use Eligibility / Purge section in the HTML report + file manifest
 
+## Customer legal disclaimer (required)
+
+Before / with every sale, customers must accept that:
+
+- The FFL remains responsible for **federal, state, and local** law
+- The app is a **helper / double-check only** — **not legal advice**
+- They must **always fully review the original 4473**; missed errors remain theirs
+- A completed **NICS/POC background check** (or valid exemption) is required **before release**; the tool does **not** authorize transfers
+- Software is **AS IS**; authors are **NOT LIABLE**
+
+Surfaces that carry this language: first-run `setup_wizard` Terms checkbox + `TERMS_SHORT`, `TERMS_OF_USE.md`, About **DISCLAIMER** block, landing helper-tool line ("you must know the law"), HTML report footer, and `packaging/CUSTOMER_README.txt` (**IMPORTANT — YOUR RESPONSIBILITY**).
+
 ## Related docs
 
 - `COMMERCIAL_PROTECTION.md` — anti-copy practical limits
-- `TERMS_OF_USE.md` — customer terms (no reverse engineer / AI clone)
+- `TERMS_OF_USE.md` — customer terms (compliance disclaimer + no reverse engineer / AI clone)
 - `BUILD_AND_UPDATE.md` — Windows build
 - `DATA_SECURITY.md` — local-only compliance data

@@ -2,6 +2,17 @@
 
 Consolidated from archived per-release notes in `docs/history/`. Missing history was not invented.
 
+## 1.3.44 — Sell-package compliance disclaimer
+
+- Expanded `TERMS_OF_USE.md`: compliance responsibility (FFL / federal-state-local; helper only; not legal advice; fully review original 4473; missed errors remain yours), background checks before release, AS IS / not liable.
+- First-run wizard: larger window; `TERMS_SHORT` opens with **COMPLIANCE DISCLAIMER**; checkbox covers compliance responsibility + background-check + no copying.
+- Customer package README: **IMPORTANT — YOUR RESPONSIBILITY** block.
+- About **DISCLAIMER** block; landing helper-tool line ("you must know the law") under license banner.
+- HTML report footer: helper tool / not legal advice / background check / not liable / `TERMS_OF_USE.md`.
+- `SALES_AND_ROLLOUT.md` customer legal disclaimer section.
+- Tests: `tests/test_sell_disclaimer_1344.py` (file reads only; no tkinter import of `setup_wizard`).
+- No compliance-flag / severity changes.
+
 ## 1.3.43 — Blank Section A firearm type is a Potential Error
 
 - **Owner-directed:** on completed transfers (Single Form and Bulk), a blank Section A firearm type (pistol/revolver/rifle/shotgun/suppressor/etc.) is a **Potential Error** (`firearm_type_blank`), even when the A&D type is also blank.

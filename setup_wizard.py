@@ -16,11 +16,15 @@ C_CARD = "#161b22"
 C_BORDER = "#30363d"
 
 TERMS_SHORT = (
-    "This software is licensed for authorized use only. You may not copy, resell, "
-    "reverse engineer, decompile, or feed the application source/binary/rules into "
-    "an AI system to recreate a competing product. Customer 4473/A&D data stays on "
-    "your computers unless you choose a shared coverage folder (PII-free events only). "
-    "Full terms: TERMS_OF_USE.md next to the app/source."
+    "COMPLIANCE DISCLAIMER: You (the FFL) remain fully responsible for federal, "
+    "state, and local law. This tool is a helper / double-check only — not legal "
+    "advice. Always fully review the original 4473. Any missed error remains your "
+    "responsibility. Federal law requires a completed NICS/POC background check "
+    "(or a valid exemption) before firearm release; this tool does not authorize "
+    "transfers. THE SOFTWARE IS PROVIDED AS IS; AUTHORS ARE NOT LIABLE. You may "
+    "not copy, resell, reverse engineer, or use AI to recreate a competing product. "
+    "Customer 4473/A&D data stays on your computers unless you choose a shared "
+    "coverage folder (PII-free events only). Full terms: TERMS_OF_USE.md."
 )
 
 
@@ -30,7 +34,7 @@ class SetupWizard(tk.Toplevel):
     def __init__(self, parent, app_dir: Path, settings: dict, us_states: tuple):
         super().__init__(parent)
         self.title("4473 Audit Tool — First-Run Setup")
-        self.geometry("560x520")
+        self.geometry("580x620")
         self.resizable(False, False)
         self.configure(bg=C_BG)
         self.transient(parent)
@@ -85,12 +89,12 @@ class SetupWizard(tk.Toplevel):
         self.accept_var = tk.BooleanVar(value=bool(self.settings.get("terms_accepted")))
         tk.Checkbutton(
             body,
-            text="I agree to the Terms of Use (no copying / no AI recreation)",
+            text="I accept compliance responsibility, background-check requirements before release, and the Terms of Use (no copying / no AI recreation)",
             variable=self.accept_var, bg=C_BG, fg=C_DARK, selectcolor=C_CARD,
-            activebackground=C_BG, activeforeground=C_DARK, wraplength=480, justify="left",
+            activebackground=C_BG, activeforeground=C_DARK, wraplength=520, justify="left",
         ).pack(anchor="w", pady=(12, 4))
         tk.Label(body, text=TERMS_SHORT, bg=C_BG, fg=C_GREY, font=("Segoe UI", 8),
-                 wraplength=500, justify="left").pack(anchor="w")
+                 wraplength=520, justify="left").pack(anchor="w")
 
         btns = tk.Frame(self, bg=C_BG)
         btns.pack(pady=12)
