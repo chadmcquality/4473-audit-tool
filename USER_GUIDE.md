@@ -1,4 +1,4 @@
-# User Guide — PawnCo 4473 Audit Tool (v1.3.41)
+# User Guide — PawnCo 4473 Audit Tool (v1.3.45)
 
 This guide covers **implemented** features. Items marked **Planned / incomplete** are not finished product features.
 
@@ -98,16 +98,17 @@ Opening original PDFs and linking to A&D pages is supported when paths are valid
 
 On a **completed** transfer, if Section A firearm type is blank (pistol/revolver/rifle/shotgun/suppressor/etc.), the audit raises a **Potential Error** so staff can verify the original PDF. This still fires when the A&D type is also blank. Cancelled / denied / pending forms are not flagged for blank type. The tool does **not** compare 4473 type to A&D type.
 
-## Settings highlights (v1.3.42)
+## Settings highlights (v1.3.42–1.3.45)
 
 - **Days open** — weekdays the FFL is open. Brady (3 open days) and under-21 additional delay (10 open days) count only these days; closed days are skipped. Default Mon–Sat.
-- **Publish / Pull settings** — with Shared Audit Folder set: **Publish to ALL stores** or **Publish to THIS store** writes a versioned profile under `settings_profiles/`. Other PCs pull on startup or via **Check for settings updates**. Does not sync passwords, license, FFL/EIN, or PC-specific paths.
+- **Publish / Pull settings** — with Shared Audit Folder set: **Publish to ALL stores** or **Publish to THIS store** writes a versioned profile under `settings_profiles/`. Other PCs pull on startup or via **Check for settings updates**. Does not sync passwords, license, FFL/EIN, or PC-specific paths. Sell keys (NTN/PRC verify, CWP policy, product mode, release pack, disclaimer mode) sync; secrets do not.
 - **FFL number** / **EIN** — FFL is matched to Box 33 on every form (mismatch = Actual Error).
 - **Require Form 4 for NFA** — checked = Form 4 required; unchecked = treat like handgun (21+, same-state, CWP or NICS).
 - **PC role** — `daily_use` vs `backup_hub` (label only; does not block features).
 - **Master Audit Folder** — optional local copies of reports, debug JSON, and rule feedback.
 - **Support fields** — contact, guides path, TeamViewer/remote URL.
 - **Password** — change Settings password; set a recovery PIN for Forgot password. Factory default until changed: `ai4473`.
+- **Sell settings (v1.3.45)** — Product mode `internal` / `sell`; CWP transfers Yes/No policy; NTN verify + PRC (physical) verify toggles with (i) tips; optional release-path pack; session disclaimer mode. Sell mode shows a **MUST COMPLETE SETUP** landing banner until required gaps are cleared. Does not change audit finding rules. See `docs/SELL_SETUP_ROADMAP.md`.
 
 ## Brady / under-21 delay (v1.3.42)
 

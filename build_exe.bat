@@ -85,6 +85,7 @@ pyinstaller --clean --noconfirm --onefile --windowed ^
   --hidden-import nfa_email ^
   --hidden-import open_days ^
   --hidden-import settings_sync ^
+  --hidden-import sell_setup ^
   --hidden-import parse_coverage ^
   main_app.py
 if errorlevel 1 goto :fail

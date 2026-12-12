@@ -31,6 +31,16 @@ SYNCABLE_KEYS = (
     "support_contact",
     "support_guides_path",
     "support_remote_url",
+    # Sell-package Phase 1 (no FFL / passwords / license / PC paths).
+    "ntn_verify_enabled",
+    "prc_verify_enabled",
+    "cwp_transfers_allowed",
+    "product_mode",
+    "release_policy_enabled",
+    "release_allow_proceed",
+    "release_allow_cwp",
+    "release_allow_form4",
+    "session_disclaimer_mode",
     # Deliberately NOT synced: ffl_number, ein_number, store_name, license_*,
     # password hashes, pc_role, master_audit_folder, shared_audit_folder.
 )

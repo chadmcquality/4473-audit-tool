@@ -1,12 +1,18 @@
-"""v1.3.44 — sell-package compliance disclaimer surfaces (file reads only)."""
+"""v1.3.44 — sell-package compliance disclaimer surfaces (file reads only).
+
+Version pins accept any 1.3.x so later sell-settings bumps (e.g. 1.3.45) do not
+break this regression suite.
+"""
 
 from __future__ import annotations
 
+import re
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+_VERSION_RE = re.compile(r"1\.3\.\d+")
 
 
 class TermsOfUseDisclaimer(unittest.TestCase):
@@ -67,14 +73,16 @@ class CustomerReadmeDisclaimer(unittest.TestCase):
 class MainAppDisclaimerSurfaces(unittest.TestCase):
     def test_version_about_disclaimer_and_landing(self):
         src = (ROOT / "main_app.py").read_text(encoding="utf-8")
-        self.assertIn('VERSION = "v1.3.44"', src)
+        m = re.search(r'VERSION = "v(1\.3\.\d+)"', src)
+        self.assertIsNotNone(m, "VERSION must be v1.3.x")
         self.assertIn('"DISCLAIMER"', src)
         self.assertIn("Helper / double-check only — not legal advice.", src)
         self.assertIn("NOT LIABLE", src)
         self.assertIn("Helper tool only — you must know the law", src)
         self.assertIn("background check required before release", src.lower())
         ver = (ROOT / "version.txt").read_text(encoding="utf-8").strip()
-        self.assertEqual(ver, "1.3.44")
+        self.assertRegex(ver, r"^1\.3\.\d+$")
+        self.assertEqual(ver, m.group(1))
 
 
 class ReportFooterDisclaimer(unittest.TestCase):
@@ -107,14 +115,14 @@ class DocsMentionDisclaimer(unittest.TestCase):
         self.assertIn("Customer legal disclaimer", sales)
         self.assertIn("IMPORTANT — YOUR RESPONSIBILITY", sales)
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn("1.3.44", changelog)
+        self.assertRegex(changelog, _VERSION_RE)
         self.assertIn("compliance disclaimer", changelog.lower())
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("1.3.44", readme)
+        self.assertRegex(readme, _VERSION_RE)
         testing = (ROOT / "TESTING.md").read_text(encoding="utf-8")
         self.assertIn("test_sell_disclaimer_1344.py", testing)
         status = (ROOT / "DEVELOPMENT_STATUS.md").read_text(encoding="utf-8")
-        self.assertIn("1.3.44", status)
+        self.assertRegex(status, _VERSION_RE)
 
 
 if __name__ == "__main__":

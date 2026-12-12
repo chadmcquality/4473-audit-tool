@@ -31,10 +31,11 @@ Do **not** include: Python source, `tools/issue_license.py`, signing secrets, re
 ## First-run at the store
 
 1. Copy folder to the store PC (not Desktop temp — use a permanent path)
-2. Launch EXE → accept Terms → set store name to match license (e.g. PF3)
+2. Launch EXE → accept Terms (compliance disclaimer + liability) → set store name to match license (e.g. PF3)
 3. Set Shared Audit Folder to the Google Drive / network sync path
 4. Settings → **Test this PC** for bulk worker count (Single Form stays at 1)
-5. Run one Single Form + one small Bulk smoke audit with synthetic/local samples
+5. For sell builds (`product_mode=sell`): set **CWP transfers allowed** Yes/No, keep NTN/PRC verify on, clear **MUST COMPLETE SETUP** banner (see `docs/SELL_SETUP_ROADMAP.md`)
+6. Run one Single Form + one small Bulk smoke audit with synthetic/local samples
 
 ## License notes
 

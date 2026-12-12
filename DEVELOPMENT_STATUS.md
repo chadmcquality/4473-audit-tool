@@ -2,7 +2,7 @@
 
 **Baseline version:** 1.3.30  
 **Last updated:** 2026-12-12 (America/Phoenix)  
-**Phase:** v1.3.44 sell-package compliance disclaimer (on top of v1.3.43 blank firearm type). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
+**Phase:** v1.3.45 sell settings Phase 1 (verify toggles, CWP policy, release pack) on top of v1.3.44 disclaimer. Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md`, `docs/SELL_SETUP_ROADMAP.md`, and `SALES_AND_ROLLOUT.md`.
 
 Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
 
@@ -18,7 +18,7 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | 6 — Persistent reviews / DB migrations / backups | Not Started |
 | 7 — Performance, updater, compliance-rule diff | Not Started |
 | 8 — Real-document / full-year Windows verification | Not Started |
-| 9 — Final EXE release packaging | In Progress (sales kit + compliance disclaimer surfaces v1.3.44; Windows EXE still built on owner PC) |
+| 9 — Final EXE release packaging | In Progress (sales kit + disclaimer v1.3.44 + sell settings Phase 1 v1.3.45; Windows EXE still built on owner PC) |
 
 ## Phase 0 / 1 — Handoff baseline
 

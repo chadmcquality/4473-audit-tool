@@ -58,7 +58,7 @@ from license_manager import (
     needs_setup,
 )
 
-VERSION = "v1.3.44"
+VERSION = "v1.3.45"
 US_STATE_CODES = tuple("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split())
 
 # ── colours — dark high-tech theme ──────────────────────────────────────────
@@ -1347,9 +1347,9 @@ class SettingsWindow(tk.Toplevel):
     def __init__(self, parent, app_dir: Path, on_save=None):
         super().__init__(parent)
         self.title("Settings")
-        self.geometry("560x720")
+        self.geometry("600x760")
         self.resizable(True, True)
-        self.minsize(520, 480)
+        self.minsize(540, 520)
         self.configure(bg=C_BG)
         self.app_dir = app_dir
         self.on_save = on_save
@@ -1409,37 +1409,174 @@ class SettingsWindow(tk.Toplevel):
         else:
             messagebox.showerror("Forgot password", "Recovery PIN did not match.", parent=self)
 
+    def _show_tip(self, key: str):
+        from sell_setup import tip_for
+        text = tip_for(key) or "No tip available."
+        messagebox.showinfo("Setting tip", text, parent=self)
+
+    def _tip_row(self, parent, key: str, label: str, widget_builder):
+        """Label + (i) tip button, then call widget_builder(parent)."""
+        hdr = tk.Frame(parent, bg=C_BG)
+        hdr.pack(anchor="w", padx=30, fill="x")
+        tk.Label(hdr, text=label, font=("Segoe UI", 10, "bold"),
+                 bg=C_BG, fg=C_GREY).pack(side="left")
+        tk.Button(
+            hdr, text="(i)", font=("Segoe UI", 8), width=3, cursor="hand2",
+            fg=C_BLUE, bg=C_BG, relief="flat",
+            command=lambda k=key: self._show_tip(k),
+        ).pack(side="left", padx=4)
+        widget_builder(parent)
+
     def _build_settings(self):
         self._clear()
         s = self._settings
-        tk.Label(self, text="⚙  Settings", font=("Segoe UI", 14, "bold"),
+
+        # Scrollable body (sell Phase 1 adds several sections).
+        outer = tk.Frame(self, bg=C_BG)
+        outer.pack(fill="both", expand=True)
+        canvas = tk.Canvas(outer, bg=C_BG, highlightthickness=0)
+        scroll = tk.Scrollbar(outer, orient="vertical", command=canvas.yview)
+        body = tk.Frame(canvas, bg=C_BG)
+        body.bind(
+            "<Configure>",
+            lambda e: canvas.configure(scrollregion=canvas.bbox("all")),
+        )
+        canvas.create_window((0, 0), window=body, anchor="nw")
+        canvas.configure(yscrollcommand=scroll.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
+
+        def _on_mousewheel(event):
+            canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+
+        canvas.bind_all("<MouseWheel>", _on_mousewheel)
+        self._settings_canvas = canvas
+
+        tk.Label(body, text="⚙  Settings", font=("Segoe UI", 14, "bold"),
                  bg=C_BG, fg=C_DARK).pack(pady=(20, 4))
 
-        tk.Frame(self, bg=C_BORDER, height=1).pack(fill="x", padx=30, pady=6)
-        tk.Label(self, text="Feature Toggles", font=("Segoe UI", 10, "bold"),
+        # ── Product / sell mode ──────────────────────────────────────────
+        tk.Frame(body, bg=C_BORDER, height=1).pack(fill="x", padx=30, pady=6)
+
+        def _product_widgets(p):
+            from sell_setup import normalize_product_mode
+            self._product_mode_var = tk.StringVar(
+                value=normalize_product_mode(s.get("product_mode", "internal"))
+            )
+            ttk.Combobox(
+                p, textvariable=self._product_mode_var, state="readonly", width=14,
+                values=("internal", "sell"),
+            ).pack(anchor="w", padx=30, pady=4)
+
+        self._tip_row(body, "product_mode", "Product mode", _product_widgets)
+
+        def _disclaimer_widgets(p):
+            from sell_setup import normalize_disclaimer_mode
+            self._disclaimer_mode_var = tk.StringVar(
+                value=normalize_disclaimer_mode(s.get("session_disclaimer_mode", "off"))
+            )
+            ttk.Combobox(
+                p, textvariable=self._disclaimer_mode_var, state="readonly", width=16,
+                values=("off", "once", "every_session"),
+            ).pack(anchor="w", padx=30, pady=4)
+
+        self._tip_row(
+            body, "session_disclaimer_mode", "Session disclaimer mode", _disclaimer_widgets
+        )
+
+        def _cwp_policy_widgets(p):
+            from sell_setup import cwp_transfers_allowed
+            cur = cwp_transfers_allowed(s)
+            display = {"yes": "Yes", "no": "No", "": "(not set)"}.get(cur, "(not set)")
+            self._cwp_allowed_var = tk.StringVar(value=display)
+            ttk.Combobox(
+                p, textvariable=self._cwp_allowed_var, state="readonly", width=12,
+                values=("(not set)", "Yes", "No"),
+            ).pack(anchor="w", padx=30, pady=4)
+            tk.Label(
+                p,
+                text="Required Yes/No when Product mode = sell.",
+                font=("Segoe UI", 8), bg=C_BG, fg=C_GREY,
+            ).pack(anchor="w", padx=30)
+
+        self._tip_row(
+            body, "cwp_transfers_allowed", "CWP transfers allowed (store policy)",
+            _cwp_policy_widgets,
+        )
+
+        # ── Verification toggles ─────────────────────────────────────────
+        tk.Frame(body, bg=C_BORDER, height=1).pack(fill="x", padx=30, pady=6)
+        tk.Label(body, text="Feature Toggles", font=("Segoe UI", 10, "bold"),
                  bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
 
         self._vars = {}
         toggles = [
+            ("ntn_verify_enabled",       "NTN verify — NICS paste / NTN match (Single Form)"),
+            ("prc_verify_enabled",       "PRC verify — physical serial reconciliation (Single Form)"),
             ("cwp_check_enabled",        "CWP / Permit verification step (Single Form)"),
             ("serial_verify_enabled",    "Serial number physical verification (Single Form)"),
             ("nics_paste_check_enabled", "NICS paste check (Single Form)"),
             ("require_form4_for_nfa",    "Require Form 4 for NFA items (unchecked = handgun-like: 21+, same state, CWP or NICS)"),
         ]
         for key, label in toggles:
-            var = tk.BooleanVar(value=s.get(key, True))
+            var = tk.BooleanVar(value=bool(s.get(key, True)))
             self._vars[key] = var
-            f = tk.Frame(self, bg=C_BG); f.pack(fill="x", padx=30, pady=3)
+            f = tk.Frame(body, bg=C_BG); f.pack(fill="x", padx=30, pady=3)
             tk.Checkbutton(f, text=label, variable=var,
                            font=("Segoe UI", 10), bg=C_BG, fg=C_DARK,
                            selectcolor=C_CARD, activebackground=C_BG,
-                           activeforeground=C_DARK).pack(anchor="w")
+                           activeforeground=C_DARK).pack(side="left", anchor="w")
+            if key in ("ntn_verify_enabled", "prc_verify_enabled",
+                       "cwp_check_enabled", "serial_verify_enabled",
+                       "nics_paste_check_enabled"):
+                tk.Button(
+                    f, text="(i)", font=("Segoe UI", 8), width=3, cursor="hand2",
+                    fg=C_BLUE, bg=C_BG, relief="flat",
+                    command=lambda k=key: self._show_tip(k),
+                ).pack(side="left", padx=4)
 
-        tk.Frame(self, bg=C_BORDER, height=1).pack(fill="x", padx=30, pady=8)
-        tk.Label(self, text="Bulk Audit Speed (parser workers)",
+        # ── Release pack ─────────────────────────────────────────────────
+        tk.Frame(body, bg=C_BORDER, height=1).pack(fill="x", padx=30, pady=8)
+
+        def _release_master(p):
+            self._release_policy_var = tk.BooleanVar(
+                value=bool(s.get("release_policy_enabled", False))
+            )
+            row = tk.Frame(p, bg=C_BG); row.pack(fill="x", padx=30, pady=3)
+            tk.Checkbutton(
+                row, text="Enable release-path policy pack",
+                variable=self._release_policy_var,
+                font=("Segoe UI", 10), bg=C_BG, fg=C_DARK,
+                selectcolor=C_CARD, activebackground=C_BG, activeforeground=C_DARK,
+            ).pack(side="left", anchor="w")
+
+        self._tip_row(body, "release_policy_enabled", "Release pack", _release_master)
+
+        self._release_allow_vars = {}
+        for key, label in (
+            ("release_allow_proceed", "Allow NICS Proceed release path"),
+            ("release_allow_cwp", "Allow CWP / permit-exempt release path"),
+            ("release_allow_form4", "Allow Form 4 / NFA release path"),
+        ):
+            var = tk.BooleanVar(value=bool(s.get(key, True)))
+            self._release_allow_vars[key] = var
+            f = tk.Frame(body, bg=C_BG); f.pack(fill="x", padx=30, pady=2)
+            tk.Checkbutton(
+                f, text=label, variable=var,
+                font=("Segoe UI", 9), bg=C_BG, fg=C_DARK,
+                selectcolor=C_CARD, activebackground=C_BG, activeforeground=C_DARK,
+            ).pack(side="left", anchor="w")
+            tk.Button(
+                f, text="(i)", font=("Segoe UI", 8), width=3, cursor="hand2",
+                fg=C_BLUE, bg=C_BG, relief="flat",
+                command=lambda k=key: self._show_tip(k),
+            ).pack(side="left", padx=4)
+
+        tk.Frame(body, bg=C_BORDER, height=1).pack(fill="x", padx=30, pady=8)
+        tk.Label(body, text="Bulk Audit Speed (parser workers)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
         tk.Label(
-            self,
+            body,
             text="Standard Bulk only. Single Form Check always uses 1 worker so it stays clean.\n"
                  "Basic PCs: try 4–8. Stronger PCs: 10–16. Max 24.",
             font=("Segoe UI", 8), bg=C_BG, fg=C_GREY, justify="left",
@@ -1448,7 +1585,7 @@ class SettingsWindow(tk.Toplevel):
         self._workers_var = tk.IntVar(
             value=clamp_bulk_workers(s.get("bulk_parser_workers", DEFAULT_BULK_WORKERS))
         )
-        wrow = tk.Frame(self, bg=C_BG); wrow.pack(fill="x", padx=30, pady=4)
+        wrow = tk.Frame(body, bg=C_BG); wrow.pack(fill="x", padx=30, pady=4)
         tk.Spinbox(
             wrow, from_=MIN_BULK_WORKERS, to=MAX_BULK_WORKERS, width=6,
             textvariable=self._workers_var, font=("Segoe UI", 11),
@@ -1457,39 +1594,39 @@ class SettingsWindow(tk.Toplevel):
             wrow, text="Test this PC", font=("Segoe UI", 9), cursor="hand2",
             command=self._probe_workers,
         ).pack(side="left", padx=8)
-        self._workers_hint = tk.Label(self, text="", font=("Segoe UI", 8),
+        self._workers_hint = tk.Label(body, text="", font=("Segoe UI", 8),
                                       bg=C_BG, fg=C_GREY, wraplength=460, justify="left")
         self._workers_hint.pack(anchor="w", padx=30, pady=(0, 4))
 
-        tk.Label(self, text="Store Name (PF1 / PF2 / PF3)",
+        tk.Label(body, text="Store Name (PF1 / PF2 / PF3)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
         self._store_var = tk.StringVar(value=s.get("store_name", ""))
-        tk.Entry(self, textvariable=self._store_var, font=("Segoe UI", 11),
+        tk.Entry(body, textvariable=self._store_var, font=("Segoe UI", 11),
                  width=12).pack(anchor="w", padx=30, pady=4)
 
-        tk.Label(self, text="State of Business (FFL location)",
+        tk.Label(body, text="State of Business (FFL location)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
         self._business_state_var = tk.StringVar(value=s.get("business_state", "AZ"))
-        ttk.Combobox(self, textvariable=self._business_state_var, state="readonly", width=10,
+        ttk.Combobox(body, textvariable=self._business_state_var, state="readonly", width=10,
                      values=US_STATE_CODES).pack(anchor="w", padx=30, pady=4)
 
-        tk.Label(self, text="Shared Audit Folder (Google Drive / network)",
+        tk.Label(body, text="Shared Audit Folder (Google Drive / network)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
-        tk.Label(self,
+        tk.Label(body,
                  text="Point every store PC at the same synced folder. Writes PII-free\n"
                       "coverage events only (serials/txn/store/PC/initials — no buyer info).",
                  font=("Segoe UI", 8), bg=C_BG, fg=C_GREY, justify="left").pack(anchor="w", padx=30)
         self._folder_var = tk.StringVar(value=s.get("shared_audit_folder", ""))
-        f2 = tk.Frame(self, bg=C_BG); f2.pack(fill="x", padx=30, pady=4)
+        f2 = tk.Frame(body, bg=C_BG); f2.pack(fill="x", padx=30, pady=4)
         tk.Entry(f2, textvariable=self._folder_var, font=("Segoe UI", 9),
                  width=38).pack(side="left")
         tk.Button(f2, text="Browse", font=("Segoe UI", 9), cursor="hand2",
                   command=self._browse_folder).pack(side="left", padx=6)
 
-        tk.Label(self, text="Days FFL / State offices are open (Brady delay counting)",
+        tk.Label(body, text="Days FFL / State offices are open (Brady delay counting)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
         tk.Label(
-            self,
+            body,
             text="Only checked weekdays count toward 3-day Brady and under-21 10-day delays.\n"
                  "Example: closed Sunday — Thu delay → Fri=1, Mon=2, Tue=3, Wed allowed.",
             font=("Segoe UI", 8), bg=C_BG, fg=C_GREY, justify="left",
@@ -1497,7 +1634,7 @@ class SettingsWindow(tk.Toplevel):
         from open_days import WEEKDAY_NAMES, normalize_open_weekdays
         open_set = set(normalize_open_weekdays(s.get("open_weekdays")))
         self._open_day_vars = []
-        odrow = tk.Frame(self, bg=C_BG); odrow.pack(anchor="w", padx=30, pady=4)
+        odrow = tk.Frame(body, bg=C_BG); odrow.pack(anchor="w", padx=30, pady=4)
         for i, name in enumerate(WEEKDAY_NAMES):
             var = tk.BooleanVar(value=(i in open_set))
             self._open_day_vars.append(var)
@@ -1507,15 +1644,15 @@ class SettingsWindow(tk.Toplevel):
                 activebackground=C_BG, activeforeground=C_DARK,
             ).pack(side="left", padx=2)
 
-        tk.Label(self, text="Shared settings profiles (push to one / all stores)",
+        tk.Label(body, text="Shared settings profiles (push to one / all stores)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
         tk.Label(
-            self,
-            text="Publishes syncable settings (open days, Form4 toggle, workers, support text, …)\n"
+            body,
+            text="Publishes syncable settings (open days, Form4 toggle, workers, support text, sell keys, …)\n"
                  "to Shared Audit Folder → settings_profiles/. Does NOT sync passwords, license, FFL/EIN, or PC paths.",
             font=("Segoe UI", 8), bg=C_BG, fg=C_GREY, justify="left",
         ).pack(anchor="w", padx=30)
-        prow = tk.Frame(self, bg=C_BG); prow.pack(anchor="w", padx=30, pady=4)
+        prow = tk.Frame(body, bg=C_BG); prow.pack(anchor="w", padx=30, pady=4)
         tk.Button(prow, text="Publish to ALL stores", font=("Segoe UI", 9), cursor="hand2",
                   command=lambda: self._publish_settings("all")).pack(side="left", padx=4)
         tk.Button(prow, text="Publish to THIS store", font=("Segoe UI", 9), cursor="hand2",
@@ -1525,85 +1662,85 @@ class SettingsWindow(tk.Toplevel):
         applied = s.get("applied_settings_profile_version", 0) or 0
         local_v = s.get("settings_profile_version", 0) or 0
         self._profile_lbl = tk.Label(
-            self,
+            body,
             text=f"Local profile v{local_v} · applied v{applied}",
             font=("Segoe UI", 8), bg=C_BG, fg=C_GREY,
         )
         self._profile_lbl.pack(anchor="w", padx=30)
 
-        tk.Label(self, text="FFL number (matched to Box 33 on every form)",
+        tk.Label(body, text="FFL number (matched to Box 33 on every form)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
         self._ffl_var = tk.StringVar(value=s.get("ffl_number", ""))
-        tk.Entry(self, textvariable=self._ffl_var, font=("Segoe UI", 10),
+        tk.Entry(body, textvariable=self._ffl_var, font=("Segoe UI", 10),
                  width=28).pack(anchor="w", padx=30, pady=2)
-        tk.Label(self, text="EIN number (for NFA email / store identity)",
+        tk.Label(body, text="EIN number (for NFA email / store identity)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(6, 0))
         self._ein_var = tk.StringVar(value=s.get("ein_number", ""))
-        tk.Entry(self, textvariable=self._ein_var, font=("Segoe UI", 10),
+        tk.Entry(body, textvariable=self._ein_var, font=("Segoe UI", 10),
                  width=28).pack(anchor="w", padx=30, pady=2)
 
-        tk.Label(self, text="This PC role",
+        tk.Label(body, text="This PC role",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
         tk.Label(
-            self,
+            body,
             text="daily_use = counters (Single/Pre-check). backup_hub = the PC with the full daily backup dump.\n"
                  "Does not block features — only labels + Support guidance.",
             font=("Segoe UI", 8), bg=C_BG, fg=C_GREY, justify="left",
         ).pack(anchor="w", padx=30)
         self._pc_role_var = tk.StringVar(value=s.get("pc_role", "daily_use") or "daily_use")
         ttk.Combobox(
-            self, textvariable=self._pc_role_var, state="readonly", width=18,
+            body, textvariable=self._pc_role_var, state="readonly", width=18,
             values=("daily_use", "backup_hub"),
         ).pack(anchor="w", padx=30, pady=4)
 
-        tk.Label(self, text="Master Audit Folder (reports / debug / rule feedback copies)",
+        tk.Label(body, text="Master Audit Folder (reports / debug / rule feedback copies)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
         self._master_var = tk.StringVar(value=s.get("master_audit_folder", ""))
-        mrow = tk.Frame(self, bg=C_BG); mrow.pack(fill="x", padx=30, pady=4)
+        mrow = tk.Frame(body, bg=C_BG); mrow.pack(fill="x", padx=30, pady=4)
         tk.Entry(mrow, textvariable=self._master_var, font=("Segoe UI", 9), width=38).pack(side="left")
         tk.Button(mrow, text="Browse", font=("Segoe UI", 9), cursor="hand2",
                   command=self._browse_master).pack(side="left", padx=6)
 
-        tk.Label(self, text="Support tab fields",
+        tk.Label(body, text="Support tab fields",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
         self._support_contact_var = tk.StringVar(value=s.get("support_contact", ""))
         self._support_guides_var = tk.StringVar(value=s.get("support_guides_path", ""))
         self._support_remote_var = tk.StringVar(value=s.get("support_remote_url", ""))
-        tk.Entry(self, textvariable=self._support_contact_var, font=("Segoe UI", 9), width=52).pack(anchor="w", padx=30, pady=2)
-        tk.Label(self, text="Contact / phone / email", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
-        grow = tk.Frame(self, bg=C_BG); grow.pack(fill="x", padx=30, pady=2)
+        tk.Entry(body, textvariable=self._support_contact_var, font=("Segoe UI", 9), width=52).pack(anchor="w", padx=30, pady=2)
+        tk.Label(body, text="Contact / phone / email", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
+        grow = tk.Frame(body, bg=C_BG); grow.pack(fill="x", padx=30, pady=2)
         tk.Entry(grow, textvariable=self._support_guides_var, font=("Segoe UI", 9), width=38).pack(side="left")
         tk.Button(grow, text="Guides…", font=("Segoe UI", 9), command=self._browse_guides).pack(side="left", padx=6)
-        tk.Entry(self, textvariable=self._support_remote_var, font=("Segoe UI", 9), width=52).pack(anchor="w", padx=30, pady=2)
-        tk.Label(self, text="TeamViewer / remote help URL", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
+        tk.Entry(body, textvariable=self._support_remote_var, font=("Segoe UI", 9), width=52).pack(anchor="w", padx=30, pady=2)
+        tk.Label(body, text="TeamViewer / remote help URL", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
 
-        tk.Label(self, text="Settings password / recovery PIN",
+        tk.Label(body, text="Settings password / recovery PIN",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(10, 0))
         self._new_pw_var = tk.StringVar()
         self._new_pw2_var = tk.StringVar()
         self._recovery_var = tk.StringVar()
-        tk.Entry(self, textvariable=self._new_pw_var, show="●", font=("Segoe UI", 10), width=20).pack(anchor="w", padx=30, pady=2)
-        tk.Label(self, text="New password (blank = keep current)", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
-        tk.Entry(self, textvariable=self._new_pw2_var, show="●", font=("Segoe UI", 10), width=20).pack(anchor="w", padx=30, pady=2)
-        tk.Label(self, text="Confirm new password", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
-        tk.Entry(self, textvariable=self._recovery_var, show="●", font=("Segoe UI", 10), width=20).pack(anchor="w", padx=30, pady=2)
-        tk.Label(self, text="Set/replace recovery PIN (for Forgot password)", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
+        tk.Entry(body, textvariable=self._new_pw_var, show="●", font=("Segoe UI", 10), width=20).pack(anchor="w", padx=30, pady=2)
+        tk.Label(body, text="New password (blank = keep current)", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
+        tk.Entry(body, textvariable=self._new_pw2_var, show="●", font=("Segoe UI", 10), width=20).pack(anchor="w", padx=30, pady=2)
+        tk.Label(body, text="Confirm new password", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
+        tk.Entry(body, textvariable=self._recovery_var, show="●", font=("Segoe UI", 10), width=20).pack(anchor="w", padx=30, pady=2)
+        tk.Label(body, text="Set/replace recovery PIN (for Forgot password)", font=("Segoe UI", 8), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30)
 
-        tk.Label(self, text="License key (per-store)",
+        tk.Label(body, text="License key (per-store)",
                  font=("Segoe UI", 10, "bold"), bg=C_BG, fg=C_GREY).pack(anchor="w", padx=30, pady=(8, 0))
         self._license_var = tk.StringVar(value=s.get("license_key", ""))
-        tk.Entry(self, textvariable=self._license_var, font=("Segoe UI", 9),
+        tk.Entry(body, textvariable=self._license_var, font=("Segoe UI", 9),
                  width=52).pack(anchor="w", padx=30, pady=4)
         self._enforce_var = tk.BooleanVar(value=bool(s.get("license_enforced")))
         tk.Checkbutton(
-            self, text="Enforce license on this PC (paid installs / license.policy.json also enforces)",
+            body, text="Enforce license on this PC (paid installs / license.policy.json also enforces)",
             variable=self._enforce_var, font=("Segoe UI", 9), bg=C_BG, fg=C_DARK,
             selectcolor=C_CARD, activebackground=C_BG, activeforeground=C_DARK,
             wraplength=460, justify="left",
         ).pack(anchor="w", padx=30, pady=2)
 
-        tk.Frame(self, bg=C_BORDER, height=1).pack(fill="x", padx=30, pady=8)
-        btn_row = tk.Frame(self, bg=C_BG); btn_row.pack(pady=4)
+        tk.Frame(body, bg=C_BORDER, height=1).pack(fill="x", padx=30, pady=8)
+        btn_row = tk.Frame(body, bg=C_BG); btn_row.pack(pady=4)
         tk.Button(btn_row, text="Save", font=("Segoe UI", 11, "bold"),
                   bg=C_GREEN, fg=C_BG, width=14, cursor="hand2",
                   command=self._save).pack(side="left", padx=8)
@@ -1631,11 +1768,33 @@ class SettingsWindow(tk.Toplevel):
 
     def _publish_settings(self, target: str):
         # Persist current UI values first (open days etc.) then publish.
+        from sell_setup import (
+            cwp_transfers_allowed,
+            normalize_disclaimer_mode,
+            normalize_product_mode,
+        )
         self._settings["open_weekdays"] = [i for i, v in enumerate(self._open_day_vars) if v.get()]
         self._settings["shared_audit_folder"] = self._folder_var.get().strip()
         self._settings["store_name"] = self._store_var.get().strip()
         self._settings["business_state"] = self._business_state_var.get().strip().upper()
         self._settings["require_form4_for_nfa"] = bool(self._vars.get("require_form4_for_nfa").get()) if "require_form4_for_nfa" in self._vars else True
+        for key, var in self._vars.items():
+            self._settings[key] = bool(var.get())
+        self._settings["product_mode"] = normalize_product_mode(self._product_mode_var.get())
+        self._settings["session_disclaimer_mode"] = normalize_disclaimer_mode(
+            self._disclaimer_mode_var.get()
+        )
+        cwp_ui = (self._cwp_allowed_var.get() or "").strip().lower()
+        if cwp_ui.startswith("yes"):
+            self._settings["cwp_transfers_allowed"] = "yes"
+        elif cwp_ui.startswith("no"):
+            self._settings["cwp_transfers_allowed"] = "no"
+        else:
+            self._settings["cwp_transfers_allowed"] = ""
+        self._settings["cwp_transfers_allowed"] = cwp_transfers_allowed(self._settings)
+        self._settings["release_policy_enabled"] = bool(self._release_policy_var.get())
+        for key, var in self._release_allow_vars.items():
+            self._settings[key] = bool(var.get())
         self._settings["support_contact"] = self._support_contact_var.get().strip()
         self._settings["support_guides_path"] = self._support_guides_var.get().strip()
         self._settings["support_remote_url"] = self._support_remote_var.get().strip()
@@ -1689,9 +1848,29 @@ class SettingsWindow(tk.Toplevel):
             self._workers_hint.config(text=f"Probe failed: {exc}")
 
     def _save(self):
+        from sell_setup import (
+            cwp_transfers_allowed,
+            normalize_disclaimer_mode,
+            normalize_product_mode,
+            validate_sell_settings,
+        )
         s = self._settings
         for key, var in self._vars.items():
-            s[key] = var.get()
+            s[key] = bool(var.get())
+        s["product_mode"] = normalize_product_mode(self._product_mode_var.get())
+        s["session_disclaimer_mode"] = normalize_disclaimer_mode(
+            self._disclaimer_mode_var.get()
+        )
+        cwp_ui = (self._cwp_allowed_var.get() or "").strip().lower()
+        if cwp_ui.startswith("yes"):
+            s["cwp_transfers_allowed"] = "yes"
+        elif cwp_ui.startswith("no"):
+            s["cwp_transfers_allowed"] = "no"
+        else:
+            s["cwp_transfers_allowed"] = ""
+        s["release_policy_enabled"] = bool(self._release_policy_var.get())
+        for key, var in self._release_allow_vars.items():
+            s[key] = bool(var.get())
         from worker_tuning import clamp_bulk_workers, DEFAULT_BULK_WORKERS
         s["bulk_parser_workers"] = clamp_bulk_workers(
             self._workers_var.get(), DEFAULT_BULK_WORKERS
@@ -1746,6 +1925,11 @@ class SettingsWindow(tk.Toplevel):
                     save_license_key_file(self.app_dir, s["license_key"])
             except ValueError as exc:
                 messagebox.showwarning("License", str(exc), parent=self)
+        err = validate_sell_settings(s)
+        if err:
+            messagebox.showerror("Sell setup", err, parent=self)
+            return
+        s["cwp_transfers_allowed"] = cwp_transfers_allowed(s)
         s["setup_completed"] = True
         if s.get("terms_accepted") is False:
             # Saving from Settings does not auto-accept terms; wizard does.
@@ -1757,6 +1941,11 @@ class SettingsWindow(tk.Toplevel):
         self.destroy()
 
     def _clear(self):
+        try:
+            if getattr(self, "_settings_canvas", None):
+                self._settings_canvas.unbind_all("<MouseWheel>")
+        except Exception:
+            pass
         for w in self.winfo_children():
             w.destroy()
 
@@ -2407,8 +2596,12 @@ class AuditApp:
         NicsCheckWindow(self.root, loaded_forms, loaded_results)
 
     def _open_settings(self):
-        SettingsWindow(self.root, APP_DIR,
-                       on_save=lambda s: setattr(self, "_settings", s))
+        def _on_settings_saved(s):
+            self._settings = s
+            # Refresh landing so MUST COMPLETE SETUP banner updates after sell setup.
+            if self.mode is None:
+                self._show_landing()
+        SettingsWindow(self.root, APP_DIR, on_save=_on_settings_saved)
 
     def _open_support(self):
         from support_ui import SupportWindow
@@ -2473,7 +2666,7 @@ class AuditApp:
         self._clear_root()
         self.mode = None
         self.root.configure(bg=C_BG)
-        self.root.geometry("660x500")
+        self.root.geometry("660x520")
         self.root.resizable(True, True)
         self.root.minsize(540, 400)
         tk.Label(self.root, text="4473 / A&D COMPLIANCE AUDIT", font=("Segoe UI", 17, "bold"), bg=C_BG, fg=C_DARK).pack(pady=(10, 2))
@@ -2487,6 +2680,28 @@ class AuditApp:
             text="Helper tool only — you must know the law. Double-check aid; always review the original 4473; background check required before release.",
             bg=C_BG, fg=C_GREY, font=("Segoe UI", 8), wraplength=620,
         ).pack(pady=(0, 4))
+        # Sell-mode setup banner — only when product_mode=sell and gaps remain.
+        try:
+            from sell_setup import is_sell_mode, sell_setup_gaps
+            if is_sell_mode(self._settings):
+                gaps = sell_setup_gaps(self._settings)
+                if gaps:
+                    banner = tk.Frame(self.root, bg=C_RED)
+                    banner.pack(fill="x", padx=18, pady=(0, 6))
+                    tk.Label(
+                        banner,
+                        text="MUST COMPLETE SETUP",
+                        font=("Segoe UI", 11, "bold"),
+                        bg=C_RED, fg="#ffffff",
+                    ).pack(pady=(4, 0))
+                    tk.Label(
+                        banner,
+                        text=" · ".join(gaps[:3]) + ("…" if len(gaps) > 3 else ""),
+                        font=("Segoe UI", 8),
+                        bg=C_RED, fg="#ffffff", wraplength=600,
+                    ).pack(pady=(0, 4))
+        except Exception:
+            pass
         grid = tk.Frame(self.root, bg=C_BG)
         grid.pack(fill="both", expand=True, padx=18, pady=8)
         for c in range(2): grid.columnconfigure(c, weight=1, uniform="main")
@@ -2828,8 +3043,9 @@ class AuditApp:
                     txn  = result.transaction_number or form.source_filename
                     date = form.box36_date_transferred or form.box23_certification_date or ""
 
-                    # Firearm serial number verifications (Settings toggle)
-                    if self._settings.get("serial_verify_enabled", True):
+                    # Firearm serial number verifications (Settings toggle + PRC pack)
+                    if (self._settings.get("serial_verify_enabled", True)
+                            and self._settings.get("prc_verify_enabled", True)):
                         for fl in form.firearms:
                             if fl.serial_number:
                                 to_verify.append({
@@ -2844,8 +3060,9 @@ class AuditApp:
                                     "source_path":    form.source_path,
                                 })
 
-                    # CWP verification (Box 29 checked)
+                    # CWP verification (Box 29 checked) — also under PRC pack
                     if (self._settings.get("cwp_check_enabled", True)
+                            and self._settings.get("prc_verify_enabled", True)
                             and getattr(form, "box29_permit_exempt", False)):
                         to_verify.append({
                             "type":         "cwp",
@@ -2857,7 +3074,8 @@ class AuditApp:
                         })
 
                     # Alien/admission number verification (Box 19 non-USA + Box 20 populated)
-                    if (not getattr(form, "citizenship_usa", True)
+                    if (self._settings.get("prc_verify_enabled", True)
+                            and not getattr(form, "citizenship_usa", True)
                             and getattr(form, "citizenship_other_country", "")
                             and getattr(form, "alien_number", "")):
                         to_verify.append({
@@ -2872,10 +3090,12 @@ class AuditApp:
                     # and is NOT a CWP exempt (CWP has its own check above).
                     # Box 28 NFA exempt is also skipped here since the NFA
                     # approval process IS the background check.
+                    # Gated by ntn_verify_enabled (sell Phase 1) + legacy paste toggle.
                     ntn = getattr(form, "box27b_ntn", "").strip()
                     is_cwp     = getattr(form, "box29_permit_exempt", False)
                     is_nfa     = getattr(form, "box28_nfa_exempt", False)
                     if (self._settings.get("nics_paste_check_enabled", True)
+                            and self._settings.get("ntn_verify_enabled", True)
                             and ntn and not is_cwp and not is_nfa):
                         to_verify.append({
                             "type":          "nics_check",
@@ -2890,6 +3110,7 @@ class AuditApp:
 
                     # Form 4 verification (Box 28 / NFA) — only when Settings require Form 4
                     if (self._settings.get("require_form4_for_nfa", True)
+                            and self._settings.get("prc_verify_enabled", True)
                             and getattr(form, "box28_nfa_exempt", False)):
                         for fl in form.firearms:
                             if not fl.serial_number:
@@ -2950,7 +3171,10 @@ class AuditApp:
                 # When Settings require serial verify, only count coverage from
                 # completed verification rows — closing the window early / skip
                 # must not fall back to form serials.
-                serial_required = self._settings.get("serial_verify_enabled", True)
+                serial_required = (
+                    self._settings.get("serial_verify_enabled", True)
+                    and self._settings.get("prc_verify_enabled", True)
+                )
                 write_outgoing_verification_event(
                     folder,
                     store=store,

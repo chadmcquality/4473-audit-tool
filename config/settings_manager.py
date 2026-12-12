@@ -49,6 +49,17 @@ _DEFAULTS = {
     # Shared settings profile versioning (see parsers/settings_sync.py).
     "settings_profile_version": 0,
     "applied_settings_profile_version": 0,
+    # Sell-package Phase 1 (see parsers/sell_setup.py). Defaults keep internal
+    # PawnCo installs unchanged; sell mode surfaces setup gaps on the landing.
+    "ntn_verify_enabled": True,
+    "prc_verify_enabled": True,
+    "cwp_transfers_allowed": "",  # "", "yes", or "no" — required when product_mode=sell
+    "product_mode": "internal",  # "internal" | "sell"
+    "release_policy_enabled": False,
+    "release_allow_proceed": True,
+    "release_allow_cwp": True,
+    "release_allow_form4": True,
+    "session_disclaimer_mode": "off",  # "off" | "once" | "every_session"
 }
 
 

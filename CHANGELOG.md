@@ -2,6 +2,17 @@
 
 Consolidated from archived per-release notes in `docs/history/`. Missing history was not invented.
 
+## 1.3.45 — Sell settings Phase 1 (verify toggles, CWP policy, release pack)
+
+- Settings foundation for sell installs: `ntn_verify_enabled`, `prc_verify_enabled`, `cwp_transfers_allowed` (Yes/No), `product_mode` (`internal`/`sell`), release-path pack flags, `session_disclaimer_mode`.
+- `parsers/sell_setup.py`: SETTING_TIPS, sell-mode / gaps / blocking gaps / basic-check helpers; save validation when `product_mode=sell`.
+- Settings UI: (i) tips, verification toggles, CWP policy, release pack, product + disclaimer modes (scrollable).
+- Settings sync expands `SYNCABLE_KEYS` with sell keys (not FFL / passwords / license / PC paths).
+- Single Form: NTN paste gated by `ntn_verify_enabled`; physical/PRC pack by `prc_verify_enabled`.
+- Landing **MUST COMPLETE SETUP** banner only when `product_mode=sell` and setup gaps remain.
+- Roadmap: `docs/SELL_SETUP_ROADMAP.md`. Tests: `tests/test_sell_setup_1345.py`; disclaimer tests version-flexible for 1.3.x.
+- No compliance-flag / severity changes.
+
 ## 1.3.44 — Sell-package compliance disclaimer
 
 - Expanded `TERMS_OF_USE.md`: compliance responsibility (FFL / federal-state-local; helper only; not legal advice; fully review original 4473; missed errors remain yours), background checks before release, AS IS / not liable.
