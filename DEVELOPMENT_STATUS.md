@@ -1,8 +1,8 @@
 # DEVELOPMENT_STATUS.md — Master checklist
 
 **Baseline version:** 1.3.30  
-**Last updated:** 2026-12-11 (America/Phoenix)  
-**Phase:** v1.3.43 blank Section A firearm type Potential Error (on top of v1.3.42 open-day Brady / settings sync / parse coverage). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
+**Last updated:** 2026-12-18 (America/Phoenix)  
+**Phase:** v1.3.46 live store skips first-run setup (on top of v1.3.43 blank Section A firearm type). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
 
 Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
 
@@ -56,6 +56,7 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | Versioned settings publish/pull | Implemented / Tested (unit) | Shared folder `settings_profiles/` |
 | Parse coverage info finding | Implemented / Tested (unit) | Does not fail form |
 | Blank Section A firearm type Potential Error | Implemented / Tested (unit) | v1.3.43; completed transfers only; no 4473↔A&D type mismatch |
+| Live store skips first-run setup | Implemented / Tested (unit) | v1.3.46; opens with defaults / existing settings.json |
 
 ## Compliance rules
 

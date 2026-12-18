@@ -241,11 +241,10 @@ def save_license_key_file(app_dir: Path, key: str) -> Path:
 
 
 def needs_setup(settings: dict) -> bool:
-    """True when first-run wizard should be shown."""
-    if not settings.get("setup_completed"):
-        return True
-    if not settings.get("terms_accepted"):
-        return True
-    if not (settings.get("store_name") or "").strip():
-        return True
+    """Live store edition: never show the first-run wizard.
+
+    Store PCs open with existing settings.json values, or factory defaults
+    (state AZ, verification toggles on, Mon–Sat open days). Store name and
+    Shared Audit Folder stay editable in Settings.
+    """
     return False

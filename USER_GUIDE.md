@@ -1,4 +1,4 @@
-# User Guide — PawnCo 4473 Audit Tool (v1.3.41)
+# User Guide — PawnCo 4473 Audit Tool (v1.3.46)
 
 This guide covers **implemented** features. Items marked **Planned / incomplete** are not finished product features.
 
@@ -93,6 +93,10 @@ Reports from incremental projects are **provisional** until coverage is verified
 - Local review dropdowns and notes (browser-local storage)
 
 Opening original PDFs and linking to A&D pages is supported when paths are valid on that computer.
+
+## Live store startup (v1.3.46)
+
+Live store installs open on the home screen with the previous defaults. There is no first-run setup page. Set store name, state, and Shared Audit Folder in **Settings** if they are not already saved.
 
 ## Blank firearm type (v1.3.43)
 

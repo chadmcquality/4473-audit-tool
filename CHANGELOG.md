@@ -2,6 +2,13 @@
 
 Consolidated from archived per-release notes in `docs/history/`. Missing history was not invented.
 
+## 1.3.46 — Live store skips first-run setup
+
+- Live store PCs open straight to the home screen. The first-run Terms / store / folder page is not shown.
+- Existing `settings.json` values are kept. New installs use the previous factory defaults (state AZ, verification toggles on, Mon–Sat open days). Store name and Shared Audit Folder remain in password-protected Settings.
+- No compliance-flag / severity changes.
+- Tests: `tests/test_store_skip_setup_1346.py`.
+
 ## 1.3.43 — Blank Section A firearm type is a Potential Error
 
 - **Owner-directed:** on completed transfers (Single Form and Bulk), a blank Section A firearm type (pistol/revolver/rifle/shotgun/suppressor/etc.) is a **Potential Error** (`firearm_type_blank`), even when the A&D type is also blank.

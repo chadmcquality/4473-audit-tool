@@ -65,8 +65,9 @@ class LicenseSetupTests(unittest.TestCase):
             self.assertTrue(info2["can_continue"])
 
     def test_needs_setup(self):
-        self.assertTrue(needs_setup({}))
-        self.assertTrue(needs_setup({"setup_completed": True, "terms_accepted": True}))
+        # Live store edition skips first-run; defaults + Settings are enough.
+        self.assertFalse(needs_setup({}))
+        self.assertFalse(needs_setup({"setup_completed": True, "terms_accepted": True}))
         self.assertFalse(needs_setup({
             "setup_completed": True,
             "terms_accepted": True,

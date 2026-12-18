@@ -9,7 +9,7 @@ Honest limits: **nothing fully stops** a determined person with your EXE or sour
    ```json
    {"enforce": true}
    ```
-4. First-run requires **Terms of Use** acceptance (no cloning / no AI recreation clause).
+4. Sell / customer builds may show first-run Terms. **Live store edition skips that page** and opens with defaults; `TERMS_OF_USE.md` still ships with the source/package.
 5. Optional: set `min_version` on licenses when you need stores on a patched build.
 
 ## Technical controls (help, not magic)

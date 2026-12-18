@@ -49,16 +49,14 @@ from activity_ledger import (
     write_bulk_audit_event,
     write_ffl_verify_event,
 )
-from setup_wizard import SetupWizard
 from license_manager import (
     evaluate_license,
     save_license_key_file,
     parse_license,
     license_status,
-    needs_setup,
 )
 
-VERSION = "v1.3.43"
+VERSION = "v1.3.46"
 US_STATE_CODES = tuple("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split())
 
 # ── colours — dark high-tech theme ──────────────────────────────────────────
@@ -2267,21 +2265,7 @@ class AuditApp:
         check_for_update(VERSION, self._on_update_available)
 
     def _run_startup_gates(self) -> bool:
-        """First-run wizard + optional license enforcement. Return False if app should exit."""
-        if needs_setup(self._settings):
-            wiz = SetupWizard(self.root, APP_DIR, self._settings, US_STATE_CODES)
-            self.root.wait_window(wiz)
-            if not wiz.result:
-                self.root.destroy()
-                return False
-            self._settings.update(wiz.result)
-            if self._settings.get("license_key"):
-                try:
-                    save_license_key_file(APP_DIR, self._settings["license_key"])
-                except Exception:
-                    pass
-            save_settings(APP_DIR, self._settings)
-
+        """Optional license enforcement. Live store skips first-run setup."""
         info = evaluate_license(APP_DIR, self._settings, VERSION)
         self._license_info = info
         if not info.get("can_continue", True):

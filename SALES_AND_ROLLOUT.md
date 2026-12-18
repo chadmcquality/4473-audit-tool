@@ -30,9 +30,11 @@ Do **not** include: Python source, `tools/issue_license.py`, signing secrets, re
 
 ## First-run at the store
 
+Live store edition (v1.3.46+): launch opens the home screen with factory defaults. There is no first-run Terms page.
+
 1. Copy folder to the store PC (not Desktop temp — use a permanent path)
-2. Launch EXE → accept Terms → set store name to match license (e.g. PF3)
-3. Set Shared Audit Folder to the Google Drive / network sync path
+2. Launch EXE
+3. Settings → set store name, state, and Shared Audit Folder if needed
 4. Settings → **Test this PC** for bulk worker count (Single Form stays at 1)
 5. Run one Single Form + one small Bulk smoke audit with synthetic/local samples
 

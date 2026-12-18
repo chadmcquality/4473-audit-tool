@@ -33,6 +33,12 @@ No real customer names, serials, addresses, or NTNs are included here.
 | R1 | Box 6 count mismatch Actual Error on electronic forms | Confirmed changed (v1.3.25) | Owner approved: Bravo auto-fills Box 6; demoted to Potential Error. |
 | R2 | Box 17 UPIN Actual Error | Confirmed locked | Do not change |
 
+## UI / setup
+
+| ID | Issue | Status | Notes |
+| --- | --- | --- | --- |
+| S1 | Live store first-run window was too small to see Terms / Save, and could not scroll or resize | Implemented but unverified (v1.3.46) | Live store no longer shows first-run setup; opens with defaults / existing settings. Windows GUI confirm still needed. |
+
 ## Updater / packaging
 
 | ID | Issue | Status |

@@ -28,4 +28,4 @@ Paid deployments may require a valid store license key and may require a minimum
 THE SOFTWARE IS PROVIDED “AS IS” WITHOUT WARRANTY OF ANY KIND. TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE AUTHORS ARE NOT LIABLE FOR INDIRECT, INCIDENTAL, OR CONSEQUENTIAL DAMAGES, OR FOR REGULATORY PENALTIES ARISING FROM YOUR USE OR MISUSE OF THE SOFTWARE.
 
 ## 7. Acceptance
-Using the software after the first-run setup (or continuing past the Terms checkbox) constitutes acceptance of these terms.
+Using the software constitutes acceptance of these terms. Live store installs open without a first-run Terms page.
