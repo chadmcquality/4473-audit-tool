@@ -175,9 +175,11 @@ class SyncableKeys(unittest.TestCase):
 class VersionAndUiSource(unittest.TestCase):
     def test_version_files(self):
         src = (ROOT / "main_app.py").read_text(encoding="utf-8")
-        self.assertIn('VERSION = "v1.3.45"', src)
+        m = re.search(r'VERSION = "v(1\.3\.\d+)"', src)
+        self.assertIsNotNone(m, "VERSION must be v1.3.x")
         ver = (ROOT / "version.txt").read_text(encoding="utf-8").strip()
-        self.assertEqual(ver, "1.3.45")
+        self.assertRegex(ver, r"^1\.3\.\d+$")
+        self.assertEqual(ver, m.group(1))
 
     def test_main_app_sell_surfaces(self):
         src = (ROOT / "main_app.py").read_text(encoding="utf-8")

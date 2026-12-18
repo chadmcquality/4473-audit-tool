@@ -1,4 +1,4 @@
-# User Guide — PawnCo 4473 Audit Tool (v1.3.45)
+# User Guide — PawnCo 4473 Audit Tool (v1.3.47)
 
 This guide covers **implemented** features. Items marked **Planned / incomplete** are not finished product features.
 
@@ -97,6 +97,10 @@ Opening original PDFs and linking to A&D pages is supported when paths are valid
 ## Blank firearm type (v1.3.43)
 
 On a **completed** transfer, if Section A firearm type is blank (pistol/revolver/rifle/shotgun/suppressor/etc.), the audit raises a **Potential Error** so staff can verify the original PDF. This still fires when the A&D type is also blank. Cancelled / denied / pending forms are not flagged for blank type. The tool does **not** compare 4473 type to A&D type.
+
+## First-run setup (v1.3.47)
+
+On a new PC, **First-Run Setup** asks for store name, state, shared coverage folder, optional license key, and Terms acceptance. The window is **resizable** (minimum 520×420), sizes to the screen, and the form **scrolls** (mouse wheel or scrollbar). **Save & Continue** and **Quit** stay at the bottom so they remain visible.
 
 ## Settings highlights (v1.3.42–1.3.45)
 

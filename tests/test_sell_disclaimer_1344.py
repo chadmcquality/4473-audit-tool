@@ -50,7 +50,7 @@ class SetupWizardSourceDisclaimer(unittest.TestCase):
         self.assertIn("federal", src.lower())
         self.assertIn("state", src.lower())
         self.assertIn("local", src.lower())
-        self.assertIn('self.geometry("580x620")', src)
+        self.assertIn("resizable(True", src)
         self.assertIn("compliance responsibility", src.lower())
         self.assertIn("background-check", src.lower())
         self.assertIn("no copying", src.lower())

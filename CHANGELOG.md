@@ -2,6 +2,13 @@
 
 Consolidated from archived per-release notes in `docs/history/`. Missing history was not invented.
 
+## 1.3.47 — First-run setup window resizable and scrollable
+
+- First-run `setup_wizard` window is resizable (`minsize` 520×420) and sizes to the screen so Save & Continue / Quit stay reachable on smaller displays.
+- Form body (store, state, shared folder, license, Terms) sits in a Canvas + `ttk.Scrollbar` with mousewheel scroll; action buttons pack at the bottom and stay visible.
+- TERMS_SHORT, Save / Quit / Browse, and the FIRST-RUN SETUP title are unchanged. No compliance-flag / severity changes.
+- Tests: `tests/test_setup_wizard_window_1347.py`; disclaimer source test asserts resizable True (no 580×620 pin); sell-setup tests accept any 1.3.x version.
+
 ## 1.3.45 — Sell settings Phase 1 (verify toggles, CWP policy, release pack)
 
 - Settings foundation for sell installs: `ntn_verify_enabled`, `prc_verify_enabled`, `cwp_transfers_allowed` (Yes/No), `product_mode` (`internal`/`sell`), release-path pack flags, `session_disclaimer_mode`.

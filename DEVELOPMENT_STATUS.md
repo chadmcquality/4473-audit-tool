@@ -1,8 +1,8 @@
 # DEVELOPMENT_STATUS.md — Master checklist
 
 **Baseline version:** 1.3.30  
-**Last updated:** 2026-12-12 (America/Phoenix)  
-**Phase:** v1.3.45 sell settings Phase 1 (verify toggles, CWP policy, release pack) on top of v1.3.44 disclaimer. Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md`, `docs/SELL_SETUP_ROADMAP.md`, and `SALES_AND_ROLLOUT.md`.
+**Last updated:** 2026-12-18 (America/Phoenix)  
+**Phase:** v1.3.47 first-run setup window (resizable, scrollable, screen-fitted) on top of v1.3.45 sell settings Phase 1 and v1.3.44 disclaimer. Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md`, `docs/SELL_SETUP_ROADMAP.md`, and `SALES_AND_ROLLOUT.md`.
 
 Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
 
@@ -18,7 +18,7 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | 6 — Persistent reviews / DB migrations / backups | Not Started |
 | 7 — Performance, updater, compliance-rule diff | Not Started |
 | 8 — Real-document / full-year Windows verification | Not Started |
-| 9 — Final EXE release packaging | In Progress (sales kit + disclaimer v1.3.44 + sell settings Phase 1 v1.3.45; Windows EXE still built on owner PC) |
+| 9 — Final EXE release packaging | In Progress (sales kit + disclaimer v1.3.44 + sell settings Phase 1 v1.3.45 + first-run window v1.3.47; Windows EXE still built on owner PC) |
 
 ## Phase 0 / 1 — Handoff baseline
 
@@ -57,6 +57,7 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | Parse coverage info finding | Implemented / Tested (unit) | Does not fail form |
 | Blank Section A firearm type Potential Error | Implemented / Tested (unit) | v1.3.43; completed transfers only; no 4473↔A&D type mismatch |
 | Sell-package compliance disclaimer surfaces | Implemented / Tested (unit) | v1.3.44; Terms / wizard / About DISCLAIMER / landing / report footer / CUSTOMER_README |
+| First-run setup window resizable / scrollable | Implemented / Tested (unit, source) | v1.3.47; Save & Continue / Quit stay at bottom; canvas + scrollbar; screen-fitted geometry |
 
 ## Compliance rules
 

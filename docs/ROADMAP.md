@@ -13,7 +13,7 @@ Compliance-rule lock and Box 17 Actual Error remain mandatory for every change.
 5. Persistent reviews / backups / migrations — **not started**.
 6. Performance (configurable bulk workers v1.3.39) + updater diagnostics — **partial**; Windows timing still needed.
 7. Real-document Windows verification + full-year sanitized run — **outstanding**.
-8. Build/release EXE + sales package — **source ZIP + `SALES_AND_ROLLOUT.md` / assemble script ready (v1.3.40)**; compliance disclaimer (v1.3.44) + sell settings Phase 1 (v1.3.45, see `docs/SELL_SETUP_ROADMAP.md`); Windows EXE still built on your PC, then publish EXE+`version.txt`.
+8. Build/release EXE + sales package — **source ZIP + `SALES_AND_ROLLOUT.md` / assemble script ready (v1.3.40)**; compliance disclaimer (v1.3.44) + sell settings Phase 1 (v1.3.45, see `docs/SELL_SETUP_ROADMAP.md`) + first-run window resizable/scrollable (v1.3.47); Windows EXE still built on your PC, then publish EXE+`version.txt`.
 
 ## Confirmed owner policies (post-baseline)
 
