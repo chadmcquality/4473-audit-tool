@@ -152,3 +152,5 @@ No formal migration framework beyond cache-key versioning.
 - `batch_summary.build_batch_summary` exposes its existing A&D↔4473 pairs as a non-field attribute `ad_form_matches`. Matching behavior is unchanged. Form 4 matching reuses the engine's serial and comparison helpers.
 - `audit_engine.py`, `config/rules_config.json` and the parsers are untouched. A reconciliation failure does not stop the compliance report.
 - Storage: `%LOCALAPPDATA%\PawnCo\NFA Reconciliation\nfa_reconciliation.sqlite3` plus `attachments\`. Reviews are append-only events keyed by a hash of the existing A&D content key. Each review stores an evidence fingerprint; a mismatch requires reconsideration.
+
+v1.3.49: the owner-approved NFA rule changes live in `parsers/audit_engine.py`. The reconciliation modules remain read-only.

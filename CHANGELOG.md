@@ -2,6 +2,13 @@
 
 Consolidated from archived per-release notes in `docs/history/`. Missing history was not invented.
 
+## 1.3.49 — Owner-approved NFA rule changes
+
+- SBR, SBS and AOW transfers dated on or after 10/09/2026 skip `nfa_box28_required` and `nfa_form4_required`. Without Box 28 they need NICS evidence (27.a date, NTN, and Proceed, Overturned or a recorded 27.d no-response outcome) or a Box 29 CWP exemption; otherwise `nfa_background_required` is an Actual Error. Earlier transfers and unreadable dates keep the old checks. If Box 28 is checked, `nfa_form4_missing` still applies.
+- Machine guns and destructive devices now get `nfa_box28_required` and `nfa_form4_required` on any date. The existing Settings Form 4 toggle still controls `nfa_form4_required`.
+- Hyphenated spellings such as "SHORT-BARRELED RIFLE" are recognized by these checks.
+- Files: `parsers/audit_engine.py`, `config/rules_config.json`, `main_app.py`, `version.txt`, `tests/test_nfa_rules_1349.py`, `tests/test_nfa_reconciliation_1348.py`.
+
 ## 1.3.48 — NFA Transfer Reconciliation (live store line)
 
 - Added an A&D-driven NFA Transfer Reconciliation section to Bulk Check results and a review window on the Bulk Check screen.

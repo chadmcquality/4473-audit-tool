@@ -1,4 +1,4 @@
-# User Guide — PawnCo 4473 Audit Tool (v1.3.48)
+# User Guide — PawnCo 4473 Audit Tool (v1.3.49)
 
 This guide covers **implemented** features. Items marked **Planned / incomplete** are not finished product features.
 
@@ -173,9 +173,9 @@ Standard Bulk Saved Audit / outside-range handling remain available and unchange
 
 Do not email or upload audit HTML folders containing customer data to AI tools or public repos. Keep compliance records local.
 
-## NFA Transfer Reconciliation (v1.3.48)
+## NFA Transfer Reconciliation (v1.3.49)
 
-**Implemented.** NFA Transfer Reconciliation helps staff compare NFA items in the A&D book with the transfer paperwork on file. ATF's October 9, 2026 guidance says ATF will not enforce prior approval and registration for silencers, short-barreled rifles, short-barreled shotguns and any other weapons. Machine guns and destructive devices remain fully subject to the NFA. GCA requirements (Form 4473 and a NICS check unless exempt, such as a qualifying Arizona permit on the Brady chart) and state-law requirements, including A.R.S. 13-3101, still apply. These references explain the purpose of the feature. They do not change any existing compliance rule.
+**Implemented.** NFA Transfer Reconciliation helps staff compare NFA items in the A&D book with the transfer paperwork on file. ATF's October 9, 2026 guidance says ATF will not enforce prior approval and registration for silencers, short-barreled rifles, short-barreled shotguns and any other weapons. Machine guns and destructive devices remain fully subject to the NFA. GCA requirements (Form 4473 and a NICS check unless exempt, such as a qualifying Arizona permit on the Brady chart) and state-law requirements, including A.R.S. 13-3101, still apply. These references explain the purpose of the feature. The reconciliation workflow itself does not raise compliance flags.
 
 - [ATF Update to NFA Transfer Guidance](https://www.atf.gov/firearms/update-to-nfa-transfer-guidance)
 - [ATF Brady Permit Chart](https://www.atf.gov/rules-and-regulations/laws-alcohol-tobacco-firearms-and-explosives/gun-control-act/brady-law/brady-permit-chart)
@@ -207,3 +207,9 @@ If new evidence changes a reviewed record, it is marked **Reconsideration requir
 - The CSV keeps serials exactly, but Excel may drop leading zeros when a CSV is double-clicked. Import the column as text.
 - Gun Book Audit Beta has a code adapter only; no Beta screen was added.
 - Not yet verified on Windows or with real documents.
+
+## NFA compliance checks (v1.3.49)
+
+- SBR, SBS and AOW transfers dated on or after 10/09/2026 skip `nfa_box28_required` and `nfa_form4_required`. Without Box 28 they need NICS evidence (27.a date, NTN, and Proceed, Overturned or a recorded 27.d no-response outcome) or a Box 29 CWP exemption; otherwise `nfa_background_required` is an Actual Error. Earlier transfers and unreadable dates keep the old checks. If Box 28 is checked, `nfa_form4_missing` still applies.
+- Machine guns and destructive devices now get `nfa_box28_required` and `nfa_form4_required` on any date. The existing Settings Form 4 toggle still controls `nfa_form4_required`.
+- Hyphenated spellings such as "SHORT-BARRELED RIFLE" are recognized by these checks.

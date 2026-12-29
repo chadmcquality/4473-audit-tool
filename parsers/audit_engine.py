@@ -1164,26 +1164,50 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
                 ))
 
     # ---- NFA firearm type rules (Section A firearm type field) ----
-    # Items that REQUIRE Box 28 checked AND a Form 4 to transfer:
-    #   SBR, SBS, AOW (short-barrel rifle/shotgun, any other weapon)
-    # Items that are NFA but follow normal NICS background check rules
-    # (no Box 28, no Form 4 required by this check):
-    #   Silencer / Suppressor
+    # Owner-approved v1.3.49:
+    #   SBR, SBS, AOW before 10/09/2026 (or unreadable Box 36): Box 28 and Form 4.
+    #   SBR, SBS, AOW on/after 10/09/2026: NICS or CWP instead, unless the
+    #   voluntary Box 28 / Form 4 path was used.
+    #   Machine guns and destructive devices: Box 28 and Form 4 on any date.
+    # Silencers follow normal NICS rules (no Box 28 or Form 4 required here).
     _REQUIRE_BOX28_AND_FORM4 = (
         "SBR", "SBS", "AOW",
         "SHORT BARREL RIFLE", "SHORT BARRELED RIFLE",
         "SHORT BARREL SHOTGUN", "SHORT BARRELED SHOTGUN",
         "ANY OTHER WEAPON",
     )
+    _ALWAYS_REQUIRE_BOX28_AND_FORM4 = ("MACHINEGUN", "MACHINE GUN", "DESTRUCTIVE DEVICE")
     _SILENCER_TYPES = ("SILENCER", "SUPPRESSOR")
+    _nfa_transfer_date = _parse_date_safe(form.box36_date_transferred)
+    _nfa_guidance_applies = bool(_nfa_transfer_date and _nfa_transfer_date >= datetime(2026, 10, 9).date())
 
     for fl in form.firearms:
         ftype_upper = (fl.firearm_type or "").upper()
+        # "SHORT-BARRELED RIFLE" is treated like "SHORT BARRELED RIFLE".
+        ftype_spaced = re.sub(r"[\s\-\u2010-\u2015]+", " ", ftype_upper)
 
-        is_sbr_sbs_aow = any(t in ftype_upper for t in _REQUIRE_BOX28_AND_FORM4)
+        is_mg_dd = any(t in ftype_spaced for t in _ALWAYS_REQUIRE_BOX28_AND_FORM4)
+        is_sbr_sbs_aow = any(t in ftype_upper or t in ftype_spaced for t in _REQUIRE_BOX28_AND_FORM4)
         is_silencer    = any(t in ftype_upper for t in _SILENCER_TYPES)
 
-        if is_sbr_sbs_aow:
+        if is_sbr_sbs_aow and not is_mg_dd and _nfa_guidance_applies:
+            if not form.box28_nfa_exempt:
+                final_resp = _norm(_final_nics_response(form))
+                nics_ok = bool(
+                    form.box27a_date_transmitted and form.box27b_ntn and
+                    (final_resp in ("PROCEED", "OVERTURNED")
+                     or (form.box27d_used and final_resp.startswith("NO RESPONSE")))
+                ) or form.box29_permit_exempt
+                if not nics_ok:
+                    result.findings.append(Finding(
+                        "actual_error", "nfa_background_required",
+                        f"Firearm type '{fl.firearm_type}' (serial {fl.serial_number}) was transferred "
+                        f"on or after 10/09/2026 without Box 28. It requires a completed NICS check "
+                        f"(Box 27.a date, NTN and a response allowing transfer) or a CWP exemption (Box 29).",
+                        "27/29"
+                    ))
+
+        elif is_sbr_sbs_aow or is_mg_dd:
             # Box 28 must be checked
             if not form.box28_nfa_exempt:
                 result.findings.append(Finding(

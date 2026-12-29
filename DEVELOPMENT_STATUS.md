@@ -2,7 +2,7 @@
 
 **Baseline version:** 1.3.30  
 **Last updated:** 2026-12-29 (America/Phoenix)  
-**Phase:** v1.3.48 NFA Transfer Reconciliation (on top of v1.3.46 live store skips first-run setup (on top of v1.3.43 blank Section A firearm type)). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
+**Phase:** v1.3.49 approved NFA rule changes + v1.3.48 NFA Transfer Reconciliation (on top of v1.3.46 live store skips first-run setup (on top of v1.3.43 blank Section A firearm type)). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
 
 Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
 
@@ -104,11 +104,11 @@ Large audits often point at a backup dump that includes corrections, scans, canc
 
 Phases 1–10 implemented. 28 new tests pass. Not published to `main`.
 
-Proposed compliance-rule changes (Requires User Approval, not implemented):
+### v1.3.49 owner-approved rule changes — Tested (synthetic)
 
-- Relax `nfa_box28_required` and `nfa_form4_required` for SBR/SBS/AOW transfers on or after 10/09/2026.
-- Add NFA checks for machine guns and destructive devices.
-- Recognize hyphenated short-barreled type spellings in those rules.
+- SBR, SBS and AOW transfers dated on or after 10/09/2026 skip `nfa_box28_required` and `nfa_form4_required`. Without Box 28 they need NICS evidence (27.a date, NTN, and Proceed, Overturned or a recorded 27.d no-response outcome) or a Box 29 CWP exemption; otherwise `nfa_background_required` is an Actual Error. Earlier transfers and unreadable dates keep the old checks. If Box 28 is checked, `nfa_form4_missing` still applies.
+- Machine guns and destructive devices now get `nfa_box28_required` and `nfa_form4_required` on any date. The existing Settings Form 4 toggle still controls `nfa_form4_required`.
+- Hyphenated spellings such as "SHORT-BARRELED RIFLE" are recognized by these checks.
 
 ### Limitations
 

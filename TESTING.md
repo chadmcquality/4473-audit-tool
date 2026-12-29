@@ -116,3 +116,9 @@ Results on 2026-12-29 (Linux, synthetic fixtures):
 - Headless Chrome check of the HTML section: category clicks, filtering, copy selected, copy all, CSV and print worked.
 - `git diff` against v1.3.46 shows no change to `audit_engine.py`, `config/rules_config.json` or `AUDIT_RULES.md`.
 - Not run: Windows EXE build and real-document testing.
+
+## NFA rule changes (v1.3.49)
+
+`PYTHONPATH=parsers:config:. python3 tests/test_nfa_rules_1349.py`
+
+Results on 2026-12-29 (Linux, synthetic fixtures): 7 of 7 new tests passed. 34 of 36 test files passed; the same two pre-existing failures remain.

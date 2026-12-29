@@ -286,8 +286,8 @@ class Review(Base):
 
 class Integration(Base):
     def test_compliance_unchanged(self):
-        recs = [ad(t="SBR")]
-        f = form(t="SBR")
+        recs = [ad(t="SBR", d="09/01/2026")]
+        f = form(t="SBR", d="09/01/2026")
         res = run_audit(f, recs, form4_records=[])
         codes = {x.code: x.severity for x in res.findings}
         self.assertEqual(codes.get("nfa_box28_required"), "actual_error")

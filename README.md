@@ -1,6 +1,6 @@
 # PawnCo 4473 Audit Tool
 
-**Version:** 1.3.48  
+**Version:** 1.3.49  
 **Type:** Local Windows compliance review tool (Python / Tkinter / PyInstaller)
 
 Fully offline ATF Form 4473 and A&D book audit helper for PawnCo FFLs. It parses Bravo-exported PDFs on the local computer, cross-checks them against the A&D book, and produces an HTML report of Actual Errors, Potential Errors, and informational findings.
@@ -17,7 +17,7 @@ It does **not** certify that a transaction or audit is compliant merely because 
 
 - Single Form Check with physical verification helpers
 - Standard Bulk Audit with duplicate-version selection and A&D reconciliation
-- NFA Transfer Reconciliation in Bulk Check (separate workflow; compliance rules unchanged)
+- NFA Transfer Reconciliation in Bulk Check (separate workflow)
 - Pre-Submit Check (buyer/ID fields before completion)
 - A&D book import and multi-book merge
 - Supporting document imports (Form 4 / 3310)
@@ -85,7 +85,7 @@ Legacy deployment notes: `DEPLOYMENT.md` (superseded in detail by `BUILD_AND_UPD
 
 ## NFA Transfer Reconciliation
 
-NFA Transfer Reconciliation helps staff compare NFA items in the A&D book with the transfer paperwork on file. ATF's October 9, 2026 guidance says ATF will not enforce prior approval and registration for silencers, short-barreled rifles, short-barreled shotguns and any other weapons. Machine guns and destructive devices remain fully subject to the NFA. GCA requirements (Form 4473 and a NICS check unless exempt, such as a qualifying Arizona permit on the Brady chart) and state-law requirements, including A.R.S. 13-3101, still apply. These references explain the purpose of the feature. They do not change any existing compliance rule.
+NFA Transfer Reconciliation helps staff compare NFA items in the A&D book with the transfer paperwork on file. ATF's October 9, 2026 guidance says ATF will not enforce prior approval and registration for silencers, short-barreled rifles, short-barreled shotguns and any other weapons. Machine guns and destructive devices remain fully subject to the NFA. GCA requirements (Form 4473 and a NICS check unless exempt, such as a qualifying Arizona permit on the Brady chart) and state-law requirements, including A.R.S. 13-3101, still apply. These references explain the purpose of the feature. The reconciliation workflow itself does not raise compliance flags. See `AUDIT_RULES.md` for the approved v1.3.49 rule changes.
 
 - [ATF Update to NFA Transfer Guidance](https://www.atf.gov/firearms/update-to-nfa-transfer-guidance)
 - [ATF Brady Permit Chart](https://www.atf.gov/rules-and-regulations/laws-alcohol-tobacco-firearms-and-explosives/gun-control-act/brady-law/brady-permit-chart)

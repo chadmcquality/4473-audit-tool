@@ -409,7 +409,8 @@
       "disposition_date_mismatch",
       "county_country_confusion",
       "nfa_form4_missing",
-      "nfa_form4_mismatch"
+      "nfa_form4_mismatch",
+      "nfa_background_required"
     ],
     "potential_error": [
       "flagged_id_type_military",

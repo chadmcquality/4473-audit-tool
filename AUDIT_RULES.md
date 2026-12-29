@@ -77,8 +77,9 @@ Nontransfer red **INCOMPLETE** watermark (`form.nontransfer_watermark`) influenc
 | `firearm_count_format_issue` | potential | 6 | Box 6 not a recognized spelled number | `audit_engine` |
 | `nfa_form4_missing` | actual | 28 + Form 4 | Box 28 / NFA path missing matching Form 4 (when Settings require Form 4) | `audit_engine` |
 | `nfa_form4_mismatch` | actual | Form 4 | Form 4 fields disagree with 4473 | `audit_engine` |
-| `nfa_box28_required` | actual | Sec A / 28 | NFA type requires Box 28 | `audit_engine` |
-| `nfa_form4_required` | actual | Sec A / Form 4 | NFA type requires Form 4 (when Settings require Form 4) | `audit_engine` |
+| `nfa_box28_required` | actual | Sec A / 28 | SBR/SBS/AOW before 10/09/2026, and machine gun/destructive device on any date, require Box 28 (v1.3.49) | `audit_engine` |
+| `nfa_form4_required` | actual | Sec A / Form 4 | Same scope as `nfa_box28_required`; requires Form 4 (when Settings require Form 4) | `audit_engine` |
+| `nfa_background_required` | actual | 27/29 | SBR/SBS/AOW on/after 10/09/2026 without Box 28 needs NICS or CWP (v1.3.49) | `audit_engine` |
 | `nfa_handgun_like_background_required` | actual | 27/29 | Settings Form 4 off: NFA/Box 28 still needs NICS Proceed+NTN or CWP | `audit_engine` |
 | `ffl_number_mismatch` | actual | 33 | Settings FFL ≠ Box 33 on form | `audit_engine` |
 | `ffl_number_unreadable` | potential | 33 | Settings FFL set but Box 33 unreadable | `audit_engine` |
@@ -114,3 +115,9 @@ Pre-submit does **not** replace full audit. Flags include ZIP/state readability,
 | Recovery / workers | `tests/test_recovery_1317.py`, `test_duplicate_recovery_1318.py`, `test_worker_1320.py`, `test_parallel_1321.py`, `test_workers_1322.py` |
 
 Regulatory citations in code comments are not independently re-verified in this inventory pass.
+
+## v1.3.49 owner-approved NFA changes (2026-12-29)
+
+- SBR, SBS and AOW transfers dated on or after 10/09/2026 skip `nfa_box28_required` and `nfa_form4_required`. Without Box 28 they need NICS evidence (27.a date, NTN, and Proceed, Overturned or a recorded 27.d no-response outcome) or a Box 29 CWP exemption; otherwise `nfa_background_required` is an Actual Error. Earlier transfers and unreadable dates keep the old checks. If Box 28 is checked, `nfa_form4_missing` still applies.
+- Machine guns and destructive devices now get `nfa_box28_required` and `nfa_form4_required` on any date. The existing Settings Form 4 toggle still controls `nfa_form4_required`.
+- Hyphenated spellings such as "SHORT-BARRELED RIFLE" are recognized by these checks.
