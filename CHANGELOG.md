@@ -2,6 +2,11 @@
 
 Consolidated from archived per-release notes in `docs/history/`. Missing history was not invented.
 
+## 1.3.50 — ATF two-letter NFA codes
+
+- NFA reconciliation recognizes ATF two-letter type codes when they are the whole type field: SI (silencer), SR (SBR), SS (SBS), AW (AOW), MG (machine gun) and DD (destructive device). MG and DD previously went to manual review. With owner approval, the same codes also trigger the normal 4473 checks for those types: the NFA Box 28, Form 4 and background-check rules, the silencer NICS check, the nonresident restriction, and the "4473s with NFA Item" count.
+- Files: `parsers/nfa_reconciliation.py`, `parsers/audit_engine.py`, `parsers/batch_summary.py`, `tests/test_nfa_rules_1349.py`, `tests/test_nfa_reconciliation_1348.py`, `main_app.py`, `version.txt`.
+
 ## 1.3.49 — Owner-approved NFA rule changes
 
 - SBR, SBS and AOW transfers dated on or after 10/09/2026 skip `nfa_box28_required` and `nfa_form4_required`. Without Box 28 they need NICS evidence (27.a date, NTN, and Proceed, Overturned or a recorded 27.d no-response outcome) or a Box 29 CWP exemption; otherwise `nfa_background_required` is an Actual Error. Earlier transfers and unreadable dates keep the old checks. If Box 28 is checked, `nfa_form4_missing` still applies.

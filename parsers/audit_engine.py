@@ -397,6 +397,17 @@ def _cancelled_label(form) -> str:
     return "Cancelled"
 
 
+# Owner-approved v1.3.50: ATF two-letter NFA codes, matched as the whole type field.
+_ATF_NFA_CODES = {"SI": "SILENCER", "SR": "SBR", "SS": "SBS", "AW": "AOW",
+                  "MG": "MACHINE GUN", "DD": "DESTRUCTIVE DEVICE"}
+
+
+def _expand_nfa_code(firearm_type: str) -> str:
+    """Upper-cased type with a standalone ATF NFA code expanded."""
+    text = (firearm_type or "").upper()
+    return _ATF_NFA_CODES.get(re.sub(r"[^A-Z0-9]+", " ", text).strip(), text)
+
+
 def detect_scenario(form) -> str:
     # Owner policy (2026-12): any incomplete watermark OR any blank Box 36 means
     # the transfer did not complete — treat as cancelled, not as a completed 4473.
@@ -944,7 +955,7 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
     )
     buyer_state = re.sub(r"[^A-Z]", "", _norm(form.state).upper())
     for fl in form.firearms:
-        ftype_upper = re.sub(r"\s+", " ", (fl.firearm_type or "").upper()).strip()
+        ftype_upper = re.sub(r"\s+", " ", _expand_nfa_code(fl.firearm_type)).strip()
         classification = next((label for label, terms in _NONRESIDENT_RESTRICTED
                                if any(re.search(r"(?<![A-Z])" + re.escape(term) + r"(?![A-Z])", ftype_upper)
                                       for term in terms)), None)
@@ -1182,7 +1193,7 @@ def run_audit(form, ad_records: list, rules: dict = None, ad_date_bounds: tuple 
     _nfa_guidance_applies = bool(_nfa_transfer_date and _nfa_transfer_date >= datetime(2026, 10, 9).date())
 
     for fl in form.firearms:
-        ftype_upper = (fl.firearm_type or "").upper()
+        ftype_upper = _expand_nfa_code(fl.firearm_type)
         # "SHORT-BARRELED RIFLE" is treated like "SHORT BARRELED RIFLE".
         ftype_spaced = re.sub(r"[\s\-\u2010-\u2015]+", " ", ftype_upper)
 

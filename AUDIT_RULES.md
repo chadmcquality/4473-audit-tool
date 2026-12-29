@@ -121,3 +121,7 @@ Regulatory citations in code comments are not independently re-verified in this 
 - SBR, SBS and AOW transfers dated on or after 10/09/2026 skip `nfa_box28_required` and `nfa_form4_required`. Without Box 28 they need NICS evidence (27.a date, NTN, and Proceed, Overturned or a recorded 27.d no-response outcome) or a Box 29 CWP exemption; otherwise `nfa_background_required` is an Actual Error. Earlier transfers and unreadable dates keep the old checks. If Box 28 is checked, `nfa_form4_missing` still applies.
 - Machine guns and destructive devices now get `nfa_box28_required` and `nfa_form4_required` on any date. The existing Settings Form 4 toggle still controls `nfa_form4_required`.
 - Hyphenated spellings such as "SHORT-BARRELED RIFLE" are recognized by these checks.
+
+## v1.3.50 owner-approved ATF NFA codes (2026-12-29)
+
+When the whole Section A type is SI, SR, SS, AW, MG or DD, it is treated as silencer, SBR, SBS, AOW, machine gun or destructive device by `nfa_box28_required`, `nfa_form4_required`, `nfa_background_required`, `silencer_nics_verify` and the nonresident restriction rules. Severities are unchanged.

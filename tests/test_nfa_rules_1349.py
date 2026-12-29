@@ -70,6 +70,23 @@ class NfaRules(unittest.TestCase):
         self.assertNotIn("nfa_box28_required", c)
         self.assertNotIn("nfa_form4_required", c)
 
+    def test_atf_two_letter_codes(self):
+        from batch_summary import build_batch_summary
+        self.assertEqual(codes("SI", kind="none")["silencer_nics_verify"], "potential_error")
+        for t in ("SR", "ss", "AW"):
+            self.assertIn("nfa_box28_required", codes(t, OLD))
+            self.assertIn("nfa_form4_required", codes(t, OLD))
+            self.assertIn("nfa_background_required", codes(t, kind="none"))
+            self.assertNotIn("nfa_box28_required", codes(t))
+        for t in ("MG", "DD"):
+            self.assertIn("nfa_box28_required", codes(t))
+            self.assertIn("nfa_form4_required", codes(t))
+        for t in ("SI", "SR", "SS", "AW", "MG", "DD"):
+            self.assertIn("restricted_firearm_transfer_nonresident", codes(t, state="NV"))
+            f = Form4473(firearms=[FirearmLine(serial_number="1", firearm_type=t)], box36_date_transferred=NEW)
+            self.assertEqual(build_batch_summary([], [run_audit(f, [])], [f]).nfa_forms_count, 1)
+        self.assertNotIn("nfa_box28_required", codes("CLASSIC", OLD))
+
     def test_other_types_unchanged(self):
         for t in ("RIFLE", "SILENCER", "PISTOL"):
             c = codes(t, kind="none")

@@ -12,7 +12,7 @@ full set of audited 4473 results, and reconciles them:
 
 from dataclasses import dataclass, field
 import re
-from audit_engine import _final_nics_response
+from audit_engine import _final_nics_response, _expand_nfa_code
 
 
 @dataclass
@@ -299,7 +299,7 @@ def build_batch_summary(ad_records: list, audit_results: list, forms: list,
                       "DESTRUCTIVE", "ANY OTHER WEAPON")
         is_nfa = (
             getattr(form, "box28_nfa_exempt", False)
-            or any(any(n in (fl.firearm_type or "").upper() for n in _NFA_TYPES)
+            or any(any(n in _expand_nfa_code(fl.firearm_type) for n in _NFA_TYPES)
                    for fl in getattr(form, "firearms", []))
         )
         if is_nfa:

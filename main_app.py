@@ -56,7 +56,7 @@ from license_manager import (
     license_status,
 )
 
-VERSION = "v1.3.49"
+VERSION = "v1.3.50"
 US_STATE_CODES = tuple("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split())
 
 # ── colours — dark high-tech theme ──────────────────────────────────────────

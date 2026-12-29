@@ -154,3 +154,7 @@ No formal migration framework beyond cache-key versioning.
 - Storage: `%LOCALAPPDATA%\PawnCo\NFA Reconciliation\nfa_reconciliation.sqlite3` plus `attachments\`. Reviews are append-only events keyed by a hash of the existing A&D content key. Each review stores an evidence fingerprint; a mismatch requires reconsideration.
 
 v1.3.49: the owner-approved NFA rule changes live in `parsers/audit_engine.py`. The reconciliation modules remain read-only.
+
+## ATF type codes (v1.3.50)
+
+NFA reconciliation recognizes ATF two-letter type codes when they are the whole type field: SI (silencer), SR (SBR), SS (SBS), AW (AOW), MG (machine gun) and DD (destructive device). MG and DD previously went to manual review. With owner approval, the same codes also trigger the normal 4473 checks for those types: the NFA Box 28, Form 4 and background-check rules, the silencer NICS check, the nonresident restriction, and the "4473s with NFA Item" count.

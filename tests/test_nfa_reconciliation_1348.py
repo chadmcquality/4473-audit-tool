@@ -103,6 +103,14 @@ class Classification(Base):
             self.assertEqual(nr.classify_nfa_type(t)[0], c, t)
         self.assertEqual(self.one([ad(t="Suppressor")])["type"], "Suppressor")
 
+    def test_atf_two_letter_codes(self):
+        for t, c in [("SI", nr.SILENCER), ("SR", nr.SBR), ("ss", nr.SBS), ("AW", nr.AOW),
+                     ("MG", nr.MG), ("DD", nr.DD)]:
+            self.assertEqual(nr.classify_nfa_type(t)[0], c, t)
+        self.assertEqual(nr.classify_nfa_type("SS RIFLE")[0], "")
+        r = self.one([ad(t="SI")], [form(t="SILENCER")])
+        self.assertEqual((r["type"], r["category"]), ("SI", nr.CAT_NICS))
+
     def test_model_name_ignored(self):
         self.assertEqual(run([ad(t="RIFLE", model="SBR SUPPRESSOR")])["records"], [])
 

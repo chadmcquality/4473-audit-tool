@@ -2,7 +2,7 @@
 
 **Baseline version:** 1.3.30  
 **Last updated:** 2026-12-29 (America/Phoenix)  
-**Phase:** v1.3.49 approved NFA rule changes + v1.3.48 NFA Transfer Reconciliation (on top of v1.3.46 live store skips first-run setup (on top of v1.3.43 blank Section A firearm type)). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
+**Phase:** v1.3.50 ATF two-letter NFA codes + v1.3.49 approved NFA rule changes + v1.3.48 NFA Transfer Reconciliation (on top of v1.3.46 live store skips first-run setup (on top of v1.3.43 blank Section A firearm type)). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
 
 Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
 
@@ -121,3 +121,7 @@ Phases 1–10 implemented. 28 new tests pass. Not published to `main`.
 - The CSV keeps serials exactly, but Excel may drop leading zeros when a CSV is double-clicked. Import the column as text.
 - Gun Book Audit Beta has a code adapter only; no Beta screen was added.
 - Not yet verified on Windows or with real documents.
+
+## ATF type codes (v1.3.50)
+
+NFA reconciliation recognizes ATF two-letter type codes when they are the whole type field: SI (silencer), SR (SBR), SS (SBS), AW (AOW), MG (machine gun) and DD (destructive device). MG and DD previously went to manual review. With owner approval, the same codes also trigger the normal 4473 checks for those types: the NFA Box 28, Form 4 and background-check rules, the silencer NICS check, the nonresident restriction, and the "4473s with NFA Item" count.

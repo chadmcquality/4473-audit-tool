@@ -65,6 +65,8 @@ _CLASS_PATTERNS = [
     (MG, r"MACHINE ?GUNS?"),
     (DD, r"DESTRUCTIVE DEVICES?"),
 ]
+# ATF two-letter NFA codes. Matched only as the whole type field.
+_ATF_CODES = {"SI": SILENCER, "SR": SBR, "SS": SBS, "AW": AOW, "MG": MG, "DD": DD}
 _UNCERTAIN_PATTERN = (
     r"NFA|CLASS ?(?:3|III)|TITLE ?(?:2|II)|SHORT ?BARREL(?:L?ED)?|SHORT BBL|DESTRUCTIVE|"
     r"MUFFLER|MODERATOR|FULL ?AUTO|FULLY AUTOMATIC|SELECT(?:IVE)? FIRE|SUB ?MACHINE|"
@@ -173,6 +175,8 @@ def classify_nfa_type(firearm_type: str) -> tuple[str, str]:
     text = re.sub(r"[^A-Z0-9]+", " ", (firearm_type or "").upper()).strip()
     if not text:
         return "", ""
+    if text in _ATF_CODES:
+        return _ATF_CODES[text], ""
     hits = [c for c, pat in _CLASS_PATTERNS if re.search(rf"\b(?:{pat})\b", text)]
     if len(hits) == 1:
         return hits[0], ""

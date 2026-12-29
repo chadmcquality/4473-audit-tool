@@ -1,6 +1,6 @@
 # PawnCo 4473 Audit Tool
 
-**Version:** 1.3.49  
+**Version:** 1.3.50  
 **Type:** Local Windows compliance review tool (Python / Tkinter / PyInstaller)
 
 Fully offline ATF Form 4473 and A&D book audit helper for PawnCo FFLs. It parses Bravo-exported PDFs on the local computer, cross-checks them against the A&D book, and produces an HTML report of Actual Errors, Potential Errors, and informational findings.
@@ -92,3 +92,7 @@ NFA Transfer Reconciliation helps staff compare NFA items in the A&D book with t
 - [Arizona Revised Statutes 13-3101](https://www.azleg.gov/ars/13/03101.htm)
 
 See `USER_GUIDE.md` for usage and `DEVELOPMENT_STATUS.md` for limitations.
+
+## ATF type codes (v1.3.50)
+
+NFA reconciliation recognizes ATF two-letter type codes when they are the whole type field: SI (silencer), SR (SBR), SS (SBS), AW (AOW), MG (machine gun) and DD (destructive device). MG and DD previously went to manual review. With owner approval, the same codes also trigger the normal 4473 checks for those types: the NFA Box 28, Form 4 and background-check rules, the silencer NICS check, the nonresident restriction, and the "4473s with NFA Item" count.

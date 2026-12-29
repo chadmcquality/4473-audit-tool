@@ -122,3 +122,7 @@ Results on 2026-12-29 (Linux, synthetic fixtures):
 `PYTHONPATH=parsers:config:. python3 tests/test_nfa_rules_1349.py`
 
 Results on 2026-12-29 (Linux, synthetic fixtures): 7 of 7 new tests passed. 34 of 36 test files passed; the same two pre-existing failures remain.
+
+## ATF NFA codes (v1.3.50)
+
+Results on 2026-12-29: 29 reconciliation tests and 8 NFA rule tests passed. 34 of 36 test files passed; the same two pre-existing failures remain. A local aggregate check of one A&D report identified 314 of 315 records (previously 205); the remaining record has a blank type.
