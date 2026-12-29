@@ -143,3 +143,12 @@ No formal migration framework beyond cache-key versioning.
 ## Updater
 
 `updater.py` fetches public GitHub raw `version.txt` and EXE. Never sends audit data.
+
+## NFA Transfer Reconciliation (v1.3.48)
+
+- `parsers/nfa_reconciliation.py`: classification, reconciliation, review rules, SQLite `ReviewStore`, exports, and `reconcile_gunbook_workspace`.
+- `parsers/nfa_reconciliation_report.py`: HTML dashboard section, inserted through `summary.nfa_reconciliation_html`.
+- `parsers/nfa_reconciliation_ui.py`: reusable Tkinter window.
+- `batch_summary.build_batch_summary` exposes its existing A&D↔4473 pairs as a non-field attribute `ad_form_matches`. Matching behavior is unchanged. Form 4 matching reuses the engine's serial and comparison helpers.
+- `audit_engine.py`, `config/rules_config.json` and the parsers are untouched. A reconciliation failure does not stop the compliance report.
+- Storage: `%LOCALAPPDATA%\PawnCo\NFA Reconciliation\nfa_reconciliation.sqlite3` plus `attachments\`. Reviews are append-only events keyed by a hash of the existing A&D content key. Each review stores an evidence fingerprint; a mismatch requires reconsideration.

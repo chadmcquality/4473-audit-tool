@@ -2,6 +2,16 @@
 
 Consolidated from archived per-release notes in `docs/history/`. Missing history was not invented.
 
+## 1.3.48 — NFA Transfer Reconciliation (live store line)
+
+- Added an A&D-driven NFA Transfer Reconciliation section to Bulk Check results and a review window on the Bulk Check screen.
+- Ten workflow categories, a manual review queue, local supporting documents, and saved review history.
+- Dealer transfers are counted separately and excluded from applicable dispositions, review and the report.
+- Six-column reviewed report with clipboard copy, CSV export and a printable page.
+- Reusable components with an adapter for Gun Book Audit Beta.
+- No compliance rule, severity or missing Form 4 check changed. Version 1.3.47 belongs to the separate sell line.
+- Tests: `tests/test_nfa_reconciliation_1348.py`.
+
 ## 1.3.46 — Live store skips first-run setup
 
 - Live store PCs open straight to the home screen. The first-run Terms / store / folder page is not shown.

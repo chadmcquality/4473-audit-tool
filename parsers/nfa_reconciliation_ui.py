@@ -135,10 +135,10 @@ class NFAReconciliationWindow(tk.Toplevel):
                 ("format", "Document format", ("(keep)", nr.FMT_HW, nr.FMT_E, nr.FMT_F4, nr.FMT_OTHER)),
                 ("nfa_class", "Confirmed NFA class", ("(keep)",) + nr.NFA_CLASSES + ("Not NFA",)),
                 ("registration", "Registration", nr.REG_STATUSES), ("stage", "Report status", nr.STAGES))):
-            ttk.Label(opts, text=label).grid(row=i // 2, column=(i % 2) * 2, sticky="w", padx=2)
+            ttk.Label(opts, text=label).grid(row=(i // 2) * 2, column=i % 2, sticky="w", padx=4)
             self.o[key] = tk.StringVar(value=vals[0])
-            ttk.Combobox(opts, textvariable=self.o[key], values=vals, state="readonly", width=24).grid(
-                row=i // 2, column=(i % 2) * 2 + 1, sticky="w", pady=1)
+            ttk.Combobox(opts, textvariable=self.o[key], values=vals, state="readonly", width=26).grid(
+                row=(i // 2) * 2 + 1, column=i % 2, sticky="w", padx=4, pady=1)
         ttk.Label(box, text="Review notes (internal):").grid(row=5, column=0, sticky="w")
         self.notes = tk.Text(box, height=4, wrap="word", width=40)
         self.notes.grid(row=6, column=0, columnspan=2, sticky="nsew")

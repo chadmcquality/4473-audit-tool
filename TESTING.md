@@ -104,3 +104,15 @@ Do not claim full-year parity until a Windows run is recorded.
 | Sanitized local cancelled PDF | **NOT TRANSFERRED** / cancelled scenario |
 | Sanitized local 30-gun + Dec A&D | Box6=THIRTY, 30 lines, **GOOD** |
 | Windows EXE / full-year re-audit | **Not run** on this agent |
+
+## NFA Transfer Reconciliation (v1.3.48)
+
+`PYTHONPATH=parsers:config:. python3 tests/test_nfa_reconciliation_1348.py`
+
+Results on 2026-12-29 (Linux, synthetic fixtures):
+
+- 28 of 28 new tests passed, including a stubbed Bulk Check pipeline run and the Tkinter window.
+- 33 of 35 test files passed. `test_pipeline.py` (needs a missing sample PDF) and `test_v138_handgun.py` (outdated fixture) fail the same way on v1.3.46.
+- Headless Chrome check of the HTML section: category clicks, filtering, copy selected, copy all, CSV and print worked.
+- `git diff` against v1.3.46 shows no change to `audit_engine.py`, `config/rules_config.json` or `AUDIT_RULES.md`.
+- Not run: Windows EXE build and real-document testing.

@@ -306,7 +306,7 @@ class Integration(Base):
         ws = GunBookWorkspace(a.db_path)
         pdf = Path(self.tmp.name) / "ad.pdf"
         pdf.write_bytes(b"%PDF synthetic")
-        with mock.patch("ad_book_parser.parse_ad_book", return_value=[ad(), ad("B2", d="02/01/2026")]):
+        with mock.patch("ad_book_parser.parse_ad_book", return_value=[ad(), ad("B2", d="02/01/2026", source_row=2)]):
             ws.import_ad_book(str(pdf))
         snap = nr.reconcile_gunbook_workspace(ws, [form()])
         self.assertEqual(len(snap["records"]), 1)

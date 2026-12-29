@@ -1,4 +1,4 @@
-# User Guide — PawnCo 4473 Audit Tool (v1.3.46)
+# User Guide — PawnCo 4473 Audit Tool (v1.3.48)
 
 This guide covers **implemented** features. Items marked **Planned / incomplete** are not finished product features.
 
@@ -172,3 +172,38 @@ Standard Bulk Saved Audit / outside-range handling remain available and unchange
 ## Security reminder
 
 Do not email or upload audit HTML folders containing customer data to AI tools or public repos. Keep compliance records local.
+
+## NFA Transfer Reconciliation (v1.3.48)
+
+**Implemented.** NFA Transfer Reconciliation helps staff compare NFA items in the A&D book with the transfer paperwork on file. ATF's October 9, 2026 guidance says ATF will not enforce prior approval and registration for silencers, short-barreled rifles, short-barreled shotguns and any other weapons. Machine guns and destructive devices remain fully subject to the NFA. GCA requirements (Form 4473 and a NICS check unless exempt, such as a qualifying Arizona permit on the Brady chart) and state-law requirements, including A.R.S. 13-3101, still apply. These references explain the purpose of the feature. They do not change any existing compliance rule.
+
+- [ATF Update to NFA Transfer Guidance](https://www.atf.gov/firearms/update-to-nfa-transfer-guidance)
+- [ATF Brady Permit Chart](https://www.atf.gov/rules-and-regulations/laws-alcohol-tobacco-firearms-and-explosives/gun-control-act/brady-law/brady-permit-chart)
+- [Arizona Revised Statutes 13-3101](https://www.azleg.gov/ars/13/03101.htm)
+
+1. Run a Bulk Check. The HTML report shows **NFA Transfer Reconciliation** below the summary. Click a count to see its records and use the filters to narrow them.
+2. Click **NFA Reconciliation** on the Bulk Check screen to review records. Earlier runs are in the **Saved reconciliation** list.
+3. Open **Review queue** and select a record. Use **Open Original PDF** and **Open A&D Source**, select the documents you relied on, tick your decisions, add notes and click **Save review**. You can correct or reverse a review later.
+4. **Add supporting document…** stores a local copy. Original PDFs and A&D records are never changed.
+
+Dealer transfers appear only under **Dealer transfers (excluded)** and in the overall total.
+
+### Reviewed report
+
+A row is included only when all of these are true: the item is a silencer, SBR, SBS or AOW; the transfer is on or after 10/09/2026; you verified NICS or AZ CWP; you confirmed **No Form 4 located after review**; registration is **Registration status verified**; and the status is not pending or previously reported. Machine guns, destructive devices and earlier transfers stay visible in the records list but are excluded from this report.
+
+Use **Copy Reviewed Report**, **Copy selected rows**, **Export CSV…** or **Printable report**. The report has six columns: Date of Transfer, Manufacturer / Importer, Model, Type, Caliber / Gauge, Serial Number. Nothing is emailed, submitted or changed in any registry.
+
+If new evidence changes a reviewed record, it is marked **Reconsideration required** and leaves the report until you review it again.
+
+### Limitations
+
+- Form 4 approval detection is new and was tested only on synthetic text. If approval cannot be read, the record goes to Missing or Unavailable Documentation for manual confirmation.
+- Handwritten 4473s have no readable serial. Candidates come from a transaction number, serial or same-day date in the filename. Use **Show all handwritten files** for others.
+- Only the May 2020+ 4473 layout is read automatically. Pre-2020 revisions go to manual review.
+- Other transfer documents (Form 3, Form 5, seizure and similar) are recognized only by filename.
+- The HTML section is a snapshot. Reviews are recorded in the desktop window; rerun the audit to refresh the HTML.
+- A saved review is tied to the A&D row's content. If that content is corrected in Bravo, the row gets a new ID. Rerunning with fewer documents also requires reconsideration.
+- The CSV keeps serials exactly, but Excel may drop leading zeros when a CSV is double-clicked. Import the column as text.
+- Gun Book Audit Beta has a code adapter only; no Beta screen was added.
+- Not yet verified on Windows or with real documents.

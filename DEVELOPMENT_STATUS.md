@@ -1,8 +1,8 @@
 # DEVELOPMENT_STATUS.md — Master checklist
 
 **Baseline version:** 1.3.30  
-**Last updated:** 2026-12-18 (America/Phoenix)  
-**Phase:** v1.3.46 live store skips first-run setup (on top of v1.3.43 blank Section A firearm type). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
+**Last updated:** 2026-12-29 (America/Phoenix)  
+**Phase:** v1.3.48 NFA Transfer Reconciliation (on top of v1.3.46 live store skips first-run setup (on top of v1.3.43 blank Section A firearm type)). Bidirectional Gun Book reconcile still outstanding. See `docs/ROADMAP.md` and `SALES_AND_ROLLOUT.md`.
 
 Status values: Not Started · In Progress · Implemented · Tested · Requires Windows Verification · Requires User Approval · Blocked
 
@@ -56,6 +56,7 @@ Status values: Not Started · In Progress · Implemented · Tested · Requires W
 | Versioned settings publish/pull | Implemented / Tested (unit) | Shared folder `settings_profiles/` |
 | Parse coverage info finding | Implemented / Tested (unit) | Does not fail form |
 | Blank Section A firearm type Potential Error | Implemented / Tested (unit) | v1.3.43; completed transfers only; no 4473↔A&D type mismatch |
+| NFA Transfer Reconciliation | Tested (synthetic) / Requires Windows Verification | v1.3.48 |
 | Live store skips first-run setup | Implemented / Tested (unit) | v1.3.46; opens with defaults / existing settings.json |
 
 ## Compliance rules
@@ -98,3 +99,25 @@ Large audits often point at a backup dump that includes corrections, scans, canc
 2. GitHub `main` is EXE+version distribution; source pushes go to feature/source branches; do not publish `version.txt` without matching EXE.
 3. Tkinter unavailable in this Linux agent image — GUI tests blocked here.
 4. Compliance lock blocks unauthorized rule changes; approved exceptions must be documented.
+
+## NFA Transfer Reconciliation (v1.3.48)
+
+Phases 1–10 implemented. 28 new tests pass. Not published to `main`.
+
+Proposed compliance-rule changes (Requires User Approval, not implemented):
+
+- Relax `nfa_box28_required` and `nfa_form4_required` for SBR/SBS/AOW transfers on or after 10/09/2026.
+- Add NFA checks for machine guns and destructive devices.
+- Recognize hyphenated short-barreled type spellings in those rules.
+
+### Limitations
+
+- Form 4 approval detection is new and was tested only on synthetic text. If approval cannot be read, the record goes to Missing or Unavailable Documentation for manual confirmation.
+- Handwritten 4473s have no readable serial. Candidates come from a transaction number, serial or same-day date in the filename. Use **Show all handwritten files** for others.
+- Only the May 2020+ 4473 layout is read automatically. Pre-2020 revisions go to manual review.
+- Other transfer documents (Form 3, Form 5, seizure and similar) are recognized only by filename.
+- The HTML section is a snapshot. Reviews are recorded in the desktop window; rerun the audit to refresh the HTML.
+- A saved review is tied to the A&D row's content. If that content is corrected in Bravo, the row gets a new ID. Rerunning with fewer documents also requires reconsideration.
+- The CSV keeps serials exactly, but Excel may drop leading zeros when a CSV is double-clicked. Import the column as text.
+- Gun Book Audit Beta has a code adapter only; no Beta screen was added.
+- Not yet verified on Windows or with real documents.
