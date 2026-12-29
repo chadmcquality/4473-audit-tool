@@ -86,6 +86,9 @@ pyinstaller --clean --noconfirm --onefile --windowed ^
   --hidden-import open_days ^
   --hidden-import settings_sync ^
   --hidden-import parse_coverage ^
+  --hidden-import nfa_reconciliation ^
+  --hidden-import nfa_reconciliation_report ^
+  --hidden-import nfa_reconciliation_ui ^
   main_app.py
 if errorlevel 1 goto :fail
 

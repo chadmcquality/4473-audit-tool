@@ -453,6 +453,10 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
 
     # ---- NFA items transferred (Box 28 firearms) vs Form 4 attachments ----
     nfa_html = ""  # NFA data is now in the summary column, not a separate section
+    nfa_recon_html = getattr(summary, "nfa_reconciliation_html", "") or ""
+    if nfa_recon_html:
+        html = html.replace('<a href="#handwritten-section">Handwritten</a>',
+                            '<a href="#handwritten-section">Handwritten</a>\n    <a href="#nfa-reconciliation">NFA Reconciliation</a>', 1)
 
     mistakes_html = ""
     if mistake_rows:
@@ -1196,6 +1200,7 @@ def generate_report(summary, forms, results, output_path: str, ad_path: str = ""
         req_3310_12_html += '  </div>\n'
 
     html += summary_html
+    html += nfa_recon_html
     html += good_attachments_html
     html += detail_html
     html += hw_html

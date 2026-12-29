@@ -56,7 +56,7 @@ from license_manager import (
     license_status,
 )
 
-VERSION = "v1.3.46"
+VERSION = "v1.3.48"
 US_STATE_CODES = tuple("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split())
 
 # ── colours — dark high-tech theme ──────────────────────────────────────────
@@ -2573,6 +2573,7 @@ class AuditApp:
             pf = tk.Frame(self.root, bg=C_BG); pf.pack(fill="x", padx=20, pady=4)
             tk.Button(pf, text="New Saved Audit", command=self._new_project).pack(side="left", padx=3)
             tk.Button(pf, text="Open Saved Audit", command=self._open_project).pack(side="left", padx=3)
+            tk.Button(pf, text="NFA Reconciliation", command=self._open_nfa_reconciliation).pack(side="left", padx=3)
             self.project_label = tk.Label(pf, text="One-time audit", bg=C_BG, fg=C_GREY)
             self.project_label.pack(side="left", padx=5)
             tk.Label(
@@ -2652,6 +2653,22 @@ class AuditApp:
                 self.forms_only_label.config(text=f"{len(paths)} file(s) selected", fg=C_DARK)
             self.form_label.config(
                 text=f"{len(self.form_paths)} file(s) total", fg=C_DARK)
+
+    def _open_nfa_reconciliation(self):
+        try:
+            from nfa_reconciliation import ReviewStore
+            from nfa_reconciliation_ui import NFAReconciliationWindow
+            store = ReviewStore()
+            snaps = store.list_snapshots()
+            if not snaps:
+                store.close()
+                messagebox.showinfo("NFA Reconciliation", "Run a Bulk Check first to build an NFA reconciliation.")
+                return
+            wanted = os.path.abspath(self._project_path) if self._project_path else getattr(self, "_nfa_snap_id", "")
+            snap_id = next((s["snap_id"] for s in snaps if s["snap_id"] == wanted), snaps[0]["snap_id"])
+            NFAReconciliationWindow(self.root, store.load_snapshot(snap_id), store=store, snap_id=snap_id)
+        except Exception as exc:
+            messagebox.showerror("NFA Reconciliation", str(exc))
 
     def _new_project(self):
         folder = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "PawnCo" / "Audit Projects"
@@ -2905,7 +2922,7 @@ class AuditApp:
                     app_version=VERSION,
                 )
 
-            self.status_label.config(text=f"Done!  Report: {report_path}", fg=C_DARK)
+            self.status_label.config(text=f"Done!  Report: {report_path}" + ("\nUse NFA Reconciliation to review NFA records." if self.mode == "bulk" and getattr(summary, "nfa_reconciliation_html", "") else ""), fg=C_DARK)
             # Cache forms for NICS cross-reference window
             self._last_forms   = forms
             self._last_results = results
@@ -3055,6 +3072,7 @@ class AuditApp:
         # Parse and merge all A&D books
         ad_records = []
         seen_ad_digests = set()
+        ad_sources = {}
         for ap in ad_paths:
             checkpoint()
             with open(ap, "rb") as source:
@@ -3062,6 +3080,7 @@ class AuditApp:
             if digest in seen_ad_digests:
                 continue
             seen_ad_digests.add(digest)
+            ad_sources[digest] = ap
             progress(f"Parsing A&D: {os.path.basename(ap)}", 5, 100)
             ad_records.extend(read("ad_book_parser", "parse_ad_book", ap, 1800))
         # Collapse exact page/row clones, then content-identical parser ghosts
@@ -3177,6 +3196,32 @@ class AuditApp:
             if partial.is_set():
                 summary.version_warnings.append("PARTIAL AUDIT: stopped by user; unfinished checks are not cleared.")
                 report_path = report_path.replace(".html", "_partial_" + ts + ".html")
+            progress("Building NFA reconciliation", 98, 100)
+            try:
+                from nfa_reconciliation import run_for_bulk, F4_UNVERIFIED
+                def f4_status(path):
+                    checkpoint()
+                    if partial.is_set():
+                        return F4_UNVERIFIED
+                    try:
+                        return runner("nfa_reconciliation", "read_form4_status", (path,), self._timeout, cancel)
+                    except Cancelled: raise
+                    except Exception:
+                        return F4_UNVERIFIED
+                snap_id = os.path.abspath(str(project.path)) if project and getattr(project, "path", None) else report_path
+                _, summary.nfa_reconciliation_html = run_for_bulk(
+                    ad_records, forms, results, form4_records, summary,
+                    ad_sources=ad_sources, all_paths=self.form_paths, attachments=evidence,
+                    business_state=self._settings.get("business_state", "AZ"), snap_id=snap_id,
+                    label=f"{Path(snap_id).stem} ({summary.ad_date_range})", status_reader=f4_status)
+                self._nfa_snap_id = snap_id
+            except (AuditCancelled, Cancelled):
+                raise
+            except Exception as exc:
+                # Never let this optional workflow block the compliance report.
+                progress(f"NFA reconciliation failed: {exc}", 98, 100)
+                summary.nfa_reconciliation_html = ('<div class="card" id="nfa-reconciliation"><h2>NFA Transfer Reconciliation</h2>'
+                    '<p>This section could not be built. The compliance results are unaffected.</p></div>')
             progress("Rendering HTML report", 98, 100)
             temp_path = report_path + ".tmp.html"
             try:

@@ -386,6 +386,7 @@ def build_batch_summary(ad_records: list, audit_results: list, forms: list,
     consumed_form_serials = set()  # (form source_path, serial_norm)
     matched_ad_records = set()  # index into non_voided
     match_meta = {}  # idx -> {"txn": ..., "form_date": ..., "delta": ...}
+    matched_pairs = {}  # idx -> (form, result); read-only export for NFA reconciliation
 
     # Pass 0 — honor pairs already made during per-form audit.
     ad_index_by_fp = {_ad_fingerprint(r): idx for idx, r in enumerate(non_voided)}
@@ -415,6 +416,7 @@ def build_batch_summary(ad_records: list, audit_results: list, forms: list,
                 continue
             consumed_form_serials.add(fkey)
             matched_ad_records.add(idx)
+            matched_pairs[idx] = (form, result)
             match_meta[idx] = {
                 "txn": form.transaction_number or form.source_filename,
                 "form_date": form.box36_date_transferred or "",
@@ -492,12 +494,16 @@ def build_batch_summary(ad_records: list, audit_results: list, forms: list,
             continue
         consumed_form_serials.add(fkey)
         matched_ad_records.add(idx)
+        matched_pairs[idx] = (form, result)
         match_meta[idx] = {
             "txn": form.transaction_number or form.source_filename,
             "form_date": form.box36_date_transferred or "",
             "delta": delta if delta < 10**6 else None,
             "via": "closest",
         }
+
+    # Side channel (not a dataclass field) so other workflows reuse these exact pairs.
+    summary.ad_form_matches = [(non_voided[i], f, res) for i, (f, res) in matched_pairs.items()]
 
     # Track which forms matched something for the "4473 with no A&D" check
     matched_form_serials = set()

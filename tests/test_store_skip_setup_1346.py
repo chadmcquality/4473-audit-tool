@@ -26,8 +26,9 @@ class StoreSkipFirstRun(unittest.TestCase):
         self.assertNotIn("SetupWizard", src)
         self.assertNotIn("from setup_wizard import", src)
         self.assertIn("Live store skips first-run setup", src)
-        self.assertIn('VERSION = "v1.3.46"', src)
-        self.assertEqual((ROOT / "version.txt").read_text(encoding="utf-8").strip(), "1.3.46")
+        version = (ROOT / "version.txt").read_text(encoding="utf-8").strip()
+        self.assertIn(f'VERSION = "v{version}"', src)
+        self.assertGreaterEqual(tuple(map(int, version.split("."))), (1, 3, 46))
 
     def test_factory_defaults_unchanged(self):
         self.assertEqual(_DEFAULTS["business_state"], "AZ")
